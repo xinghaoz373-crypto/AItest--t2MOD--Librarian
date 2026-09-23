@@ -1,0 +1,11 @@
+{
+  "id": "T2Mod",
+  "name": "T2Mod",
+  "author": "Administrator",
+  "description": "T2Mod - 自定义卡牌模组：连续切割、不祥之力、平心静气、克隆复制，及商店遗物「连续切割」",
+  "version": "v0.6.0",
+  "has_pck": true,
+  "has_dll": true,
+  "dependencies": [{ "id": "BaseLib", "min_version": "3.1.0" }],
+  "affects_gameplay": true
+}

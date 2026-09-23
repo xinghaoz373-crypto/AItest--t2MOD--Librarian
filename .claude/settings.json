@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build *)",
+
+      "Bash(py tools/build_ctex_pck.py*)",
+      "Bash(py \"tools/build_ctex_pck.py\"*)",
+
+      "Bash(py C:/Users/Administrator/.claude/skills/deploy-t2mod/scripts/deploy.py*)",
+      "Bash(py \"C:/Users/Administrator/.claude/skills/deploy-t2mod/scripts/deploy.py\"*)",
+
+      "Bash(py C:/Users/Administrator/.claude/skills/sts2-ilspy-reference/scripts/decompile_sts2.py*)",
+      "Bash(py \"C:/Users/Administrator/.claude/skills/sts2-ilspy-reference/scripts/decompile_sts2.py\"*)",
+
+      "Bash(ilspycmd *)",
+
+      "Bash(cp bin/Debug/net9.0/T2Mod.dll *)",
+      "Bash(cp bin/Debug/net9.0/T2Mod.json *)",
+      "Bash(cp T2Mod.pck *)",
+
+      "Bash(ls * \"D:/SteamLibrary/steamapps/common/Slay the Spire 2/Mods/T2Mod\"*)"
+    ]
+  }
+}

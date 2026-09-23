@@ -1,0 +1,10 @@
+# 构建产物
+bin/
+obj/
+
+# Python
+__pycache__/
+*.pyc
+
+# Claude Code 本地覆盖（不进版本库，见 .claude/settings.json 为共享配置）
+.claude/settings.local.json
