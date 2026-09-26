@@ -195,6 +195,39 @@ Git Bash 的 `python3` 是 MSYS2 版，**无 PIL**。`build_ctex_pck.py` 必须�
   本项目的做法：基础牌保持 `Basic`，另配若干 `Common` 牌充池（见 `PageSlash` 等）。
 - 新增卡牌**必须**给 `CustomPortraitPath`（理由见「卡牌」与「资源与卡图」两节）。
 
+### 选人界面与奖励干预（2026-09-26 新建，全部实机验证过）
+
+- ⛔ **`CustomCharacterSelectEntry` 必须由模组自己 `new`**：它靠**构造函数**把自己注册进
+  `CustomCharacterSelectEntryRegistry`，而 BaseLib **全库没有任何自动扫描**
+  （只有那个 patch 在读 `Registry.Entries`）。不 `new` → 选人界面里根本不出现该条目。
+  本机其它角色模组（Ryoshu / LoR）都用普通可见角色，**没抄的先例**。
+  它**不是 `AbstractModel`**，所以与 ModelDb 注册无关，也不会有 `DuplicateModelException`。
+- ✅ **抽象模型基类是安全的**：`ReflectionHelper.GetSubtypesFromList` 里有
+  `!type.IsAbstract && !type.IsInterface` 过滤，所以抽象基类不会被 `ModelDb.Init` 拿去
+  `Activator.CreateInstance`（`LorPage` / `LibrarianFactionBase` 就是这么用的）。
+- **纯代码搭 Godot UI 可行**：`CustomCharacterSelectEntry.CreateCharacterSelectScene()` 是 `virtual`，
+  直接 `new Control()` 返回即可（不必有 `.tscn`/`CharacterSelectScenePath`）。
+  BaseLib 把它挂到 `screen._bgContainer`，再调 `RegisterScene(root, context)` 让模组绑交互。
+  布局用 `CenterContainer` + `VBoxContainer` 最省心（不必手算锚点）。
+- **奖励干预三件套（零 Harmony）**：
+  * 入口 `ModHelper.SubscribeForRunStateHooks(id, del)`（`Modding/ModHelper.cs:100`），
+    返回的模型会参与 `runState.IterateHookListeners`。⚠️ **取模型实例必须写在 lambda 里延迟求值** ——
+    `ModEntry.Initialize` 跑在 `ModelDb.Init` **之前**，此刻 ModelDb 是空的。
+    取实例用 `ModelDb.GetByIdOrNull<T>(ModelDb.GetId(typeof(T)))`（`Get<T>` 是 private）。
+  * 钩子 `AbstractModel.TryModifyCardRewardOptions(player, List<CardCreationResult>, options)` ——
+    `CardFactory.CreateForReward` 在正常奖励路径末尾会调它（`CardFactory.cs:104`），
+    传进来的正是那 N 张牌，可增删改（重写它返回 `true` 表示「我改过」）。
+  * 重掷 `CardFactory.CreateForReward(Player, int, CardCreationOptions)` 是 **public**。
+  * ⚠️ **必须防递归**：`CreateForReward` 内部会再触发该钩子 → 静态标志，重入即返回。
+  * 造一张指定的牌用 `RunState.CreateCard(canonicalCard, player)`（public），
+    包成 `new CardCreationResult(card)`（ctor public）。
+- ⛔ **引擎没有「权重」**：奖励选牌是等概率 `rng.NextItem(items)`。`Rng` 里**另有**
+  `WeightedNextItem(items, weightFetcher)`，但**奖励路径没用它**，全库 Factories/Rewards/Cards
+  里也没有任何 Weight 概念。要做「按条件加权」只能靠拒绝采样（本项目做法）或 Harmony 改选牌。
+- ⛔ **刷新（拒绝采样）的失败率 = 标签密度问题**：一组 N 张里至少一张命中标签的概率约为
+  `1-(1-p)^N`，重掷 M 次后仍全败的概率约 `(1-(1-p)^N)^(M+1)`。标签太稀疏就必然频繁失败
+  ——**挑流派标签前先用 `tools/gen_cards.py` 打印的密度表核对**。
+
 ### 本地化
 
 - `CharacterLoc` 是 **14 个必填位置参数**的 record（`Title` / `TitleObject` / `Description` /
@@ -241,18 +274,41 @@ Git Bash 的 `python3` 是 MSYS2 版，**无 PIL**。`build_ctex_pck.py` 必须�
 ```
 Bootstrap/ModEntry.cs      [ModInitializer] 入口；Harmony.PatchAll；6 次 AddModel 注册
                            （4 张无色牌 + 1 Power + 1 Relic）
-                           ⚠️ 只有注入**原版池**的模型才在此注册；司书 5 张牌由
+                           ⚠️ 只有注入**原版池**的模型才在此注册；司书自家的牌由
                            LibrarianCardPool.GenerateAllCards 显式列出，**故意不注册**
                            （角色与卡池本身由 ModelDb.Init 自动注册）
-Patching/ExamplePatches.cs 目前 100% 是注释 —— 项目当前有 0 个真实 patch
-Cards/                     9 张卡：ContinuousSlash / OminousForce / CalmMindCard / CloneCopy
-                           + 司书 5 张：StrikeLibrarian / DefendLibrarian（Basic 基础牌）
+                           另有 RegisterSelectEntry / SubscribeRewardGate 两步
+Patching/LibrarianRewardGate.cs  「奖励守门」——按流派筛选卡牌奖励（拒绝采样，零 Harmony）
+Patching/ExamplePatches.cs 目前 100% 是注释 —— 项目当前有 0 个真实 Harmony patch
+Cards/                     9 张手写卡：ContinuousSlash / OminousForce / CalmMindCard / CloneCopy
+                           + 司书 5 张：StrikeLibrarian / DefendLibrarian（Basic 底牌）
                              + PageSlash / ChainPages / BindTome（Common，充奖励池）
-Characters/                司书角色（骨架版）：LibrarianCharacter + LibrarianCardPool
+Cards/Generated/           ⚙️ 由 tools/gen_cards.py 生成，**不要手改**：
+                           LorPage.cs（手写的共同基类）+ Pages_*.cs（412 张）+ LorPageRegistry.cs
+Characters/                大混池 LibrarianCardPool（412 + 5 张）
+                           LibrarianCharacter（第一个跑通的司书，已隐藏，留作对照）
+                           LibrarianFactionBase（流派基类）+ Factions/{Bleed,Index}Faction
+                           LibrarianSelectEntry（**纯代码**搭的流派选择界面）
+                           LibrarianFactions（流派清单）
 Relics/ContinuousSlashRelic.cs  商店遗物
 assets/                    源图 + 生成的 .png/.ctex
+tools/gen_cards.py         图书馆书页 CSV → Cards/Generated/*.cs
 tools/build_ctex_pck.py    assets → .ctex → T2Mod.pck
+DESIGN_FACTIONS.md         流派名册：机制统计、各流派完整牌单、数值映射规则
 ```
+
+### 流派系统（当前核心设计）
+
+司书开局**选流派**（`LibrarianSelectEntry` 的纯代码界面）→ `context.SetCharacter(某流派角色)`。
+**所有流派共用同一个大混池**（`LibrarianCardPool`），流派差异只有三处：
+
+1. **初始牌组**（`LibrarianFactionBase.SignatureCards`）
+2. **初始遗物**（骨架阶段统一复用燃烧之血）
+3. **奖励倾向**（`MechanicTag` → `LibrarianRewardGate` 拒绝采样：一组奖励里没有本流派的牌就重掷，最多 10 次）
+
+⛔ **筛选标签要选够厚的**：太稀疏的标签会让守门频繁失败（「独一」7 张 → 10 次重掷仍有一半概率失败；
+「食指」17 张 → 约四分之一）。`LorPage.HasTag` 同时认**机制标签**与**来源势力**，两种口径都能用。
+`gen_cards.py` 每次运行会打印各标签的可用张数，**挑流派前先看密度**。
 
 ### 卡牌骨架
 
@@ -417,8 +473,8 @@ public class MyCardPool : CardPoolModel
 
 ## 未完成
 
-> **下次从这里继续** ↓ 司书骨架版**已实机验证跑通**（2026-09-26），阻塞项已清。
-> 接下来按下面的顺序推进；⚠️ 三次会话的改动**尚未提交 git**。
+> **下次从这里继续** ↓ 流派系统原型（大混池 + 选人界面 + 奖励守门）**已实机验证跑通**（2026-09-26，§23）。
+> 接下来按下面的顺序推进。
 
 - [x] 重建司书角色（骨架版，2026-09-25）—— 零美术占位 + 自建专属卡池，代码已编译部署
 - [x] **第 1 轮实机：司书卡池是空的 → 整个 `ModelDb.Preload` 中断**（2026-09-26，§20）。
@@ -436,12 +492,21 @@ public class MyCardPool : CardPoolModel
   4 回合打赢 `TOADPOLES_WEAK`、**战斗后卡牌奖励正常出牌并选走**、存档正常写入。
   「实机验证司书」这个长期阻塞项**关闭**。
   仍未覆盖：通关/死亡软锁、存档**读回**、多人模式、卡面实战观感
+- [x] **⭐ 流派系统原型**（2026-09-26，§23）。大混池 412 张 + 纯代码选人界面 + 奖励守门，
+  全部实机验证通过：条目注册、流派界面渲染并可点、开局是对应流派、无任何异常、两次奖励都被守门处理。
+  **仍未做**：
+  - ⭐ **阶段 4 卡图管线** —— 424 张书页图 → `.ctex` → `.pck`（`build_ctex_pck.py` JOBS 表扩容）。
+    当前 412 张卡的卡面**循环复用已有 4 张 `.ctex`**；管线就绪后跑
+    `py tools/gen_cards.py --portrait percard` 重新生成即可，**代码不用改**。
+    注意 `.pck` 体积会大涨（424 张卡面）。
+  - **机制特效** —— 流血/烧伤/独一等**目前只是筛选标签**，尚未实现成 debuff（用户明确要求先略过）
+  - 未覆盖验证：多人模式、通关/死亡软锁、存档读回
 - [ ] **（独立项）编译期/运行期 BaseLib 版本对齐** —— `.csproj` 引用 3.3.5，
-  游戏实际加载 **3.4.7**（NuGet 上有 3.4.7）。本次按决定未动
-- [ ] 添加更多卡牌（扩展无色牌池）
-- [ ] 司书专属机制（书页/印记等）+ 配套 Power —— 当前卡池仅骨架规模
-- [ ] 司书自制美术（Spine 骨骼动画 / 卡面 / 选人图标）—— 当前全部为铁甲战士占位
-- [ ] 重建遗物「转移的被动」（待司书机制确定后）
+  游戏实际加载 **3.4.7**（NuGet 上有 3.4.7）。按决定未动
+- [ ] 扩流派 —— 目前只有「流血」「食指」两个；加流派 = 写一个
+  `LibrarianFactionBase` 子类 + 往 `LibrarianFactions.All` 加一行（**先看生成器打印的标签密度**）
+- [ ] 司书自制美术（Spine 骨骼动画 / 选人图标）—— 当前全部为铁甲战士占位
+- [ ] 重建遗物「转移的被动」
 - [x] 实机验证平心静气（2026-09-19）
 
 `Mods\T2Mod\librarian_portrait.png` 是旧版司书角色的残留，代码中无引用，可清理。

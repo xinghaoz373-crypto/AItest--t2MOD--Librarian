@@ -671,6 +671,93 @@ RelicModel relicModel = characterModel.StartingRelics[0];   // 无判空、无�
 
 ---
 
+### 23. 司书流派系统：大混池 + 纯代码选人界面 + 奖励守门（2026-09-26）
+
+**需求（用户提出）**：司书开局**选择流派**，一个选择决定「初始遗物 / 初始牌组 / 奖励倾向」。
+卡池是**一个大混池**（不按流派拆池），但**卡牌奖励要按所选流派变化**。
+用户的机制设计是**拒绝采样**：奖励显示前检查，若这组里没有本流派的牌就重掷，**最多 10 次**。
+
+**数据源**：`C:/Users/Administrator/Desktop/战斗书页图片/友方书页/`
+—— 424 张图书馆战斗书页（`_索引.csv` + 424 张 PNG，与行数一一对应）。
+
+**落地**：
+
+| 文件 | 作用 |
+|---|---|
+| `tools/gen_cards.py` | CSV → `Cards/Generated/Pages_{Common,Uncommon,Rare,Token}.cs`（**412 张**）+ `LorPageRegistry.cs` |
+| `Cards/Generated/LorPage.cs` | 生成卡的**手写**共同基类（逻辑全在这里，每张生成卡只有一行） |
+| `Characters/LibrarianCardPool.cs` | **大混池**：412 张书页卡 + 5 张司书底牌 |
+| `Characters/LibrarianFactionBase.cs` | 流派角色共同基类（abstract） |
+| `Characters/Factions/{BleedFaction,IndexFaction}.cs` | 两个流派：流血 / 食指 |
+| `Characters/LibrarianSelectEntry.cs` | **纯代码**搭的流派选择界面 |
+| `Characters/LibrarianFactions.cs` | 流派清单（用 `Func` 工厂延迟求值） |
+| `Patching/LibrarianRewardGate.cs` | **奖励守门**（拒绝采样） |
+| `DESIGN_FACTIONS.md` | 流派名册（机制统计、各流派完整牌单、数值映射规则） |
+
+**关键发现（都是硬约束，写进 CLAUDE.md 了）**：
+
+1. ⛔ **`CustomCharacterSelectEntry` 必须由模组自己 `new`**：它靠**构造函数**把自己注册进
+   `CustomCharacterSelectEntryRegistry`，而 BaseLib **全库没有任何自动扫描**
+   （已核实：只有那个 patch 在读 `Registry.Entries`，没有任何地方实例化它）。
+   不 `new` 的话选人界面里根本不会出现「司书」条目。本机其它角色模组（Ryoshu / LoR）
+   都没用这个 API（它们用普通可见角色），所以**没有先例可抄**。
+2. ✅ **抽象模型基类是安全的**：`ReflectionHelper.GetSubtypesFromList` 里有
+   `!type.IsAbstract && !type.IsInterface` 过滤 —— 所以 `LorPage` / `LibrarianFactionBase`
+   这类抽象基类不会被 `ModelDb.Init` 拿去 `Activator.CreateInstance`。
+3. **奖励侧全是官方 API，零 Harmony**：
+   * 入口 `ModHelper.SubscribeForRunStateHooks(id, del)`（`Modding/ModHelper.cs:100`）
+   * 钩子 `AbstractModel.TryModifyCardRewardOptions(player, List<CardCreationResult>, options)`
+     —— `CardFactory.CreateForReward` 在**正常奖励生成路径**末尾会调它（`CardFactory.cs:104`），
+     传进来的正是那 N 张牌，可增删改
+   * 重掷 `CardFactory.CreateForReward(Player, int, CardCreationOptions)` 是 **public**
+   * ⚠️ **必须防递归**：`CreateForReward` 内部会再触发上面的钩子 → 用静态标志重入即返回
+4. **引擎没有「权重」**：奖励选牌是等概率 `rng.NextItem(items)`（Factories/Rewards/Cards 里
+   没有任何 Weight 概念）。有意思的是 `Rng` 里**同时有** `WeightedNextItem(items, weightFetcher)`，
+   但奖励路径没用它。所以「按流派加权」只能靠拒绝采样或 Harmony 改选牌——
+   **本项目选了拒绝采样（用户方案），零 Harmony。**
+5. **卡图宽高比几乎白送**：书页图 423 张是 **410×310（比例 1.323）**，目标卡面 **500×380（1.316）**
+   —— `cover_crop` 只需裁一两像素，几乎无形变。
+6. **命名必须用 ASCII 键**：书页名含中文与全角括号（如 `Furioso（Roland10）`）不能做 C# 类名，
+   故取 CSV 里唯一且纯数字的 `ID` 列 → 类名 `Page704011`、资源名 `page_704011`，中文名只用于卡面标题。
+7. **数值映射**（骨架阶段，详见 `DESIGN_FACTIONS.md` 第五节）：光芒消耗→费用（**4 以上钳到 3**：
+   LoR 光芒到 7 而 StS2 每回合 3 能量；0-3 原值全保留，只影响 49/424 张）；
+   骰子中位数→伤害/格挡；伤害骰个数→段数；`等级`→稀有度（平装/精装/限定/艺术 → Common/Uncommon/Rare/Rare）；
+   `衍生书页`→`CardRarity.Token`；12 张无骰子的装备/被动页**跳过**。
+
+**✅ 实机验证通过（2026-09-26，日志为准）**：
+
+| 验收点 | 结果 |
+|---|---|
+| 「司书」选人条目注册 | ✅ `[T2Mod] 已注册「司书」选人条目。` |
+| **纯代码流派界面渲染**（唯一没有先例的一环） | ✅ `[T2Mod] 流派选择界面已建立。` |
+| 流派按钮可点、可切换 | ✅ 连续切换 6 次全部记入日志 |
+| 开局是所选流派 | ✅ `Embarking on a singleplayer T2MOD-INDEX_FACTION run` |
+| 异常 | ✅ **全空**（无越界 / 卡池 / Preload / NRE / DuplicateModel） |
+| 奖励守门生效 | ✅ `第 2 次重掷后出现「独一」牌。`；3 场战斗、2 次卡牌奖励都被守门处理 |
+
+**⚠️ 发现的设计问题：机制太稀疏时守门会失败**。实机日志出现
+`重掷 10 次仍未出现「独一」牌，采用原始奖励。` 算了一下概率（池内可抽取 417 张，
+稀有度概率按 0.6/0.3/0.1，一组 3 张、最多重掷 10 次）：
+
+| 筛选标签 | 张数 | 一组 3 张至少中一张 | **10 次重掷后仍失败** |
+|---|---|---|---|
+| 流血 | 57 | 35.3% | **0.8%** |
+| 烧伤 / 麻痹 / 充能 | 33 / 27 / 26 | 约 17% | 约 13% |
+| 烟气 | 18 | 13.4% | 20.6% |
+| **独一** | **7** | **5.9%** | **51.4%** |
+| 震颤 | 5 | 3.3% | 68.8% |
+
+→ **结论：流派筛选标签要选够厚的**。已按用户决定改掉：`LorPage` 新增 `SourceFaction` +
+`HasTag(tag)`（**机制标签与来源势力都认**），食指流派的标签从机制「独一」（7 张）改为
+势力「**食指**」（17 张），失败率 51% → 约 25%。生成器现在会打印各标签的可用张数，便于挑流派时先看密度。
+
+**仍未做**：
+- **阶段 4 卡图管线**：424 张书页图 → `.ctex` → `.pck`（`build_ctex_pck.py` 的 JOBS 表扩容）。
+  当前 412 张卡的 `CustomPortraitPath` **循环复用已有的 4 张 `.ctex`**（`gen_cards.py --portrait reuse`），
+  等管线就绪后加 `--portrait percard` 重新生成即可，**代码不用改**。
+- **机制特效**：流血/烧伤/独一这些**目前只是筛选标签**，尚未实现成 debuff（用户明确要求先略过）。
+- 未覆盖验证：多人模式、通关/死亡软锁、存档读回。
+- `LibrarianCharacter`（第一个跑通的司书）已 `HideFromVanillaCharacterSelect` 保留作对照，未删除。
 
 ---
 
@@ -776,16 +863,21 @@ t2/T2Mod/
 
 ## 待办事项
 
-> **下次从这里继续**: 「实机复测司书」是唯一阻塞项，其余都排在它后面。
-> ⚠️ 2026-09-25 与 2026-09-26 的改动**尚未提交 git**。
+> **下次从这里继续**: 「流派系统原型」已实机跑通（§23），阻塞项已清。
+> 下一步按下面顺序推进。
 
 - [x] **实机验证平心静气** — 已修复「选牌后未丢弃」bug，实机确认选牌 + 丢弃正常（2026-09-19）
 - [x] **首次 git 提交** — 分支 `main`，35 个文件（2026-09-23）。身份 `Administrator <administrator@localhost>`，**仅本仓库生效**（全局未配置 git 身份，见下方「开发工具链」）
 - [x] **重建司书角色（骨架版）** — 2026-09-25 代码完成 + 部署成功。零自制美术（`PlaceholderCharacterModel` 复用铁甲战士）、自建专属卡池 `LibrarianCardPool`、5 张司书牌（2 Basic + 3 Common）+ 复用平心静气作招牌。另查出并修复「卡池全 Basic 导致奖励崩溃」的隐藏陷阱（§19）。机制与美术留待后续
-- [x] **第一次实机验证司书 —— 失败，已定位修复**（2026-09-26，见 §20）。09-26 11:32 的日志证明当时司书不可用：`LibrarianCardPool` 是**空池**（`CustomCardPoolModel` + `[Pool]`/`AddModel` 注入实测无效），导致 `CardModel.Pool` 抛异常、**整个 `ModelDb.Preload` 中断**。已改为 `CardPoolModel` + 显式 `GenerateAllCards()`（原版/Ryoshu 写法），并修掉 `Console.WriteLine` 不进日志的诊断盲区。编译 0 警告 0 错误、已部署
-- [ ] **⚠️ 复测司书（改动尚未在游戏里跑过）** — 需确认：日志**无** `is not in any card pool`、Preload 跑完、`[T2Mod] 已注册 …` 能看见 → 选人界面出现司书并能选中开局 → HP 75/能量 3/金币 99 → 牌组 5 打击 + 4 防御 + 1 平心静气 → 卡面显示正常 → **第一次战斗奖励能正常出牌（书页斩/连页斩/装订）且不崩** → 存读档 → 通关不软锁 → 无 `DuplicateModelException` / NRE
-- [ ] **（独立项）编译期/运行期 BaseLib 版本对齐** — `.csproj` 引用 3.3.5，游戏实际加载 **3.4.7**（NuGet 上有 3.4.7）。本次按决定未动
-- [ ] **（观察项）选人时 `SelectCharacter_Patch3` 越界异常** — 第三方 patch，疑为 Preload 中断的连带后果；复测后看是否自行消失
+- [x] **第一次实机验证司书 —— 失败，已定位修复**（2026-09-26，见 §20）。❗该节含**根因订正**：初版把根因写成「BaseLib 自定义池注入失效」，实为 `ModEntry` 用**一个大 try/catch** 包住全部注册、其中 `AddModel(typeof(EnergyDebtPower))` 必抛（Power 没有池类型），于是**其后所有注册被静默跳过**（含 5 张司书卡与遗物）→ 池为空。已改为逐个 try/catch + `Log.Info/Error`，并删掉那行 Power 注册
+- [x] **第 2 轮：司书「能点但点不中」→ 开局成铁甲战士** — 已修（§21）：`StartingRelics` 不能为空
+- [x] **第 3 轮复测：司书跑通**（§22）—— HP/牌组/战斗/奖励/存档全部正常
+- [x] **⭐ 流派系统原型**（§23）—— 大混池 412 张 + 纯代码选人界面 + 奖励守门，全部实机验证通过
+- [ ] **⭐ 阶段 4：卡图管线** — 424 张书页图 → `.ctex` → `.pck`；当前卡面循环复用已有 4 张 `.ctex`，
+  管线就绪后跑 `py tools/gen_cards.py --portrait percard` 重新生成即可（代码不用改）
+- [ ] **机制特效** — 流血/烧伤/独一等目前只是**筛选标签**，尚未实现成 debuff
+- [ ] **（独立项）编译期/运行期 BaseLib 版本对齐** — `.csproj` 引用 3.3.5，游戏实际加载 **3.4.7**（NuGet 上有 3.4.7）。按决定未动
+- [x] **（观察项）选人时 `SelectCharacter_Patch3` 越界异常** — 已确认是 `StartingRelics[0]` 空数组所致（§21），随修复消失，未再复现
 - [ ] **添加更多卡牌** — 扩展无色牌池
 - [ ] **司书专属机制** — 书页/印记等，含配套 Power；卡池目前仅骨架规模
 - [ ] **司书自制美术** — 骨骼动画（Spine）、卡面、选人图标；目前全为占位
