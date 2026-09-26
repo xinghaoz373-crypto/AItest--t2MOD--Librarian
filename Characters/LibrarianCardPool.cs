@@ -84,6 +84,23 @@ public class LibrarianCardPool : CardPoolModel
         cards.Add(ModelDb.Card<StrikeLibrarian>());
         cards.Add(ModelDb.Card<DefendLibrarian>());
 
+        // 食指的 8 张基础牌（指令打击1-4 / 指令防御1-4）。
+        // ⚠️ 必须在池里：它们出现在 IndexFaction.StartingDeck 中，因此会进
+        // `ModelDb.AllCards`（= 所有池的卡 + 各角色 StartingDeck），而 Preload 会对
+        // AllCards 里每张卡读 `.Pool` —— 不在任何池里就会抛 InvalidProgramException
+        // 并**打断整个 Preload**（2026-09-26 踩过，见 DEVELOPMENT_LOG §20）。
+        cards.Add(ModelDb.Card<IndexStrike1>());
+        cards.Add(ModelDb.Card<IndexStrike2>());
+        cards.Add(ModelDb.Card<IndexStrike3>());
+        cards.Add(ModelDb.Card<IndexStrike4>());
+        cards.Add(ModelDb.Card<IndexDefend1>());
+        cards.Add(ModelDb.Card<IndexDefend2>());
+        cards.Add(ModelDb.Card<IndexDefend3>());
+        cards.Add(ModelDb.Card<IndexDefend4>());
+
+        // 食指示威的专属初始牌「指令加护」（Common，所以也在奖励池里）
+        cards.Add(ModelDb.Card<IndexAegisCard>());
+
         // ⚠️ 以下 3 张非 Basic 牌**不能删**：奖励抽稀有度的环绕循环是
         // Common→Uncommon→Rare→Common，**到不了 Basic**；若池内全是 Basic，
         // GetNextAllowedRarity 返回 None，CardFactory 直接抛 InvalidOperationException
