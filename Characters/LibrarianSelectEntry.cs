@@ -24,10 +24,11 @@ namespace T2Mod.Characters;
 public sealed class LibrarianSelectEntry : CustomCharacterSelectEntry
 {
     /// <summary>
-    /// 选人按钮的图标。骨架阶段复用已有的 <c>.ctex</c>
-    /// （BaseLib 用 <c>ResourceLoader.Load&lt;Texture2D&gt;</c> 加载它，所以必须是能加载的纹理路径）。
+    /// 选人按钮的图标（BaseLib 用 <c>ResourceLoader.Load&lt;Texture2D&gt;</c> 加载它，
+    /// 所以必须是能加载的纹理路径）。
+    /// 用图书馆的「被俘司书」效果图标 —— 与角色主题直接对应。
     /// </summary>
-    public override string ButtonIconPath => "res://mod/continuous_slash_card.ctex";
+    public override string ButtonIconPath => "res://mod/icon_librarian.ctex";
 
     public override string EntryTitle => "司书";
 

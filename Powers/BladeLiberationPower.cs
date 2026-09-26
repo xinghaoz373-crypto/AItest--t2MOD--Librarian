@@ -17,7 +17,7 @@ namespace T2Mod.Powers;
 ///
 /// 持续：本场战斗（Power 战斗结束自然消失，所以每场战斗都能重新触发）。
 /// </summary>
-public sealed class BladeLiberationPower : CustomPowerModel
+public sealed class BladeLiberationPower : T2Power
 {
     public override PowerType Type => PowerType.Buff;
 
@@ -30,10 +30,7 @@ public sealed class BladeLiberationPower : CustomPowerModel
         SmartDescription: "",
         ExtraLoc: []
     );
-
-    public override string CustomPackedIconPath => "res://mod/ominous_force_power.ctex";
-    public override string CustomBigIconPath => "res://mod/ominous_force_power.ctex";
-    public override string CustomBigBetaIconPath => "res://mod/ominous_force_power.ctex";
+    protected override string T2IconPath => "res://mod/eff_blade_liberation.ctex";
 
     /// <summary>能量上限 +1（只对持有者本人）。</summary>
     public override decimal ModifyMaxEnergy(Player player, decimal amount)

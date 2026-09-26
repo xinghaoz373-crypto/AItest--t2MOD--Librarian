@@ -27,7 +27,7 @@ public class DefendLibrarian : ConstructedCardModel
     );
 
     /// <summary>必须给卡面，理由见 <see cref="StrikeLibrarian.CustomPortraitPath"/>。</summary>
-    public override string CustomPortraitPath => "res://mod/clone_copy_card.ctex";
+    public override string CustomPortraitPath => "res://mod/card_generic_defend.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {

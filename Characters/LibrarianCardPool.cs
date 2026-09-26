@@ -123,14 +123,13 @@ public class LibrarianCardPool : CardPoolModel
         cards.Add(ModelDb.Card<Page605001>());   // 斩尽杀绝
         cards.Add(ModelDb.Card<Page605002>());   // 激流送葬
 
-        // ⚠️ 以下 3 张非 Basic 牌**不能删**：奖励抽稀有度的环绕循环是
+        // ⛔ 池里**必须至少有一张非 `Basic` 的牌**：奖励抽稀有度的环绕循环是
         // Common→Uncommon→Rare→Common，**到不了 Basic**；若池内全是 Basic，
         // GetNextAllowedRarity 返回 None，CardFactory 直接抛 InvalidOperationException
-        // —— 第一次普通战斗的卡牌奖励就崩。
-        // （现在池里已有 400 张非 Basic 的书页卡，这三张更多是历史与招牌作用。）
-        cards.Add(ModelDb.Card<PageSlash>());
-        cards.Add(ModelDb.Card<ChainPages>());
-        cards.Add(ModelDb.Card<BindTome>());
+        // —— 第一次普通战斗的卡牌奖励就崩（DEVELOPMENT_LOG §19）。
+        // 现在池里有 395 张非 Basic 的书页卡，安全。
+        // （历史上这里曾显式列 3 张「充奖励池」的 Common 牌 PageSlash/ChainPages/BindTome，
+        //  2026-09-26 按用户要求删除。）
 
         return cards.ToArray();
     }

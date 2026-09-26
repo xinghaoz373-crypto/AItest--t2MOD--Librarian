@@ -27,7 +27,7 @@ namespace T2Mod.Powers;
 /// 到期由本类自己在**玩家**回合结束时清空层数（清零即被引擎移除），照抄原版
 /// <c>EnergyDebtPower</c> 的做法。
 /// </summary>
-public sealed class DirectiveAegisPower : CustomPowerModel
+public sealed class DirectiveAegisPower : T2Power
 {
     public override PowerType Type => PowerType.Buff;
 
@@ -40,10 +40,7 @@ public sealed class DirectiveAegisPower : CustomPowerModel
         SmartDescription: "",
         ExtraLoc: []
     );
-
-    public override string CustomPackedIconPath => "res://mod/ominous_force_power.ctex";
-    public override string CustomBigIconPath => "res://mod/ominous_force_power.ctex";
-    public override string CustomBigBetaIconPath => "res://mod/ominous_force_power.ctex";
+    protected override string T2IconPath => "res://mod/eff_aegis.ctex";
 
     /// <summary>命中「指令目标」→ 获得格挡。</summary>
     public override async Task AfterDamageGiven(PlayerChoiceContext choiceContext, Creature? dealer, DamageResult result,

@@ -36,7 +36,7 @@ public sealed class IndexAegisCard : ConstructedCardModel
     );
 
     /// <summary>卡面。骨架阶段复用已有 .ctex（必须给，理由见 StrikeLibrarian 的注释）。</summary>
-    public override string CustomPortraitPath => "res://mod/clone_copy_card.ctex";
+    public override string CustomPortraitPath => "res://mod/aegis_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {

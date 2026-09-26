@@ -76,48 +76,48 @@ public abstract class IndexBasicCard : ConstructedCardModel
 public sealed class IndexStrike1 : IndexBasicCard
 {
     public IndexStrike1() : base(1, CardType.Attack, TargetType.AnyEnemy, 6, 0,
-        "指令打击1", "res://mod/continuous_slash_card.ctex") { }
+        "指令打击1", "res://mod/card_generic_attack.ctex") { }
 }
 
 public sealed class IndexStrike2 : IndexBasicCard
 {
     public IndexStrike2() : base(1, CardType.Attack, TargetType.AnyEnemy, 6, 0,
-        "指令打击2", "res://mod/ominous_force_card.ctex") { }
+        "指令打击2", "res://mod/card_generic_attack.ctex") { }
 }
 
 public sealed class IndexStrike3 : IndexBasicCard
 {
     public IndexStrike3() : base(1, CardType.Attack, TargetType.AnyEnemy, 6, 0,
-        "指令打击3", "res://mod/continuous_slash_card.ctex") { }
+        "指令打击3", "res://mod/card_generic_attack.ctex") { }
 }
 
 public sealed class IndexStrike4 : IndexBasicCard
 {
     public IndexStrike4() : base(1, CardType.Attack, TargetType.AnyEnemy, 6, 0,
-        "指令打击4", "res://mod/ominous_force_card.ctex") { }
+        "指令打击4", "res://mod/card_generic_attack.ctex") { }
 }
 
 // ── 4 张防御（1 费，获得 5 点格挡） ─────────────────────────────
 public sealed class IndexDefend1 : IndexBasicCard
 {
     public IndexDefend1() : base(1, CardType.Skill, TargetType.Self, 0, 5,
-        "指令防御1", "res://mod/clone_copy_card.ctex") { }
+        "指令防御1", "res://mod/card_generic_defend.ctex") { }
 }
 
 public sealed class IndexDefend2 : IndexBasicCard
 {
     public IndexDefend2() : base(1, CardType.Skill, TargetType.Self, 0, 5,
-        "指令防御2", "res://mod/calm_mind_card.ctex") { }
+        "指令防御2", "res://mod/card_generic_defend.ctex") { }
 }
 
 public sealed class IndexDefend3 : IndexBasicCard
 {
     public IndexDefend3() : base(1, CardType.Skill, TargetType.Self, 0, 5,
-        "指令防御3", "res://mod/clone_copy_card.ctex") { }
+        "指令防御3", "res://mod/card_generic_defend.ctex") { }
 }
 
 public sealed class IndexDefend4 : IndexBasicCard
 {
     public IndexDefend4() : base(1, CardType.Skill, TargetType.Self, 0, 5,
-        "指令防御4", "res://mod/calm_mind_card.ctex") { }
+        "指令防御4", "res://mod/card_generic_defend.ctex") { }
 }

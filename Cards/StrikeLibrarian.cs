@@ -32,7 +32,7 @@ public class StrikeLibrarian : ConstructedCardModel
     /// 返回 null 后被取 .ResourcePath 会 NRE 打死战斗回合循环。
     /// 骨架阶段复用已有 .ctex，不新增美术。
     /// </summary>
-    public override string CustomPortraitPath => "res://mod/calm_mind_card.ctex";
+    public override string CustomPortraitPath => "res://mod/card_generic_attack.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {

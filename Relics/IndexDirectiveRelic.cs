@@ -126,10 +126,10 @@ public sealed class IndexDirectiveRelic : CustomRelicModel
         new StringVar(PlayedNamesKey, NoNamesText),
     };
 
-    // 遗物图标（.pck 内的 .ctex）。骨架阶段复用已有图标。
-    public override string PackedIconPath => "res://mod/continuous_slash.ctex";
-    protected override string BigIconPath => "res://mod/continuous_slash.ctex";
-    protected override string PackedIconOutlinePath => "res://mod/continuous_slash.ctex";
+    // 遗物图标（.pck 内的 .ctex）。用图书馆的「标记」图标 —— 遗物每回合做的就是标记指令目标。
+    public override string PackedIconPath => "res://mod/relic_directive.ctex";
+    protected override string BigIconPath => "res://mod/relic_directive.ctex";
+    protected override string PackedIconOutlinePath => "res://mod/relic_directive.ctex";
 
     /// <summary>「剑刃解放」的触发门槛：本场战斗用过的**不同名**卡牌数。</summary>
     private const int LiberationThreshold = 6;
@@ -196,7 +196,12 @@ public sealed class IndexDirectiveRelic : CustomRelicModel
             await PowerCmd.Apply<DirectiveDexterityPower>(choiceContext, player.Creature, 1, player.Creature, null, false);
         }
 
-        // 2) 随机指定一名指令目标
+        // 2) 尚未解禁 → 挂上「未解禁」提示状态（玩家看到它就知道三张受限牌为什么打不出去）。
+        //    ⚠️ 必须放在下面「指定指令目标」的提前 return **之前**，否则那些 return 会跳过它。
+        if (!state.LiberationGranted && !player.Creature.HasPower<BladeLiberationPower>())
+            await PowerCmd.Apply<IndexLockedPower>(choiceContext, player.Creature, 1, player.Creature, null, false);
+
+        // 3) 随机指定一名指令目标
         var enemies = combatState?.HittableEnemies;
         if (enemies == null || enemies.Count == 0)
             return;
@@ -294,6 +299,9 @@ public sealed class IndexDirectiveRelic : CustomRelicModel
             return;
 
         state.LiberationGranted = true;
+
+        // 解禁了 → 移除「未解禁」提示
+        await PowerCmd.Remove<IndexLockedPower>(creature);
 
         // 剑刃解放：能力本身给「能量上限 +1」，另在此处一并给 +1 力量
         await PowerCmd.Apply<BladeLiberationPower>(choiceContext, creature, 1, creature, null, false);

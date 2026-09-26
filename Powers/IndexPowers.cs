@@ -30,7 +30,7 @@ namespace T2Mod.Powers;
 ///
 /// 卡面写「本回合施加 2 易损」→ 所以本能力挂上后**在本回合结束时自动解除**。
 /// </summary>
-public sealed class IndexFragilePower : CustomPowerModel
+public sealed class IndexFragilePower : T2Power
 {
     public override PowerType Type => PowerType.Debuff;
 
@@ -42,10 +42,7 @@ public sealed class IndexFragilePower : CustomPowerModel
         SmartDescription: "",
         ExtraLoc: []
     );
-
-    public override string CustomPackedIconPath => "res://mod/ominous_force_power.ctex";
-    public override string CustomBigIconPath => "res://mod/ominous_force_power.ctex";
-    public override string CustomBigBetaIconPath => "res://mod/ominous_force_power.ctex";
+    protected override string T2IconPath => "res://mod/eff_fragile.ctex";
 
     /// <summary>受到的伤害每层 +1 点（返回值是「加多少」，不是加完是多少）。</summary>
     public override decimal ModifyDamageAdditive(Creature? target, decimal amount, ValueProp props,
@@ -79,7 +76,7 @@ public sealed class IndexFragilePower : CustomPowerModel
 /// 而是显示成本状态图标。数值结算完全等价（力量本来就是加法伤害修正），
 /// 且生命周期完全由自己掌控（原版那条路要给能力指定一个「来源模型」，而这些卡来源不唯一）。
 /// </summary>
-public sealed class IndexStrengthLossPower : CustomPowerModel
+public sealed class IndexStrengthLossPower : T2Power
 {
     public override PowerType Type => PowerType.Debuff;
 
@@ -91,10 +88,7 @@ public sealed class IndexStrengthLossPower : CustomPowerModel
         SmartDescription: "",
         ExtraLoc: []
     );
-
-    public override string CustomPackedIconPath => "res://mod/ominous_force_power.ctex";
-    public override string CustomBigIconPath => "res://mod/ominous_force_power.ctex";
-    public override string CustomBigBetaIconPath => "res://mod/ominous_force_power.ctex";
+    protected override string T2IconPath => "res://mod/eff_strength.ctex";
 
     /// <summary>承载者造成的伤害降低 <c>Amount</c> 点（负的加法修正）。</summary>
     public override decimal ModifyDamageAdditive(Creature? target, decimal amount, ValueProp props,
@@ -121,7 +115,7 @@ public sealed class IndexStrengthLossPower : CustomPowerModel
 /// 实现：承载者回合结束时把层数换成一层 <see cref="IndexStrengthLossPower"/>
 /// （那个能力恰好持续到承载者的下一个回合结束，即「下回合」）。
 /// </summary>
-public sealed class IndexBindPower : CustomPowerModel
+public sealed class IndexBindPower : T2Power
 {
     public override PowerType Type => PowerType.Debuff;
 
@@ -133,10 +127,7 @@ public sealed class IndexBindPower : CustomPowerModel
         SmartDescription: "",
         ExtraLoc: []
     );
-
-    public override string CustomPackedIconPath => "res://mod/ominous_force_power.ctex";
-    public override string CustomBigIconPath => "res://mod/ominous_force_power.ctex";
-    public override string CustomBigBetaIconPath => "res://mod/ominous_force_power.ctex";
+    protected override string T2IconPath => "res://mod/eff_bind.ctex";
 
     /// <summary>承载者回合结束 → 层数换成等量的力量流失。</summary>
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side,

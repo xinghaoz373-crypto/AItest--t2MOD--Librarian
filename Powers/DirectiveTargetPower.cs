@@ -21,7 +21,7 @@ namespace T2Mod.Powers;
 /// 生命周期由遗物 <c>IndexDirectiveRelic</c> 管理：玩家回合开始时施加 1 层，
 /// 该回合结束时解除（与 Vulnerability 一样按层数走 Counter 递减）。
 /// </summary>
-public sealed class DirectiveTargetPower : CustomPowerModel
+public sealed class DirectiveTargetPower : T2Power
 {
     public override PowerType Type => PowerType.Debuff;
 
@@ -35,9 +35,7 @@ public sealed class DirectiveTargetPower : CustomPowerModel
     );
 
     // 能力图标（规则与遗物一致：指向 .pck 内的 .ctex）。骨架阶段复用已有图标。
-    public override string CustomPackedIconPath => "res://mod/ominous_force_power.ctex";
-    public override string CustomBigIconPath => "res://mod/ominous_force_power.ctex";
-    public override string CustomBigBetaIconPath => "res://mod/ominous_force_power.ctex";
+    protected override string T2IconPath => "res://mod/eff_target.ctex";
 
     /// <summary>
     /// 玩家对「指令目标」造成的伤害 ×1.25。

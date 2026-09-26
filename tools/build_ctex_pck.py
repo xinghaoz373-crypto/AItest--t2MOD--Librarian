@@ -42,6 +42,34 @@ LOR_DIR = "C:/Users/Administrator/Desktop/战斗书页图片/友方书页"
 LOR_CSV = LOR_DIR + "/_索引.csv"
 LOR_OUT = os.path.join(ASSETS, "lor")
 
+# ── 效果图标 / 通用卡面（Source: Library of Ruina 抓取数据）─────────────────
+# 这些是**精挑细选**的少量素材（10 个状态图标 + 3 张通用页），体积小，
+# 所以生成物照旧放 assets/ 并**进版本库**（与上面 412 张批量卡面区别对待）。
+# 图标多为 128×128 正方形，正是能力图标要的尺寸，所以用 "icon" 模式**原样打包不缩放**。
+EFF_DIR = "C:/Users/Administrator/Desktop/战斗书页图片/效果图标"
+PAGE_DIR = "C:/Users/Administrator/Desktop/战斗书页图片/友方书页"
+
+ICON_JOBS = [
+    # (源文件名（绝对路径）, 输出前缀, 模式)
+    (f"{EFF_DIR}/委托目标.png",     "eff_target",           "icon"),  # 指令目标（能力）
+    (f"{EFF_DIR}/剑刃解放.png",     "eff_blade_liberation", "icon"),  # 剑刃解放（能力）
+    (f"{EFF_DIR}/加护.png",         "eff_aegis",            "icon"),  # 指令加护（能力）
+    (f"{EFF_DIR}/易损.png",         "eff_fragile",          "icon"),  # 易损（能力）
+    (f"{EFF_DIR}/束缚.png",         "eff_bind",             "icon"),  # 束缚（能力）
+    (f"{EFF_DIR}/力量.png",         "eff_strength",         "icon"),  # 力量流失 / 临时力量（能力）
+    (f"{EFF_DIR}/忍耐.png",         "eff_endurance",        "icon"),  # 临时敏捷（能力）
+    (f"{EFF_DIR}/解禁中…….png",     "eff_locked",           "icon"),  # 未解禁（提示状态）
+    (f"{EFF_DIR}/被俘司书.png",     "icon_librarian",       "icon"),  # 选人界面的「司书」按钮
+    (f"{EFF_DIR}/标记.png",         "relic_directive",      "icon"),  # 遗物「指令」
+    # 没有专属插画的卡（司书/指示威的基础牌与几张手写牌）→ 用图书馆的通用低阶页
+    # ⚠️ 用户指定的映射**与文件名相反**（按视觉选，不按取名）：
+    #   攻击 → 轻微招架.png（武器交击迸火星那张）
+    #   防御 → 轻微攻击.png（突刺那张）
+    (f"{PAGE_DIR}/轻微招架.png",    "card_generic_attack",  "card_native"),
+    (f"{PAGE_DIR}/轻微攻击.png",    "card_generic_defend",  "card_native"),
+    (f"{EFF_DIR}/加护.png",         "aegis_card",           "card"),  # 指令加护的卡面（方形图标裁成横版）
+]
+
 
 def lor_jobs():
     """从抓取数据生成卡面任务：`(<绝对源路径>, page_<ID>_card, "card_raw")`。
@@ -168,7 +196,11 @@ def main():
     bulk = 0
     bulk_bytes = 0
 
-    for src_name, out_name, mode in JOBS + lor_jobs():
+    # 任务来源三处：
+    #   JOBS       —— 手写美术（源图在 assets/）
+    #   ICON_JOBS  —— 精挑的少量状态图标 / 通用卡面（源图在项目外，输出进 assets/ 并入库）
+    #   lor_jobs() —— 412 张批量卡面（源图在项目外，输出进 assets/lor/ 不入库）
+    for src_name, out_name, mode in JOBS + ICON_JOBS + lor_jobs():
         # 图书馆那批任务给的是**绝对路径**（源图不在 assets/ 下，也不进版本库）
         src_path = src_name if os.path.isabs(src_name) else os.path.join(ASSETS, src_name + ".png")
         img = Image.open(src_path).convert("RGBA")

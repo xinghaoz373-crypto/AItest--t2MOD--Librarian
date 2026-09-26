@@ -49,11 +49,10 @@ public static class ModEntry
             // 它每次必抛 —— 而旧代码整批共用一个 try/catch，于是**它之后的全部注册被静默跳过**
             // （含 5 张司书卡与遗物），这才是「司书卡池是空的」的真正原因。
 
-            // ⛔ 司书那 5 张牌（StrikeLibrarian / DefendLibrarian / PageSlash / ChainPages / BindTome）
+            // ⛔ 司书自家的牌（StrikeLibrarian / DefendLibrarian / 412 张书页卡 / 食指示威手写卡）
             // **故意不在这里注册**：它们由 LibrarianCardPool.GenerateAllCards 显式列出，
             // 卡本身则由 ModelDb.Init 扫描 AbstractModel 子类自动注册。
             // 多此一举地 AddModel 反而会在池里造出重复卡。
-            // 412 张生成的书页卡同理（见 Cards/Generated/LorPageRegistry.cs）。
 
             RegisterSelectEntry();
 
