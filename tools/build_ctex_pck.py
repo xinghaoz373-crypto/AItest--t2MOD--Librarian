@@ -53,21 +53,23 @@ ICON_JOBS = [
     # (源文件名（绝对路径）, 输出前缀, 模式)
     (f"{EFF_DIR}/委托目标.png",     "eff_target",           "icon"),  # 指令目标（能力）
     (f"{EFF_DIR}/剑刃解放.png",     "eff_blade_liberation", "icon"),  # 剑刃解放（能力）
-    (f"{EFF_DIR}/加护.png",         "eff_aegis",            "icon"),  # 指令加护（能力）
+    (f"{EFF_DIR}/指令遗物.png",     "eff_aegis",            "icon_alpha"),  # 指令加护（能力）—— 与遗物共用同一徽记
     (f"{EFF_DIR}/易损.png",         "eff_fragile",          "icon"),  # 易损（能力）
     (f"{EFF_DIR}/束缚.png",         "eff_bind",             "icon"),  # 束缚（能力）
     (f"{EFF_DIR}/力量.png",         "eff_strength",         "icon"),  # 力量流失 / 临时力量（能力）
     (f"{EFF_DIR}/忍耐.png",         "eff_endurance",        "icon"),  # 临时敏捷（能力）
     (f"{EFF_DIR}/解禁中…….png",     "eff_locked",           "icon"),  # 未解禁（提示状态）
     (f"{EFF_DIR}/被俘司书.png",     "icon_librarian",       "icon"),  # 选人界面的「司书」按钮
-    (f"{EFF_DIR}/标记.png",         "relic_directive",      "icon"),  # 遗物「指令」
+    (f"{EFF_DIR}/指令遗物.png",     "relic_directive",      "icon_alpha"),  # 遗物「指令」（用户提供的食指徽记：食指手势＋蓝花＋月牙）
     # 没有专属插画的卡（司书/指示威的基础牌与几张手写牌）→ 用图书馆的通用低阶页
     # ⚠️ 用户指定的映射**与文件名相反**（按视觉选，不按取名）：
     #   攻击 → 轻微招架.png（武器交击迸火星那张）
     #   防御 → 轻微攻击.png（突刺那张）
     (f"{PAGE_DIR}/轻微招架.png",    "card_generic_attack",  "card_native"),
     (f"{PAGE_DIR}/轻微攻击.png",    "card_generic_defend",  "card_native"),
-    (f"{EFF_DIR}/加护.png",         "aegis_card",           "card"),  # 指令加护的卡面（方形图标裁成横版）
+    # 卡面用 card_fit：徽记近正方形（720×706），cover_crop 会切掉约 22% 高度
+    # （把顶部的花或底部的月牙切没），改成就地缩进去、两侧补透明。
+    (f"{EFF_DIR}/指令遗物.png",     "aegis_card",           "card_fit_alpha"),
 ]
 
 
@@ -119,6 +121,64 @@ def cover_crop(img: Image.Image, tw: int, th: int) -> Image.Image:
         y0 = (h - nh) // 2
         img = img.crop((0, y0, w, y0 + nh))
     return img.resize((tw, th), Image.LANCZOS)
+
+
+def key_white_background(img: Image.Image, tol: int = 14) -> Image.Image:
+    """把**与四边相连的**白色背景抠成透明。
+
+    ⚠️ 必须用「从四边泛洪」而不是「全局替换白色」：徽记**内部**也有白色
+    （例如手的填充是白色、只有黑描边），全局替换会把手掏空成只剩轮廓。
+
+    四邻域泛洪，容差 tol（抗 JPEG 噪点/轻微灰白）。
+    """
+    from collections import deque
+
+    img = img.convert("RGBA")
+    w, h = img.size
+    px = img.load()
+    seen = bytearray(w * h)
+    queue = deque()
+
+    def is_bg(x, y):
+        r, g, b, a = px[x, y]
+        return a > 0 and r >= 255 - tol and g >= 255 - tol and b >= 255 - tol
+
+    for x in range(w):
+        for y in (0, h - 1):
+            if not seen[y * w + x] and is_bg(x, y):
+                seen[y * w + x] = 1
+                queue.append((x, y))
+    for y in range(h):
+        for x in (0, w - 1):
+            if not seen[y * w + x] and is_bg(x, y):
+                seen[y * w + x] = 1
+                queue.append((x, y))
+
+    while queue:
+        x, y = queue.popleft()
+        px[x, y] = (0, 0, 0, 0)
+        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= nx < w and 0 <= ny < h and not seen[ny * w + nx] and is_bg(nx, ny):
+                seen[ny * w + nx] = 1
+                queue.append((nx, ny))
+
+    return img
+
+
+def contain(img: Image.Image, tw: int, th: int) -> Image.Image:
+    """等比缩放到能**完整放进** (tw, th) 内，居中，四周补透明 —— 不裁剪、不变形。
+
+    用于「方形徽记当卡面」：源图近正方形（如 720×706，比例 1.02），
+    而卡面窗口是 25:19（1.316），`cover_crop` 会切掉约 22% 高度（把徽记的
+    顶部花或底部月牙切没了）。这里改成整体缩进去、两侧补透明，徽记完整保留。
+    """
+    w, h = img.size
+    scale = min(tw / w, th / h)
+    nw, nh = max(1, int(round(w * scale))), max(1, int(round(h * scale)))
+    img = img.resize((nw, nh), Image.LANCZOS)
+    canvas = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    canvas.paste(img, ((tw - nw) // 2, (th - nh) // 2), img)
+    return canvas
 
 
 def build_ctex(img: Image.Image) -> bytes:
@@ -207,6 +267,14 @@ def main():
 
         if mode == "card":
             img = cover_crop(img, *CARD_SIZE)
+        elif mode == "card_fit":
+            # 方形徽记当卡面：整体缩进去补透明，不裁掉徽记的任何一个角
+            img = contain(img, *CARD_SIZE)
+        elif mode == "icon_alpha":
+            # 白底徽记当图标：抠掉外圈白底（源图 alpha 全 255，不抠会显示成白方块）
+            img = key_white_background(img)
+        elif mode == "card_fit_alpha":
+            img = contain(key_white_background(img), *CARD_SIZE)
         # mode "card_raw"：原样不缩放。图书馆源图 410×310，而游戏卡面窗口只有 250×190，
         # 已经够 1.6 倍；放大到 500×380 只会让 ctex 从 125KB 涨到 175KB，又大又糊。
 
