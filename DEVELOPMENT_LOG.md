@@ -901,6 +901,58 @@ table=relics key=T2MOD-INDEX_DIRECTIVE_RELIC.description
 
 ---
 
+### 28. 按手工表重做食指示威 17 张牌（含机制特效）—— 2026-09-26
+
+用户在 `Desktop/司书-食指流派卡表.xlsx` 里**手工重做**了食指示威的 17 张牌，
+在数值列之外新增了「效果」列 —— 也就是把此前一直「先略过」的**机制特效真正做了出来**。
+
+**两个用户确认的机制定义**：
+1. **「独一」= 牌组里没有任何同名卡** —— 是**构筑约束**，不是状态 buff。
+   于是 `处于独一状态` = 扫牌组判重（`IndexState.IsUnique`）。
+   这解释了两件事：为什么要把 4 张基础牌拆成 8 个不同名（让开局即独一），
+   以及为什么奖励拿重复牌是**有代价的**（会破坏独一）—— 天然的构筑张力，是设计意图。
+2. **「易伤」是乘法**（原版 `VulnerablePower` ×1.5）；**「易损」是加法**（每层额外 +1 点）——
+   两个不同机制，易损自定义。
+
+**机制盘点（重要：先查清哪些是现成件）**：
+
+| 机制 | 结论 |
+|---|---|
+| 力量/强壮、虚弱、**活力**、易伤 | ✅ 原版 `StrengthPower` / `WeakPower` / `VigorPower` / `VulnerablePower` |
+| **易损（加法）** | ⚠️ 自定义 `IndexFragilePower`：`ModifyDamageAdditive` 返回 `Amount` |
+| **束缚** | ⚠️ 自定义。原版 `ChainsOfBindingPower` 是「**卡牌**被束缚无法打出」，**语义完全不同** —— 别被名字骗了 |
+| **力量流失** | ⚠️ 自定义 `IndexStrengthLossPower`（负加法修正）—— **一个能力覆盖五处用法** |
+| 消耗 / 抽牌 / 回能量 / 置入弃牌堆 | ✅ 全现成 |
+| 「仅剑刃解放时可用」 | ✅ 重写 `IsPlayable`（`protected virtual`，**未被 `ConstructedCardModel` 封**）|
+
+**落点**：
+- `Cards/Index/IndexCards.cs`（17 张手写卡 + `IndexCard` 共同基类）、`Index/IndexState.cs`（公共判定）
+- `Powers/IndexPowers.cs`（三个新能力）
+- `tools/gen_cards.py` 的 **`SKIP_IDS`**：这 17 个 ID 不再由生成器产出（412 → 395）
+- ⛔ 类名**沿用 `Page<ID>`**：ModelId 按类名算（`Slugify(type.Name)`），改名会让进行中的存档失效
+- ⛔ 这 17 张**必须显式补进 `LibrarianCardPool`**：它们已不在 `LorPageRegistry` 里，
+  但出现在起始牌组 → 会进 `ModelDb.AllCards` → Preload 读 `.Pool` → 不在池里就**打断整个 Preload**（§20）
+
+**⛔ 本轮新踩的坑：`IsPlayable` 里的 `Owner` 会抛异常**
+最初写成 `protected override bool IsPlayable => IndexState.HasBladeLiberation(Owner);` ——
+但 **`CardModel.Owner` 内部有 `AssertMutable()`**，而 `IsPlayable` 会在**卡牌图鉴/卡牌库**里
+被读取（那时是**规范实例**，非 mutable）→ 抛异常。
+修法：先判 `IsMutable`（非可变实例返回 `true`），再兜 `try/catch`。
+**这与 §27 遗物 `DisplayAmount` 是同一类坑**（「会被 UI 在任意时刻读取的成员必须防御」），
+本轮已经是第二次，故一并写进 CLAUDE.md 作为通用规则。
+
+**⚠️ 实现时做的解读（已随方案获批，但实机后请留意手感）**：
+1. **激流送葬「每次命中追加 7 点伤害」按每一段都 +7 实现**（1+7=8/段 × 7 段 = **56**；
+   升级 10 段则 80）。数字偏大，若本意是「整张牌总共 +7」需改。
+2. 多段攻击的「伤害 +N」一律按**每段 +N** 实现（执行指令 / 残酷刑罚 / 铁索捆缚）。
+3. 「失去与受到伤害等值的力量」用**本次攻击的伤害数值**（非实际扣血量，后者会被格挡影响）。
+4. 搜捕目标的手牌门槛按「基础 7、升级降到 5」实现（升级让触发**更容易**）。
+5. 全部 17 张里**只有苦行之刃是扣自己力量**，其余都是扣敌人（用户中途确认）。
+
+**仍未实机验证**：本轮只做到「编译 0 警告 0 错误 + 部署 + 进包核实」。
+
+---
+
 
 ## 开发工具链（2026-09-23）
 

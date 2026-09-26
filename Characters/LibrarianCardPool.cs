@@ -101,6 +101,28 @@ public class LibrarianCardPool : CardPoolModel
         // 食指示威的专属初始牌「指令加护」（Common，所以也在奖励池里）
         cards.Add(ModelDb.Card<IndexAegisCard>());
 
+        // ⚠️ 食指示威的 17 张**手写卡**必须在这里显式列出：
+        // 它们已从生成器排除（见 tools/gen_cards.py 的 SKIP_IDS），所以不再由
+        // LorPageRegistry 带进来；但它们出现在起始牌组里 → 会进 `ModelDb.AllCards`
+        // → Preload 会对每张卡读 `.Pool`，不在任何池里就抛异常并**打断整个 Preload**（§20）。
+        cards.Add(ModelDb.Card<Page605008>());   // 剑刃解放-Ⅰ
+        cards.Add(ModelDb.Card<Page605009>());   // 剑刃解放-Ⅱ
+        cards.Add(ModelDb.Card<Page605010>());   // 剑刃解放-Ⅲ
+        cards.Add(ModelDb.Card<Page605007>());   // 乱剑劈砍
+        cards.Add(ModelDb.Card<Page505006>());   // 搜捕目标
+        cards.Add(ModelDb.Card<Page505005>());   // 狂热信仰
+        cards.Add(ModelDb.Card<Page505007>());   // 苦行之刃
+        cards.Add(ModelDb.Card<Page605004>());   // 严穆代行
+        cards.Add(ModelDb.Card<Page505002>());   // 执行指令
+        cards.Add(ModelDb.Card<Page505001>());   // 指令所向
+        cards.Add(ModelDb.Card<Page505003>());   // 残酷刑罚
+        cards.Add(ModelDb.Card<Page605006>());   // 铁索捆缚
+        cards.Add(ModelDb.Card<Page605003>());   // 一剑斩首
+        cards.Add(ModelDb.Card<Page605005>());   // 全数歼灭
+        cards.Add(ModelDb.Card<Page505004>());   // 指令之意
+        cards.Add(ModelDb.Card<Page605001>());   // 斩尽杀绝
+        cards.Add(ModelDb.Card<Page605002>());   // 激流送葬
+
         // ⚠️ 以下 3 张非 Basic 牌**不能删**：奖励抽稀有度的环绕循环是
         // Common→Uncommon→Rare→Common，**到不了 Basic**；若池内全是 Basic，
         // GetNextAllowedRarity 返回 None，CardFactory 直接抛 InvalidOperationException

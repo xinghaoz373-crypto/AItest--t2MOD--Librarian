@@ -232,6 +232,15 @@ Git Bash 的 `python3` 是 MSYS2 版，**无 PIL**。`build_ctex_pck.py` 必须�
   原版内容天然踩不到（铁甲战士池里有 88 张非 Basic 牌），**这是模组角色的隐藏陷阱**。
   本项目的做法：基础牌保持 `Basic`，另配若干 `Common` 牌充池（见 `PageSlash` 等）。
 - 新增卡牌**必须**给 `CustomPortraitPath`（理由见「卡牌」与「资源与卡图」两节）。
+- ⛔ **`IsPlayable` 之类「会被 UI 在任意时刻读取」的成员必须防御性取值**
+  （2026-09-26，见 DEVELOPMENT_LOG §28）：
+  `IsPlayable` 会在**卡牌图鉴/卡牌库**里被读取，那时手里是**规范实例（非 mutable）**，
+  而 **`CardModel.Owner` 内部有 `AssertMutable()`，直接取会抛异常**。
+  写法：先判 `IsMutable`（非可变实例一律返回「可打出/默认值」），再兜一层 `try/catch`。
+  同一类坑在遗物的 `DisplayAmount` 上已经踩过一次（见「遗物」节）。
+  **另外**：`IsPlayable` 只影响「能不能打出」，卡面变灰由引擎自己处理。
+- **`IsPlayable` / `DisplayAmount` 用 `IsMutable` 判断**：`IsMutable` 来自 `AbstractModel`，
+  `true` = 局内可变实例，`false` = 规范实例（图鉴、选人界面、卡池里那些）。
 
 ### 选人界面与奖励干预（2026-09-26 新建，全部实机验证过）
 

@@ -53,6 +53,24 @@ DMG_KINDS = ("斩击", "打击", "突刺")
 
 MAX_COST = 3
 
+# 排除名单：这些书页**不再由生成器产出**，改为手写卡（见 Cards/Index/）。
+#
+# 原因：用户在 `Desktop/司书-食指流派卡表.xlsx` 里手工重做了食指示威的 17 张牌 ——
+# 数值与原始抓取数据已经脱钩（例如 剑刃解放-Ⅰ 从 4 伤改为 5 伤、苦行之刃 从 8×2 改为 12×2），
+# 而且每张都有具体效果，无法再用映射规则生成。
+#
+# ⚠️ 手写卡**沿用同样的 `Page<ID>` 类名**，因为 ModelId 是按类名算的
+# （`ModelDb.GetEntry(type) = Slugify(type.Name)`），改名会让进行中的存档里这些卡失效。
+# ⚠️ 排除后它们不会出现在 `LorPageRegistry` 里，所以**必须显式补进 `LibrarianCardPool`**，
+# 否则它们出现在起始牌组里却不在任何池中 → `CardModel.Pool` 抛异常 → 打断整个 Preload。
+SKIP_IDS = {
+    "605008", "605009", "605010",           # 剑刃解放-Ⅰ/Ⅱ/Ⅲ
+    "605007", "505006", "505005", "505007", # 乱剑劈砍 / 搜捕目标 / 狂热信仰 / 苦行之刃
+    "605004", "505002", "505001", "505003", # 严穆代行 / 执行指令 / 指令所向 / 残酷刑罚
+    "605006", "605003", "605005",           # 铁索捆缚 / 一剑斩首 / 全数歼灭
+    "505004", "605001", "605002",           # 指令之意 / 斩尽杀绝 / 激流送葬
+}
+
 
 def median(a, b):
     a = int(a)
@@ -96,6 +114,11 @@ def build_cards(portrait_mode):
         page_id = (row.get("ID") or "").strip()
         if not page_id.isdigit():
             skipped.append(row.get("书页名称", "?") + "（ID 非数字）")
+            continue
+
+        # 手写卡：不由生成器产出（见 SKIP_IDS 的说明）
+        if page_id in SKIP_IDS:
+            skipped.append(row.get("书页名称", "?") + "（手写卡）")
             continue
 
         # 稀有度：衍生书页一律 Token
