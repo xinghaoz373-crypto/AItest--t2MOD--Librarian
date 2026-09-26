@@ -4,7 +4,6 @@ using MegaCrit.Sts2.Core.Entities.Characters;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.PotionPools;
 using MegaCrit.Sts2.Core.Models.RelicPools;
-using MegaCrit.Sts2.Core.Models.Relics;
 using T2Mod.Cards;
 
 namespace T2Mod.Characters;
@@ -49,15 +48,15 @@ public abstract class LibrarianFactionBase : PlaceholderCharacterModel
     public override PotionPoolModel PotionPool => ModelDb.PotionPool<SharedPotionPool>();
 
     /// <summary>
-    /// 起始遗物。骨架阶段所有流派统一复用铁甲战士的「燃烧之血」。
+    /// 起始遗物 —— **各流派自己的专属遗物**（表达式体，惰性求值）。
     /// ⛔ **绝不能返回空列表**：`NCharacterSelectScreen.SelectCharacter`（:847/:880）
     /// 会无条件读 `StartingRelics[0]`，空数组会抛异常并打断选人流程，
     /// 导致**点司书却开局成上一个角色**（2026-09-26 实机踩到，见 DEVELOPMENT_LOG §21）。
     /// </summary>
-    public override IReadOnlyList<RelicModel> StartingRelics => new RelicModel[]
-    {
-        ModelDb.Relic<BurningBlood>(),
-    };
+    public override IReadOnlyList<RelicModel> StartingRelics => FactionRelics();
+
+    /// <summary>本流派的专属起始遗物（**必须至少 1 个**，理由见 <see cref="StartingRelics"/>）。</summary>
+    protected abstract RelicModel[] FactionRelics();
 
     /// <summary>⛔ 流派角色不出现在原版选人列表，只从「司书」条目进入。</summary>
     public override bool HideFromVanillaCharacterSelect => true;
@@ -78,20 +77,21 @@ public abstract class LibrarianFactionBase : PlaceholderCharacterModel
     protected abstract CardModel[] SignatureCards();
 
     /// <summary>
-    /// 起始牌组 = 全流派共享的底牌（4 打击 + 4 防御） + 本流派招牌牌。
+    /// 本流派的**基础牌**（4 张攻击 + 4 张防御）。
+    ///
+    /// ⚠️ 之所以抽象而不是全流派共用一套：基础牌用「4 张同名」还是「4 张不同名」，
+    /// 取决于该流派有没有「按卡牌名称计数」的机制。食指的专属遗物要求
+    /// 「每场战斗用满 6 张**名称不同**的卡牌」，所以它必须用 8 个不同名的基础牌
+    /// （见 <see cref="IndexStrike1"/>）；
+    /// 流血没有这类机制，沿用 4× 司书打击 + 4× 司书防御 即可。
+    /// </summary>
+    protected abstract CardModel[] BasicCards();
+
+    /// <summary>
+    /// 起始牌组 = 本流派基础牌（8 张） + 本流派招牌牌。
     /// 表达式体（惰性）—— 见 <see cref="CardPool"/> 的说明。
     /// </summary>
-    public override IEnumerable<CardModel> StartingDeck => new CardModel[]
-    {
-        ModelDb.Card<StrikeLibrarian>(),
-        ModelDb.Card<StrikeLibrarian>(),
-        ModelDb.Card<StrikeLibrarian>(),
-        ModelDb.Card<StrikeLibrarian>(),
-        ModelDb.Card<DefendLibrarian>(),
-        ModelDb.Card<DefendLibrarian>(),
-        ModelDb.Card<DefendLibrarian>(),
-        ModelDb.Card<DefendLibrarian>(),
-    }.Concat(SignatureCards());
+    public override IEnumerable<CardModel> StartingDeck => BasicCards().Concat(SignatureCards());
 
     /// <summary>
     /// 角色本地化。<see cref="CharacterLoc"/> 是 **14 个必填位置参数**的 record，一个都不能少。
