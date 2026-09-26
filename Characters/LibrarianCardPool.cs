@@ -68,26 +68,31 @@ public class LibrarianCardPool : CardPoolModel
     public override string CardFrameMaterialPath => "card_frame_red";
 
     /// <summary>
-    /// 本池的全部卡。**只有在这里列出来的卡才算「属于司书」**。
+    /// 本池的全部卡 —— **这是「大混池」**：所有流派共用同一个池，
+    /// 流派之间的差异由「初始牌组 / 初始遗物 / 奖励守门」体现，**不再拆成独立卡池**。
+    ///
     /// 卡池归属判定见 <c>CardModel.Pool</c>（CardModel.cs:299-318）：
     /// 遍历 <c>ModelDb.AllCardPools</c>，取第一个 <c>AllCardIds</c> 含该卡的池；
     /// 一个都没命中就抛 <c>InvalidProgramException</c>。
     /// </summary>
     protected override CardModel[] GenerateAllCards()
     {
-        return new CardModel[]
-        {
-            // 基础牌（Basic）：只进起始牌组，不进奖励（奖励侧按稀有度过滤掉 Basic）
-            ModelDb.Card<StrikeLibrarian>(),
-            ModelDb.Card<DefendLibrarian>(),
+        // 412 张图书馆书页卡由 tools/gen_cards.py 生成（见 LorPageRegistry）
+        var cards = new List<CardModel>(LorPageRegistry.All());
 
-            // ⚠️ 以下 3 张非 Basic 牌**不能删**：奖励抽稀有度的环绕循环是
-            // Common→Uncommon→Rare→Common，**到不了 Basic**；若池内全是 Basic，
-            // GetNextAllowedRarity 返回 None，CardFactory 直接抛 InvalidOperationException
-            // —— 第一次普通战斗的卡牌奖励就崩。
-            ModelDb.Card<PageSlash>(),
-            ModelDb.Card<ChainPages>(),
-            ModelDb.Card<BindTome>(),
-        };
+        // 司书自己的底牌：Basic 的打击/防御，作为**全流派共享**的起始填充牌
+        cards.Add(ModelDb.Card<StrikeLibrarian>());
+        cards.Add(ModelDb.Card<DefendLibrarian>());
+
+        // ⚠️ 以下 3 张非 Basic 牌**不能删**：奖励抽稀有度的环绕循环是
+        // Common→Uncommon→Rare→Common，**到不了 Basic**；若池内全是 Basic，
+        // GetNextAllowedRarity 返回 None，CardFactory 直接抛 InvalidOperationException
+        // —— 第一次普通战斗的卡牌奖励就崩。
+        // （现在池里已有 400 张非 Basic 的书页卡，这三张更多是历史与招牌作用。）
+        cards.Add(ModelDb.Card<PageSlash>());
+        cards.Add(ModelDb.Card<ChainPages>());
+        cards.Add(ModelDb.Card<BindTome>());
+
+        return cards.ToArray();
     }
 }
