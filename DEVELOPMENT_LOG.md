@@ -761,6 +761,115 @@ RelicModel relicModel = characterModel.StartingRelics[0];   // 无判空、无�
 
 ---
 
+### 24. ⛔ 漏写遗物构造函数 → `ModelDb.Init` 整体失败 → 游戏启动即弹错误框（2026-09-26）
+
+**症状**：加入食指专属遗物后**游戏打不开**，启动就弹错误框。
+
+**日志**：
+```
+[ERROR] Encountered error on game startup! Attempting to show error dialog
+[ERROR] System.Reflection.TargetInvocationException: ...
+ ---> System.Exception: Model T2Mod.Relics.IndexDirectiveRelic must be marked with a PoolAttribute
+   at System.RuntimeType.CreateInstanceDefaultCtor(...)   ← Activator.CreateInstance，即 ModelDb.Init
+```
+
+**根因**：`CustomRelicModel(bool autoAdd = true)` 的构造函数内部是
+`if (autoAdd) CustomContentDictionary.AddModel(GetType())`，而 **`AddModel` 要求类型带 `[Pool]`**。
+本遗物**刻意不进任何遗物池**（只作流派起始遗物），所以既不带 `[Pool]`、也**必须显式写
+`public IndexDirectiveRelic() : base(false) { }`** —— 但那一行**漏写了**，于是走隐式默认构造
+→ `autoAdd = true` → `AddModel` → 抛异常 → `ModelDb.Init` 在构造模型阶段就崩 →
+**整个游戏起不来**（不是「某个角色不可用」，是启动即失败）。
+
+**⚠️ 为什么编译期抓不到**：漏写构造函数是**合法的 C#**，编译 0 警告 0 错误。
+这一轮我报了「编译通过、已部署、请验证」，但从未验证**游戏能否启动** —— 教训：
+**新增/修改模型类后，验证的第一步必须是「游戏能进主菜单」**，而不是直奔功能。
+
+**修复**：补上 `public IndexDirectiveRelic() : base(false) { }`。
+
+**排查方法（已固化为规则）**：新建任何自定义模型后，确认「**要么有 `[Pool]`、要么显式
+`autoAdd: false`**」。本项目全量审计过一遍：
+* 卡牌（含 412 张生成卡 + 8 张指令基础牌 + 指令加护）全部显式传了 `autoAdd: false` ✓
+* `CustomPowerModel` **没有构造函数**、从不 AddModel → Power 安全 ✓
+* 角色走 `AddCharacter`，不需要池 ✓
+* **只有这个遗物漏了**，已补。
+
+---
+
+### 25. ⛔ 遗物不在任何遗物池里 → `RelicModel.Pool` 抛异常 → **点该流派没反应、开局成别的流派**（2026-09-26）
+
+**症状**：选人界面点「司书 · 食指」，**面板不切换、开局仍是默认的流血**
+（用户原话：「我选指令，进去是流血」）。
+
+**日志（含精确堆栈，一眼定位）**：
+```
+System.InvalidOperationException: Sequence contains no matching element
+   at MegaCrit.Sts2.Core.Models.RelicModel.get_Pool()              ← 抛在这
+   at MegaCrit.Sts2.Core.Helpers.EnergyIconHelper.GetPool(AbstractModel model)
+   at MegaCrit.Sts2.Core.Models.RelicModel.get_DynamicDescription_Patch1(RelicModel this)
+   at BaseLib.Patches.UI.CustomCharacterSelectEntryPatch.ApplyCharacterPanel(...)
+   at T2Mod.Characters.LibrarianSelectEntry.<>c__DisplayClass11_2.<RegisterScene>b__0()
+```
+
+**根因**：**`RelicModel.Pool` 与 `CardModel.Pool` 是同一类陷阱** —— 它遍历
+`ModelDb.AllRelicPools` 找 `AllRelicIds` 含该遗物的池，**一个都没命中就抛异常**（见 §20 的卡牌版）。
+
+我为了「专属」而让遗物**不进任何池**（见 §24 的 `autoAdd: false`），结果：
+点击食指 → 我们的按钮回调 → `context.SetCharacter(食指)` → `ApplyCharacterPanel`
+→ 读遗物描述 `RelicModel.DynamicDescription` → `EnergyIconHelper.GetPool` → **`RelicModel.Pool` 抛**
+→ 回调中断 → **`screen._lobby.SetLocalCharacter()` 永不执行** → 大厅仍是上一个角色（流血）
+→ 开局就是流血。
+
+**⚠️ 症状与 §21 一模一样（「点了不生效、开局成别的角色」），但根因完全不同** ——
+§21 是 `StartingRelics` 为空数组，这次是遗物不在池里。**排查时别照着 §21 去查 `StartingRelics`。**
+
+> 为什么默认的流血没事：`BleedingBlood`（原版遗物）本就在原版池里，`Pool` 能解析；
+> **只有食指的专属遗物是「不进池」的**，所以只有点食指才炸。
+> 这也解释了堆栈里的 `b__0` —— 那是**我们按钮的点击回调**，即异常确实由「点食指」触发。
+
+**修复**：新建**流派专属遗物池** `Relics/IndexRelicPool.cs`
+（`GenerateAllRelics()` = `ModelDb.RelicPool<SharedRelicPool>().AllRelics` + 食指专属遗物），
+并让 `IndexFaction.RelicPool` 指向它。三件事同时成立：
+1. 专属遗物**能被解析**（在池里）→ 不再抛；
+2. **只归食指**（其他角色不指向此池）→ 真专属；
+3. **普通遗物奖励不被掏空**（共享池内容原样带上）。
+
+⚠️ 遗物自身仍用 `autoAdd: false` → 不会被 `ConcatModelsFromMods` 再注入一次 → 池里只出现一次。
+✅ 这个模式正是「流派各自的商店遗物」所需的基础设施（用户最初的设计里就有这一条）。
+
+---
+
+### 26. ⛔ `#` 文本里「两个 `+` 包起来」的片段会被改写成 `{IfUpgraded:…}`（2026-09-26）
+
+**症状**：遗物描述在界面上显示成 `…获得「剑刃解放」：{IfUpgraded:show:1 力量、能量上限 |}1。`，
+且日志每次显示该描述都报一行：
+```
+[ERROR] Localization formatting error! message=Error parsing format string:
+  No source extension could handle the selector named "IfUpgraded" at 136
+table=relics key=T2MOD-INDEX_DIRECTIVE_RELIC.description
+```
+
+**根因**：BaseLib 的 `SimpleLoc.UpgradeSwapRegex`（模式
+`(?<=^|[^/])(?:(?:-(.+?)-)|(?:\+(.*?[^/])\+))(?:\+(.*?[^/])\+)?`）
+会把「**被两个 `+` 包起来**」的片段当作「升级前后对照」的简写，重写为
+`{IfUpgraded:show:…|…}`；而 **`IfUpgraded` 是卡牌专属的动态变量**
+（`CardModel.cs:1378` 才注入），**遗物 / 能力 / 角色都没有** → 格式化器处理不了 → 报错 + 原样显示。
+
+我原文写的是「`+1 力量、能量上限 +1`」—— 正好两个 `+`，命中。
+（`SimpleLoc` 最后有 `loc.Replace("/+", "+")`，说明 **`/+` 是官方转义**；
+但更省事的做法是干脆别用 `+N` 写法。）
+
+**修复**：改成「力量与能量上限**各提高 1**」。
+
+**⚠️ 该错误不致命**（游戏能正常玩，只影响显示 + 刷日志），
+但它是**本项目第三次**「症状相似、根因不同」的坑，所以特别记一笔。
+
+**已固化的预防**：脚本扫过全项目所有字符串字面量，
+凡是含 2 个以上 `+` 或 `-` 的都列出来（当前 0 处）——
+新增含 `#` 的描述文本时可以再跑一次。
+
+---
+
+
 ## 开发工具链（2026-09-23）
 
 本次没有改动任何模组功能代码，只搭了开发工具链。

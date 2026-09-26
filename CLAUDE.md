@@ -86,10 +86,20 @@ Git Bash 的 `python3` 是 MSYS2 版，**无 PIL**。`build_ctex_pck.py` 必须�
   排查绕了一整轮。**逐个注册单元各自 try/catch**。
 - ⛔ **诊断/报错一律用 `MegaCrit.Sts2.Core.Logging.Log`**（`Log.Info` / `Log.Error`）：
   `Console.WriteLine` **根本不进 `godot.log`**，模组里的任何诊断输出都看不见。
-- **`CustomRelicModel` 构造函数会自己注册**：`public CustomRelicModel(bool autoAdd = true)`，
-  内部 `if (autoAdd) CustomContentDictionary.AddModel(GetType())`。本项目的遗物没写显式构造函数
-  （即 `autoAdd: true`），与 `ModEntry.cs` 的 AddModel 构成两处来源 —— 已被自动去重，暂时没炸，
-  但加遗物时注意别再多一处。
+- ⛔⛔ **新增遗物时，构造函数不是可选项**（2026-09-26 实机事故，见 DEVELOPMENT_LOG §24）：
+  `CustomRelicModel(bool autoAdd = true)` 内部是
+  `if (autoAdd) CustomContentDictionary.AddModel(GetType())`，而 **`AddModel` 要求类型带 `[Pool]`**。
+  于是：
+  * 想让它**进某个池** → 带 `[Pool(typeof(那个池))]`，构造函数可省（`autoAdd` 默认 true）——
+    本项目 `ContinuousSlashRelic` 就是这样。
+  * 想让它**不进任何池**（例如只作为流派起始遗物）→ **必须显式写
+    `public XxxRelic() : base(false) { }`**，且不带 `[Pool]`。
+    ⚠️ **漏写构造函数不会编译报错，但会在 `ModelDb.Init` 构造该模型时抛
+    「must be marked with a PoolAttribute」→ 整个 `ModelDb.Init` 失败 → 游戏启动即弹错误框、根本进不去。**
+    这个坑 2026-09-26 踩过一次（补上这一行即修复）。
+- 同一类检查对**新模型**通用：`CustomCardModel` / `CustomPotionModel` 的构造函数也会
+  `if (autoAdd) AddModel(...)`。**新建任何自定义模型后，先确认「要么有 `[Pool]`、要么显式 `autoAdd: false`」**。
+  （`CustomPowerModel` **没有构造函数**、从不 AddModel，Power 安全；角色走 `AddCharacter`，也不需要池。）
 - `ModelId(type, entry)`：`type` = `CARD|RELIC|POWER|…`，`entry` = `MODID-CLASS_NAME`。
   **不支持 string 隐式转换。**
 
@@ -122,6 +132,23 @@ Git Bash 的 `python3` 是 MSYS2 版，**无 PIL**。`build_ctex_pck.py` 必须�
 
 ### 遗物
 
+- ⛔⛔ **遗物必须在某个遗物池里**（2026-09-26 第二次实机事故，见 DEVELOPMENT_LOG §25）：
+  `RelicModel.Pool` 会遍历 `ModelDb.AllRelicPools` 找 `AllRelicIds` 含该遗物的池，
+  **一个都没命中就抛 `InvalidOperationException: Sequence contains no matching element`**
+  —— 与 `CardModel.Pool` 是同一类陷阱（见上方「卡池为空时的症状」）。
+  ⚠️ 触发点很隐蔽：**选人界面读遗物描述**就会碰它
+  （`ApplyCharacterPanel` → `RelicModel.DynamicDescription` → `EnergyIconHelper.GetPool` → `RelicModel.Pool`）。
+  后果是**点击该流派的按钮抛异常 → 回调中断 → 大厅仍是上一个角色 → 开局成别的流派**；
+  症状与 §21 一模一样（点了不生效），但根因完全不同 —— 别照着 §21 去查 `StartingRelics`。
+  * 普通遗物：`[Pool(typeof(某个原版池))]`（`autoAdd` 默认 true）让 `AddModel` 注入即可
+    —— `ContinuousSlashRelic` 就是这样。
+  * **流派专属遗物**：既要「在某个池里」又要「只归本流派」，就给它建一个**专属池**
+    （`RelicPoolModel` 子类，`GenerateAllRelics()` 拼
+    `ModelDb.RelicPool<SharedRelicPool>().AllRelics` + 自己的遗物），
+    并把该流派的 `RelicPool` 指向它 —— 见 `Relics/IndexRelicPool.cs`。
+    这样专属遗物既**能被解析**（在池里）又**不泄给其他角色**，普通遗物奖励也不被掏空。
+    ⚠️ 该遗物自身用 `autoAdd: false`（不调 `AddModel`），所以不会被
+    `ConcatModelsFromMods` 再注入一次 → 池里只出现一次，不会重复。
 - 商店遗物 = `Rarity => RelicRarity.Shop`，**没有独立的 ShopRelicPool**。
   `MerchantInventory.PopulateRelicEntries()` 每次固定刷一个 Shop 稀有度格。
   `RelicRarity` 在 `MegaCrit.Sts2.Core.Entities.Relics`（**不是** `Models`）。
@@ -244,6 +271,17 @@ Git Bash 的 `python3` 是 MSYS2 版，**无 PIL**。`build_ctex_pck.py` 必须�
   —— **只有 3 个位置参数**，没有 `Name` / `FlavorText` / `Speaker`。用**位置参数**写。
 - **`#` 前缀是必需的**：本项目从未调用 `EnableSimpleLoc`，所以只有 `#` 开头的字符串才走
   `Simplify()`。不加 `#`，`!D!` 不会被替换成伤害值。
+- ⛔ **`#` 开头的文本里，绝不要出现「被两个 `+` 包起来」的片段**（两个 `-` 同理）
+  （2026-09-26 踩到，见 DEVELOPMENT_LOG §26）：
+  BaseLib 的 `SimpleLoc.UpgradeSwapRegex` 把 `+…+` 当作「升级前后对照」的简写，
+  重写成 `{IfUpgraded:show:…|…}`；而 **`IfUpgraded` 是卡牌专属的动态变量**
+  （`CardModel.cs:1378` 才注入），**遗物 / 能力 / 角色都没有它** →
+  格式化时抛 `No source extension could handle the selector named "IfUpgraded"`，
+  文本在界面上显示成原始的 `{IfUpgraded:…}` 字样。
+  实例：遗物描述原写「`+1 力量、能量上限 +1`」正好两个 `+` → 每条相关日志一行报错。
+  ✅ **写法：用「提高 N / 各提高 1」而不是「+N」**。
+  （另一种是转义 `/+`，`SimpleLoc` 末尾会把 `/+` 还原成 `+`，但更容易再次踩坑。）
+  ⚠️ 该错误**不致命**（只影响显示），但会持续刷日志、描述变乱码。
 - 占位符：`D`→Damage、`CD`→CalculatedDamage、`B`→Block、`CB`→CalculatedBlock、
   `C`→Cards、`E`→Energy、`H`→Heal。
 - 换行用 `\n`（真实换行字符），**不支持 STS1 的 `NL`**。
