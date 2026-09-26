@@ -1,7 +1,10 @@
 # T2Mod 开发日志
 
-> **最后更新**: 2026-09-23
-> **状态**: 角色已移除；卡牌 4 张 + 商店遗物「连续切割」已注册；4 张卡牌均有横版卡面（`.ctex`）、能力「不祥之力」+ 遗物「连续切割」均有图标（`.ctex`）；连续切割为「手中同名卡牌减费（棘轮·只降不升，每回合重置）」；已修复 raw `.png` 无法加载的 BUG
+> **最后更新**: 2026-09-25
+> **状态**: 卡牌 4 张 + 商店遗物「连续切割」已注册；4 张卡牌均有横版卡面（`.ctex`）、能力「不祥之力」+ 遗物「连续切割」均有图标（`.ctex`）；连续切割为「手中同名卡牌减费（棘轮·只降不升，每回合重置）」；已修复 raw `.png` 无法加载的 BUG
+>
+> **2026-09-25 补充**: 司书角色以**骨架版**重建（零自制美术 / 自建专属卡池），角色与卡池的注册
+> 机制已彻底查清 —— 见 §19。**代码已部署，但尚未实机验证**（验证时 Steam 被占用，游戏起不来）。
 >
 > **2026-09-23 补充**: 开发工具链已建好（`CLAUDE.md`、两个 skill、两条 hookify 规则、权限白名单、git 仓库）。见下方「开发工具链」一节。
 
@@ -396,6 +399,279 @@ if (highest != null)
 
 **落地改动**: 删除 `ThunderStrike.cs`；`EnergyDebtPower` 改名 + 加 3 个 icon override；`build_ctex_pck.py` 改为 job 驱动，打包 12 文件（4 卡面 png/ctex + 遗物 png/ctex + 能力 png/ctex）；`T2Mod.json` version v0.5.3 → v0.6.0，description 移除雷霆一击。
 
+### 19. 司书角色重建：角色/卡池注册机制彻底查清（2026-09-25）
+
+**背景**: 司书角色 2026-07-06 因 `DuplicateModelException`（所有角色黑屏）被删除。本轮反编译
+`sts2.dll` + `BaseLib.dll` 3.3.5 把角色与卡池的注册机制彻底查清，重建为**骨架版可玩角色**。
+
+**机制（理解一切的关键）**: 游戏本体的 `ModelDb.Init`（`ModelDb.cs:423-432`）遍历
+`AllAbstractModelSubtypes`，后者在 `ModelDb.cs:81` 调
+`ReflectionHelper.GetSubtypesInMods<AbstractModel>()` —— 即**模组 DLL 里的所有 `AbstractModel` 子类**，
+逐个 `Activator.CreateInstance` 注册进 `_contentById`。
+时序上 `ModManager.Initialize`（`OneTimeInitialization.cs:59`）先于 `ModelDb.Init()`（`:81`）。
+
+由此推出三条结论：
+1. **自定义角色与自定义卡池无需任何手动注册**，游戏启动时自动实例化
+   → `LibrarianCharacter` / `LibrarianCardPool` **不用写进 `ModEntry`**。
+2. **`new` 任何已注册的模型 = 抛 `DuplicateModelException`**（`AbstractModel.cs:76-87` 构造函数
+   检测 ID 冲突）。这正是上次的崩溃点。
+3. `CustomContentDictionary.AddModel` 用 `RegisterType`（HashSet）去重，**重复调用无害**。
+   真正的危险只有 `new` —— 见下方勘误对「§8」的修正。
+
+**「所有角色黑屏」的成因**: `ModelDb.Preload()`（`ModelDb.cs:484-508`）在启动阶段批量求值
+`AllCharacterCardPools`（`:140`）→ `AllCardPools`（`:120`）→ 即**每个角色的 `CardPool` getter**。
+任何一个 getter 抛异常都会让整个 `Preload` 崩掉，症状即所有角色黑屏。
+**与「是不是自定义池」无关** —— 任何角色的 getter 里 `new` 池都会炸。
+
+**零自制美术方案**: BaseLib 的 `PlaceholderCharacterModel` 把 `creature_visuals`、角色图标
+（顶栏/选人/地图标记）、能量计数器、商店与篝火动画、多人猜拳手臂贴图、选人背景、SFX
+全部指向 `PlaceholderID`（默认 `"ironclad"`）的原版资源。加载链已逐环核实：
+`CharacterModel.VisualsPath`（`:117`，**private**）被 `CustomCharacterVisualPath.cs` 的
+HarmonyPrefix 劫持 → 返回 `CustomVisualPath` → `CreateVisuals()`（`:237-240`）实际加载铁甲战士的场景。
+动画同理：`GenerateAnimatorPatch.cs` 在 `SetupCustomAnimationStates` 返回 null 时回落到原版
+`GenerateAnimator`，其状态名 `idle_loop` / `die` / `low_health_loop` 正是铁甲战士自己的 Spine 动画名
+—— **因为复用的就是它的视觉，命名天然对齐**，无需一行自定义动画代码。
+占位指向的资源已在 `SlayTheSpire2.pck` 中逐个确认存在（含唯一一条硬编码而非经 `SceneHelper` 的
+`ironclad_transition_mat`）。
+
+**角色自动进选人界面**: `CustomCharacterModel` 构造函数自调
+`CustomContentDictionary.AddCharacter(this)`（`CustomCharacterModel.cs:83`）；
+`AddCustomCharacters.cs` 用 postfix 挂到 `ModelDb.AllCharacters`。
+`HideVanillaCharacterSelectCharactersPatch.cs:40` 是**过滤**逻辑（只隐藏显式声明
+`HideFromVanillaCharacterSelect` 的），默认可见 → **不需要写 `CustomCharacterSelectEntry`**。
+
+**自定义卡池**: `CustomCardPoolModel` 只默认实现了 `CardFrameMaterialPath`（`"card_frame_red"`）与
+`EnergyColorName`；`Title` / `IsColorless` / `DeckEntryCardColor` 仍是抽象成员，**必须自己实现**。
+保持 `IsShared => false`（置 `true` 的语义是追加到 `AllSharedCardPools` —— 全角色共享，且
+`PreloadManager.cs:188-189` 会让**每一局**都预加载该池全部卡资源）。
+卡进池走 `[Pool(typeof(池))]` + `CustomContentDictionary.AddModel`：
+`CardPoolModel.AllCards`（`:44-55`）= `GenerateAllCards()` + `ModHelper.ConcatModelsFromMods(...)`；
+`ModHelper.cs:66` 在池首次枚举后即置 `isFrozen` 并抛异常
+→ **`AddModel` 必须在 `ModEntry.Initialize` 早期调用**（与现有卡牌一致）。
+
+**上游 issue 核实（勿再依据 issue 描述行事）**:
+- **BaseLib Issue #4**（`PlaceholderCharacterModel` 缺 4 个 override → 存档/退出软锁）:
+  本地 3.3.5 **已修**，`CustomMapMarkerPath` / `CustomIconTexturePath` /
+  `CustomCharacterSelectIconPath` / `CustomCharacterSelectLockedIconPath` 四个 override 都在。
+- **BaseLib Issue #21**（通关软锁，`TheArchitect.Dialogue` 为 null）: 本机游戏版本的
+  `TheArchitect.cs` 空值路径**全部有守卫**（`:158` 返回 `CreateProceedOption()`、`:178` 判空、
+  `:468` 的 `PlayCurrentLine` 判空返回），不会卡死。其 `ProgressSaveManager` 崩溃点
+  也已由 `UnknownCharacterPatches.cs:71-99` 修掉。
+
+**`CharacterLoc` 是 14 个必填位置参数**的 record：`Title` / `TitleObject` / `Description` /
+`PronounObject` / `PronounSubject` / `PronounPossessive` / `PossessiveAdjective` / `AromaPrinciple` /
+`EndTurnPingAlive` / `EndTurnPingDead` / `EventDeathPrevention` / `GoldMonologue` /
+`CardsModifierTitle` / `CardsModifierDescription`。
+其中 `titleObject` 与各 `pronoun*` / `possessive*` 是给需要格位变化的语言用的（中文与原形相同）。
+文案可照原版 `IRONCLAD.<键>` 的语气写：定位文本在 `SlayTheSpire2.pck` 里是 JSON，形如
+`"IRONCLAD.aromaPrinciple": "[sine][red]…[/red][/sine]"`；`aromaPrinciple` 的合法颜色标签
+只有 `blue` / `green` / `orange` / `purple` / `red`（角色主题色）。
+
+**新增卡牌必须给 `CustomPortraitPath`（再次确认）**: `CustomCardPortraitPath.cs:23` 在它为 null 时
+回落到原版 getter（`CardModel.cs:143`），路径 `atlases/card_atlas.sprites/<池>/<entry>.tres`
+对自定义卡必然不存在 → null → NRE 打死战斗回合循环。骨架阶段复用已有 `.ctex` 规避。
+
+**⛔ 隐藏陷阱：自定义卡池里若全是 `CardRarity.Basic` 的牌，第一次战斗奖励必崩（本轮实机前查出）**
+
+建立卡池时发现的一条完整崩溃链，**原版内容天然踩不到，是模组角色的陷阱**：
+1. 奖励抽稀有度只抽 `Common` / `Uncommon` / `Rare` —— `CardRarityOdds.cs:161-175` 的
+   `RegularEncounter` / `Shop` / `Uniform` 三张 odds 表里**都没有 `Basic`**，
+   传其他稀有度直接抛 `ArgumentOutOfRangeException`。
+2. `CardFactory.CreateForReward`（`:227`）取 `allowedRarities` = **池内实际存在的稀有度集合**。
+3. `GetNextAllowedRarity`（`:263-281`）从抽到的稀有度**向上环绕**查找允许值，而
+   `CardRarityExtensions.cs:16-30` 定义的环绕循环是
+   **`Common→Uncommon→Rare→Common`（`Basic` 不在循环里）** —— 所以「池内只有 Basic」时
+   绕一圈也命中不了，返回 `CardRarity.None`。
+4. `CardFactory.cs:229-232` 见 `None` 即抛
+   `InvalidOperationException("Tried to create a card for a reward, but we couldn't generate a valid rarity!")`。
+5. → **症状：司书打完第一场普通战斗、进卡牌奖励时崩溃。**
+
+原版为什么没事：铁甲战士池里除 2 张 Basic 外还有 88 张 Common/Uncommon/Rare，环绕必然命中。
+**修复**：基础牌保持 `Basic`（语义正确：基础牌不该进奖励），另行新增 3 张 `Common` 牌充池。
+
+**落地改动**:
+- 新增 `Characters/LibrarianCardPool.cs`、`Characters/LibrarianCharacter.cs`。
+- 新增司书牌 5 张：`Cards/StrikeLibrarian.cs`（Basic 1费 6伤害）、
+  `Cards/DefendLibrarian.cs`（Basic 1费 5格挡）、
+  `Cards/PageSlash.cs`（Common 1费 7伤害）、
+  `Cards/ChainPages.cs`（Common 1费 4伤害×2）、
+  `Cards/BindTome.cs`（Common 2费 13格挡，大格挡）。
+  后 3 张正是为避开上述陷阱而加 —— 它们**不是可选装饰，是卡池能正常出奖励的必要条件**。
+  骨架阶段卡面一律复用已有 `.ctex`（`continuous_slash_card` / `ominous_force_card` 等），不新增美术。
+- `ModEntry.cs` 追加 5 行 `AddModel`（只有**卡牌**需要；角色与卡池自动注册）。
+- `T2Mod.json` v0.6.0 → v0.7.0，BaseLib 依赖下限 3.1.0 → 3.3.5。
+
+**⚠️ 尚未实机验证**: 编译 0 警告 0 错误、部署成功，但验证时 Steam 被他人占用无法登录，
+游戏起不来（日志 `Steamworks initialization failed ... Steam is probably not running`），
+**骨架未跑通实机**。下次会话需补：选人界面是否出现司书 → 开局数值 → 卡面显示 → 卡池注入
+→ 存读档 → 通关不软锁 → 日志无 `DuplicateModelException` / NRE。
+
+---
+
+### 20. ⛔ 自定义卡池用 `CustomCardPoolModel` + `[Pool]`/`AddModel` 是空池，会打断整个 Preload（2026-09-26）
+
+**背景**: §19 记为「未实机验证（Steam 被占用）」。实际上 09-26 11:32 已跑过一次带 v0.7.0 DLL 的
+完整会话（日志正常退出），**这次验证是失败的，司书当时不可用**。本节是那次日志的复盘。
+
+**症状**: `godot.log:465`
+```
+[ERROR] System.InvalidProgramException: Card CARD.T2MOD-STRIKE_LIBRARIAN (44066325) is not in any card pool!
+   at MegaCrit.Sts2.Core.Models.CardModel.get_Pool()
+   at MegaCrit.Sts2.Core.Models.ModelDb.Preload_Patch2()
+```
+
+**⚠️ 读日志的陷阱（差点误判）**: 日志只点名 `STRIKE_LIBRARIAN` / `DEFEND_LIBRARIAN` 两张，
+很容易读成「只缺这两张」。**真相是池里一张卡都没有**。原因：
+`ModelDb.AllCards`（`ModelDb.cs:114`）= **所有池的卡 + 各角色 `StartingDeck`**。
+书页斩/连页斩/装订既不在池里、也不在起始牌组 → **连 `AllCards` 都进不去** →
+对任何基于 `AllCards` 的检查都天然隐身（RitsuLib 在 `:565-566` 也只报了同样 2 张）。
+「只报起始牌组里那两张」正是**池为空**的指纹。
+
+**后果不止一张卡**: `ModelDb.Preload`（`:484-508`）会
+`foreach (c in AllCards) { _ = c.Pool; _ = c.AllPortraitPaths; }`，
+而 `CardModel.Pool`（`:299-318`）找不到池就 `throw`
+→ **循环中断，整个 Preload 报废**（不是跳过那一张）。
+
+**根因（❗曾误判，此处是订正后的版本）**:
+`ModEntry.Initialize` 原先用一个**大 try/catch** 把所有 `AddModel` 包在一起，而其中
+`AddModel(typeof(EnergyDebtPower))` **每次必抛**（下面「Power 不能 AddModel」一条）。
+异常在**第 5 行**抛出 → **它之后的全部注册被静默跳过**：
+`ContinuousSlashRelic`、以及 5 张司书卡的 `AddModel` **一次都没执行过**
+→ 没有任何东西注入 `LibrarianCardPool` → **池是空的**。
+
+> ⚠️ **订正说明**：第一版本节把根因写成「BaseLib 3.4.7 的 `CustomCardPoolModel`
+> 注入失效」。**那是错的** —— 该路径**从未被真正执行过**（卡根本没走到 AddModel），
+> 所以当时那些「证据」（日志只报 2 张牌、原版池正常）只是与错误结论**恰好相容**，
+> 并不能证明注入有问题。真正暴露真相的是修完日志盲区后的第一条实机日志：
+> `[ERROR] [T2Mod] 注册 EnergyDebtPower 失败: ...`。
+
+**⛔ Power 不能走 `AddModel`**: `AddModel` 要求类型带 `[Pool]` 特性，而
+`CustomContentDictionary.PoolTypes` 只登记 `CardPoolModel` / `RelicPoolModel` /
+`PotionPoolModel`（`CustomContentDictionary.cs:50-52`）—— **Power 没有对应的池类型**，
+即使补一个 `[Pool]` 也会在 `IsValidPool`（`:146-158`）抛
+「is assigned to … which is not a valid pool type」。
+Power 由 `ModelDb.Init` 扫描 `AbstractModel` 子类自动注册，**本来就不需要池**。
+**修法：删掉那一行，而不是补特性。**
+
+**✅ 顺带确立的写法（原版 `IroncladCardPool` 与已发布角色模组 Ryoshu `RyoshuCardPool` 一致）**:
+```csharp
+public class MyCardPool : CardPoolModel          // 直接继承 CardPoolModel
+{
+    protected override CardModel[] GenerateAllCards() => new CardModel[]
+    {
+        ModelDb.Card<MyStrike>(), ModelDb.Card<MyDefend>(),   // Basic 也要列
+        ModelDb.Card<MyCommon>(), ...
+    };
+}
+```
+- 自定义池**显式列出全部卡**，不依赖注入时序。BaseLib 3.4.7 的
+  `CustomCardPoolModel.GenerateAllCards()` 返回 `Array.Empty<CardModel>()`
+  （反编译 `BaseLib.Abstracts/CustomCardPoolModel.cs:78`）—— 用它的自定义池**必须**靠
+  `ModHelper.AddModelToPool` + `ConcatModelsFromMods` 注入才能有卡，
+  一旦注入没发生（如本例）池就是空的，而且**症状极不直观**（见上面「读日志的陷阱」）。
+  显式列卡则天然免疫这类时序问题，这是换写法的真正理由。
+- **Basic 卡必须列进去**：原版 `IroncladCardPool` 就显式列了 Basic 的 `DefendIronclad`。
+  「卡在池里」≠「会进奖励」—— 奖励侧另由 `CardFactory`（`:47/72/223`）按稀有度排除 `Basic`。
+- 卡本身**不需要 `AddModel`**：`ModelDb.Init`（`:423-432`）会扫描模组 DLL 里所有
+  `AbstractModel` 子类自动注册（`ReflectionHelper.GetSubtypesInMods<AbstractModel>()`）。
+- 换基类后 `IsShared` 不存在（那是 `CustomCardPoolModel` 的成员）；但要多实现一个
+  `CardFrameMaterialPath`（抽自 `CardPoolModel`）。
+- 参照实现可反编译本机：`Ryoshu.dll`（workshop `3747528329`）。
+- ℹ️ **未验证项**：BaseLib 的自定义池注入到底能不能用，本项目**至今没有验证过**（没走到那步）。
+  现已改用显式列卡，无需再验证。
+
+**落地改动（v0.7.0 后）**:
+- `Bootstrap/ModEntry.cs`: **删掉 `AddModel(typeof(EnergyDebtPower))`**（真正的根因修复）；
+  `Console.WriteLine` → `Log.Info/Error`（见下一条）；`AddModel` 改为**逐个 try/catch**
+  （正因为这个改动，复测时才能看见 `已注册 ContinuousSlashRelic` 活了下来）。
+- `Characters/LibrarianCardPool.cs`: `CustomCardPoolModel` → `CardPoolModel`，
+  新增 `GenerateAllCards()` 显式列 5 张、`CardFrameMaterialPath => "card_frame_red"`、
+  `EnergyOutlineColor => "802020"`（跟着复用的 ironclad 图标走）。
+- 司书 5 张卡**去掉 `[Pool]` 特性**（故意不给，防止将来有人重新加 `AddModel` 造成**静默的
+  重复卡**；删掉后同类误操作会直接抛「must be marked with a PoolAttribute」＝响亮失败）。
+
+**⛔ 最该记住的一条 —— 初始化器里的大 try/catch 是灾难**:
+`ModEntry` 原来把**全部**注册包在一个 try/catch 里，于是「一个模型注册失败」的代价是
+「**它之后的所有注册全部消失**」，而且**悄无声息**。本次就是被这个坑掉的：
+一行 `EnergyDebtPower` 的失败，赔上了整个司书卡池 + 遗物。
+
+两条硬约束：
+1. **逐个注册单元各自 try/catch**，别让一个失败带走后面所有。
+2. **诊断/报错一律用 `MegaCrit.Sts2.Core.Logging.Log`**（`Log.Info` / `Log.Error`）——
+   `Console.WriteLine` **根本不进 `godot.log`**（grep 确认没有 `[T2Mod] 模组加载成功！` 这行）。
+   排查一度完全瞎眼，就是因为它。
+
+**⚠️ 尚未复测**: 上述修复已编译（0 警告 0 错误）并部署，**但还没在游戏里验证过**。
+下次会话需确认：日志无 `is not in any card pool`、Preload 跑完、
+`[T2Mod] 已注册 …` 五条齐全且无 `注册 … 失败`、选人界面能真正**切到**司书并开局、
+第一次战斗奖励出牌。
+
+**顺带观察项（本次未修）**:
+- **编译期/运行期 BaseLib 版本不一致**: `.csproj` 引用 **3.3.5**，游戏实际加载 **3.4.7**
+  （`godot.log:151` 明说禁用本地 3.3.5、启用 Steam 3.4.7；3.4.7 在 NuGet 上有）。
+  本次按决定**未动**，作为独立一项另办。
+
+---
+
+### 21. ⛔ 角色不给起始遗物 → 选人界面点它会抛异常，且**开局成别的角色**（2026-09-26）
+
+**症状**: 选人界面里司书**能显示、能点**，但点下去后：
+- 日志抛 `System.ArgumentOutOfRangeException: Index was out of range...` at
+  `NCharacterSelectScreen.SelectCharacter_Patch3` → `System.SZArrayHelper.get_Item[T](Int32)`
+- **开局进去是铁甲战士**，不是司书。玩家视角就是「点了司书，结果和战士一模一样、没有变化」。
+
+**根因**: `LibrarianCharacter.StartingRelics` 原先返回 `Array.Empty<RelicModel>()`。而
+`NCharacterSelectScreen.SelectCharacter`（`NCharacterSelectScreen.cs:847` 与 `:880`）**无条件**读
+```csharp
+RelicModel relicModel = characterModel.StartingRelics[0];   // 无判空、无判长度
+```
+原版角色的 `StartingRelics` 返回**包装类型**（如 `ReadOnlySingleElementList`，自带 `get_Item`）；
+而 `Array.Empty<RelicModel>()` 是**真数组**，经 `IReadOnlyList<T>` 索引会走
+`SZArrayHelper.get_Item(0)` → 空数组抛 `ArgumentOutOfRangeException`。
+异常打断 `SelectCharacter`，于是它后面那句 `_lobby.SetLocalCharacter(characterModel)`（`:863`）
+**永远不执行** → 大厅里选中的仍是上一个角色（铁甲战士）→ 点开始就是铁甲战士。
+
+> 全 sts2 里只有这**两处**索引 `StartingRelics[`，所以给出非空列表即可根治。
+
+**⚠️ 为什么难查**: 异常被 Godot 的 `Callable` 边界吞掉（游戏不崩，只是**静默不生效**），
+而且 `_name` / `_description`（`:840-842`）在抛异常**之前**已经刷新 —— 界面上会看到司书的名字，
+但实际选中没生效，**「显示对了」正是最误导的地方**。另外这是**上次日志里就出现过**的异常
+（当时被我误判为「Preload 中断的连带后果」，见 §20 顺带观察项），修复卡池后**依然复现**，
+才确认它是独立 bug。CLAUDE.md 里当初那条「⚠️ 观察点：原版角色都有起始遗物……
+真出问题就改成复用 `ModelDb.Relic<BurningBlood>()`」**完全应验**。
+
+**落地改动**: `Characters/LibrarianCharacter.cs` 的 `StartingRelics` 改为
+`new RelicModel[] { ModelDb.Relic<BurningBlood>() }`（骨架阶段复用铁甲战士的燃烧之血，
+与全套复用铁甲战士美术的策略一致）。需要 `using MegaCrit.Sts2.Core.Models.Relics;`。
+
+---
+
+### 22. ✅ 第 3 轮实机复测：司书跑通（2026-09-26）
+
+§20 + §21 两处修复一起部署后的实机结果，**全部通过**。证据均取自 `godot.log`：
+
+| 检查项 | 结果 | 日志证据 |
+|---|---|---|
+| 模组注册 | ✅ | `[T2Mod] 已注册 …` **5 条齐全** + `模组加载成功`，**无一条「注册 … 失败」**（`:301-306`）|
+| 开局角色 | ✅ **是司书** | `Embarking on a singleplayer T2MOD-LIBRARIAN_CHARACTER run`（`:561`）|
+| 卡池为空 | ✅ 已消失 | `is not in any card pool` **0 次** |
+| Preload | ✅ 跑完 | `Preloading 'characters=T2MOD-LIBRARIAN_CHARACTER' … Complete`（`:562-563`）|
+| 选人越界异常 | ✅ 不再复现 | 全日志无 `ArgumentOutOfRangeException` |
+| 其他异常 | ✅ 无 | 无 `InvalidProgramException` / `DuplicateModelException` / NRE |
+| 卡池旁证 | ✅ | RitsuLib 的 `not contained in any card pool` 警告由 2 条变 **0 条** |
+| 战斗可玩 | ✅ | 4 回合击败 `TOADPOLES_WEAK`；司书牌实际打出（打击/防御/平心静气），有选目标 |
+| **战斗后卡牌奖励** | ✅ **未崩** | `Card rarity: Rolled …` 抽 3 次无异常；`Player 1 selected card reward`；陷阱文本 `couldn't generate a valid rarity` **0 次** |
+| 存档写入 | ✅ | 退出时 `progress.save` / `prefs.save` / `profile.save` 正常写入 |
+
+**结论**：司书角色骨架版**已可正常游玩**——可选、可开局、卡池有卡、战斗能打、奖励能出。
+「实机验证司书」这个长期阻塞项**到此关闭**。
+
+**仍未覆盖**（下次有余力再看）：通关/死亡是否软锁、存档**读回**、多人模式、
+卡面在实战中的观感（日志看不到）。
+
+---
+
+
 ---
 
 ## 开发工具链（2026-09-23）
@@ -433,9 +709,21 @@ if (highest != null)
   `CLAUDE.md`「踩过的坑」，主要有：卡牌构造函数第 5/6 参数是 `showInCardLibrary`/`autoAdd`
   （不是 `canUpgrade`/`isUnique`）；`RelicLoc` 只有 3 个位置参数；没有 `WithExhaust()` /
   `WithRetain()`；`CustomPortraitPath` 必须指向 `.ctex` 而非 `.png`。
+- **⚠️ 修正「关键踩坑记录 §8」的说法（2026-09-25）**：§8 把两件不同的事混为一谈了。
+  准确机制是：
+  - `[Pool]` 特性本身**不注册**，它只是元数据；真正注册的是 `CustomContentDictionary.AddModel()`
+    （读该特性后调 `ModHelper.AddModelToPool`）。
+  - `AddModel` 内部用 `RegisterType`（`HashSet<Type>`）去重，**重复调用无害**。
+  - 唯一会抛 `DuplicateModelException` 的是 **`new` 一个已注册的模型**：
+    `ModelDb.Init` 已把模组里所有 `AbstractModel` 子类实例化注册，`AbstractModel`
+    构造函数（`AbstractModel.cs:76-87`）检测到 ID 已被占用即抛。
+  - 所以「三重来源」的真正含义不是「三处都会注册所以冲突」，而是
+    **「构造函数 + `[Pool]` + `AddModel` 共存时，只要有一处是 `new` 就会炸」**。
+    现有 4 张卡（`autoAdd: false` + `[Pool]` + `AddModel`）是安全组合，无需改动。
 - `Patching/ExamplePatches.cs` 目前 **100% 是注释** —— 项目当前有 **0 个真实 Harmony patch**，
   `PatchAll` 是空操作。
-- `Mods\T2Mod\librarian_portrait.png` 是已删除司书角色的残留，代码中 0 引用，可清理（未动）。
+- `Mods\T2Mod\librarian_portrait.png` 是已删除旧版司书角色的残留，代码中 0 引用，可清理（未动）。
+  注意：**新版司书不使用它** —— 骨架版继承 `PlaceholderCharacterModel`，美术全套复用铁甲战士。
 
 ---
 
@@ -444,7 +732,7 @@ if (highest != null)
 ```
 t2/T2Mod/
 ├── T2Mod.csproj
-├── T2Mod.json (v0.6.0)
+├── T2Mod.json (v0.7.0)
 ├── T2Mod.pck                    ← 资源包（4 卡面 + 2 图标，共 12 文件）
 ├── deploy.bat
 ├── CLAUDE.md                    ← 项目说明书（给 AI 看，2026-09-23 新增）
@@ -461,29 +749,47 @@ t2/T2Mod/
 │   ├── calm_mind.png                      ← 平心静气源图（竖版 335×410）
 │   └── calm_mind_card.png / .ctex         ← 平心静气卡面（横版 500×380）
 ├── Bootstrap/
-│   └── ModEntry.cs              ← 注册 4 卡牌 + 1 Power + 1 Relic
+│   └── ModEntry.cs              ← 注册 9 卡牌 + 1 Power + 1 Relic（共 11 次 AddModel；
+│                                   角色与卡池自动注册，不在此列）
 ├── Cards/
 │   ├── ContinuousSlash.cs       (autoAdd: false，含 CustomPortraitPath)
 │   ├── OminousForce.cs          (含 EnergyDebtPower，能力有图标)
 │   ├── CalmMindCard.cs          ← 平心静气（5伤害+选牌丢弃+抽牌）
-│   └── CloneCopy.cs             ← 克隆复制（伤害+格挡+复制最高费牌）
+│   ├── CloneCopy.cs             ← 克隆复制（伤害+格挡+复制最高费牌）
+│   ├── StrikeLibrarian.cs       ← 司书打击（Basic 1费 6伤害，升级+3；LibrarianCardPool）
+│   ├── DefendLibrarian.cs       ← 司书防御（Basic 1费 5格挡，升级+3）
+│   ├── PageSlash.cs             ← 书页斩（Common 1费 7伤害）──┐
+│   ├── ChainPages.cs            ← 连页斩（Common 1费 4伤害×2）├ 这 3 张是充奖励池的
+│   └── BindTome.cs              ← 装订（Common 2费 13格挡）  ──┘ 必需项，见 §19
+├── Characters/                  ← 司书角色（2026-09-25 骨架版重建）
+│   ├── LibrarianCharacter.cs    ← 继承 PlaceholderCharacterModel（零自制美术）
+│   └── LibrarianCardPool.cs     ← 专属卡池（IsShared => false）
 ├── Relics/
 │   └── ContinuousSlashRelic.cs  ← 连续切割（商店遗物：选最多5张牌变连续切割）
 └── Patching/
     └── ExamplePatches.cs
 ```
 
-**已删除**: `Cards/ThunderStrike.cs`（2026-09-19）、`Characters/LibrarianEntry.cs`, `Relics/TransferPassiveRelic.cs`
+**已删除**: `Cards/ThunderStrike.cs`（2026-09-19）、`Characters/LibrarianEntry.cs`（旧版司书，2026-07-06；已于 2026-09-25 以骨架版重建）、`Relics/TransferPassiveRelic.cs`
 
 ---
 
 ## 待办事项
 
+> **下次从这里继续**: 「实机复测司书」是唯一阻塞项，其余都排在它后面。
+> ⚠️ 2026-09-25 与 2026-09-26 的改动**尚未提交 git**。
+
 - [x] **实机验证平心静气** — 已修复「选牌后未丢弃」bug，实机确认选牌 + 丢弃正常（2026-09-19）
 - [x] **首次 git 提交** — 分支 `main`，35 个文件（2026-09-23）。身份 `Administrator <administrator@localhost>`，**仅本仓库生效**（全局未配置 git 身份，见下方「开发工具链」）
+- [x] **重建司书角色（骨架版）** — 2026-09-25 代码完成 + 部署成功。零自制美术（`PlaceholderCharacterModel` 复用铁甲战士）、自建专属卡池 `LibrarianCardPool`、5 张司书牌（2 Basic + 3 Common）+ 复用平心静气作招牌。另查出并修复「卡池全 Basic 导致奖励崩溃」的隐藏陷阱（§19）。机制与美术留待后续
+- [x] **第一次实机验证司书 —— 失败，已定位修复**（2026-09-26，见 §20）。09-26 11:32 的日志证明当时司书不可用：`LibrarianCardPool` 是**空池**（`CustomCardPoolModel` + `[Pool]`/`AddModel` 注入实测无效），导致 `CardModel.Pool` 抛异常、**整个 `ModelDb.Preload` 中断**。已改为 `CardPoolModel` + 显式 `GenerateAllCards()`（原版/Ryoshu 写法），并修掉 `Console.WriteLine` 不进日志的诊断盲区。编译 0 警告 0 错误、已部署
+- [ ] **⚠️ 复测司书（改动尚未在游戏里跑过）** — 需确认：日志**无** `is not in any card pool`、Preload 跑完、`[T2Mod] 已注册 …` 能看见 → 选人界面出现司书并能选中开局 → HP 75/能量 3/金币 99 → 牌组 5 打击 + 4 防御 + 1 平心静气 → 卡面显示正常 → **第一次战斗奖励能正常出牌（书页斩/连页斩/装订）且不崩** → 存读档 → 通关不软锁 → 无 `DuplicateModelException` / NRE
+- [ ] **（独立项）编译期/运行期 BaseLib 版本对齐** — `.csproj` 引用 3.3.5，游戏实际加载 **3.4.7**（NuGet 上有 3.4.7）。本次按决定未动
+- [ ] **（观察项）选人时 `SelectCharacter_Patch3` 越界异常** — 第三方 patch，疑为 Preload 中断的连带后果；复测后看是否自行消失
 - [ ] **添加更多卡牌** — 扩展无色牌池
-- [ ] **重新设计司书角色** — 使用 ModelDb.GetById 模式
-- [ ] **重建遗物「转移的被动」** — 待角色重新设计后加入
+- [ ] **司书专属机制** — 书页/印记等，含配套 Power；卡池目前仅骨架规模
+- [ ] **司书自制美术** — 骨骼动画（Spine）、卡面、选人图标；目前全为占位
+- [ ] **重建遗物「转移的被动」** — 待司书机制确定后加入
 
 ---
 
