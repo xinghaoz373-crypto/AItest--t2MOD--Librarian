@@ -10,887 +10,887 @@ namespace T2Mod.Cards;
 /// <summary>收割内脏　原始骰子：斩击3~6 斩击3~5 招架1~4</summary>
 public sealed class Page101001 : LorPage
 {
-    public Page101001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 2, "收割内脏", "res://mod/clone_copy_card.ctex", new[] { "流血" }, "耗子") { }
+    public Page101001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 2, "收割内脏", "res://mod/page_101001_card.ctex", new[] { "流血" }, "耗子") { }
 }
 
 /// <summary>无耻一击　原始骰子：打击3~7 招架1~3</summary>
 public sealed class Page101003 : LorPage
 {
-    public Page101003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 1, 2, "无耻一击", "res://mod/clone_copy_card.ctex", new[] { "流血" }, "耗子") { }
+    public Page101003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 1, 2, "无耻一击", "res://mod/page_101003_card.ctex", new[] { "流血" }, "耗子") { }
 }
 
 /// <summary>阵前指挥　原始骰子：打击4~8 招架3~4 突刺3~4</summary>
 public sealed class Page102001 : LorPage
 {
-    public Page102001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 3, "阵前指挥", "res://mod/ominous_force_card.ctex", new[] { "守护" }, "潤事务所") { }
+    public Page102001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 3, "阵前指挥", "res://mod/page_102001_card.ctex", new[] { "守护" }, "潤事务所") { }
 }
 
 /// <summary>自强不息　原始骰子：招架2~6 招架2~5 打击2~6</summary>
 public sealed class Page102003 : LorPage
 {
-    public Page102003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 1, 7, "自强不息", "res://mod/clone_copy_card.ctex", new[] { "守护" }, "潤事务所") { }
+    public Page102003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 1, 7, "自强不息", "res://mod/page_102003_card.ctex", new[] { "守护" }, "潤事务所") { }
 }
 
 /// <summary>及-及时行乐　原始骰子：打击1~12</summary>
 public sealed class Page103002 : LorPage
 {
-    public Page103002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 1, 0, "及-及时行乐", "res://mod/calm_mind_card.ctex", new[] { "麻痹" }, "钢铁兄弟会") { }
+    public Page103002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 1, 0, "及-及时行乐", "res://mod/page_103002_card.ctex", new[] { "麻痹" }, "钢铁兄弟会") { }
 }
 
 /// <summary>充-充电时间　原始骰子：打击2~3</summary>
 public sealed class Page103003 : LorPage
 {
-    public Page103003() : base(0, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 2, 1, 0, "充-充电时间", "res://mod/continuous_slash_card.ctex", new[] { "光芒", "麻痹" }, "钢铁兄弟会") { }
+    public Page103003() : base(0, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 2, 1, 0, "充-充电时间", "res://mod/page_103003_card.ctex", new[] { "光芒", "麻痹" }, "钢铁兄弟会") { }
 }
 
 /// <summary>压倒攻势　原始骰子：突刺5~6 斩击2~3</summary>
 public sealed class Page104001 : LorPage
 {
-    public Page104001() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 0, "压倒攻势", "res://mod/clone_copy_card.ctex", new[] { "流血" }, "吊钩事务所") { }
+    public Page104001() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 0, "压倒攻势", "res://mod/page_104001_card.ctex", new[] { "流血" }, "吊钩事务所") { }
 }
 
 /// <summary>丧心病狂　原始骰子：打击2~4 突刺3~5 斩击3~5</summary>
 public sealed class Page104004 : LorPage
 {
-    public Page104004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 3, 0, "丧心病狂", "res://mod/calm_mind_card.ctex", new[] { "流血" }, "吊钩事务所") { }
+    public Page104004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 3, 0, "丧心病狂", "res://mod/page_104004_card.ctex", new[] { "流血" }, "吊钩事务所") { }
 }
 
 /// <summary>保持新鲜　原始骰子：斩击3~4 闪避1~12</summary>
 public sealed class Page201001 : LorPage
 {
-    public Page201001() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 1, 6, "保持新鲜", "res://mod/clone_copy_card.ctex", System.Array.Empty<string>(), "皮埃尔的大肉派") { }
+    public Page201001() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 1, 6, "保持新鲜", "res://mod/page_201001_card.ctex", System.Array.Empty<string>(), "皮埃尔的大肉派") { }
 }
 
 /// <summary>烹杀万物　原始骰子：突刺1~6 斩击4~4</summary>
 public sealed class Page201003 : LorPage
 {
-    public Page201003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 0, "烹杀万物", "res://mod/ominous_force_card.ctex", new[] { "体力" }, "皮埃尔的大肉派") { }
+    public Page201003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 0, "烹杀万物", "res://mod/page_201003_card.ctex", new[] { "体力" }, "皮埃尔的大肉派") { }
 }
 
 /// <summary>攻击偏转　原始骰子：招架3~4 打击1~4 斩击1~4</summary>
 public sealed class Page202001 : LorPage
 {
-    public Page202001() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 2, 2, 3, "攻击偏转", "res://mod/ominous_force_card.ctex", new[] { "麻痹" }, "街灯事务所") { }
+    public Page202001() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 2, 2, 3, "攻击偏转", "res://mod/page_202001_card.ctex", new[] { "麻痹" }, "街灯事务所") { }
 }
 
 /// <summary>灼热打击　原始骰子：打击3~5 打击3~5</summary>
 public sealed class Page202003 : LorPage
 {
-    public Page202003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 0, "灼热打击", "res://mod/clone_copy_card.ctex", new[] { "烧伤" }, "街灯事务所") { }
+    public Page202003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 0, "灼热打击", "res://mod/page_202003_card.ctex", new[] { "烧伤" }, "街灯事务所") { }
 }
 
 /// <summary>业务清算　原始骰子：斩击2~6 斩击3~4 招架2~6</summary>
 public sealed class Page301001 : LorPage
 {
-    public Page301001() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 4, "业务清算", "res://mod/continuous_slash_card.ctex", System.Array.Empty<string>(), "街灯事务所") { }
+    public Page301001() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 4, "业务清算", "res://mod/page_301001_card.ctex", System.Array.Empty<string>(), "街灯事务所") { }
 }
 
 /// <summary>以身为盾　原始骰子：闪避1~6 斩击1~6 招架3~4</summary>
 public sealed class Page301003 : LorPage
 {
-    public Page301003() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 1, 6, "以身为盾", "res://mod/clone_copy_card.ctex", new[] { "守护" }, "Zwei协会") { }
+    public Page301003() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 1, 6, "以身为盾", "res://mod/page_301003_card.ctex", new[] { "守护" }, "Zwei协会") { }
 }
 
 /// <summary>严阵以待　原始骰子：斩击3~4 招架2~4 闪避1~8</summary>
 public sealed class Page301005 : LorPage
 {
-    public Page301005() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 1, 7, "严阵以待", "res://mod/clone_copy_card.ctex", new[] { "忍耐" }, "Zwei协会") { }
+    public Page301005() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 1, 7, "严阵以待", "res://mod/page_301005_card.ctex", new[] { "忍耐" }, "Zwei协会") { }
 }
 
 /// <summary>人民卫士　原始骰子：打击1~5 斩击1~6</summary>
 public sealed class Page301007 : LorPage
 {
-    public Page301007() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 2, 0, "人民卫士", "res://mod/continuous_slash_card.ctex", new[] { "忍耐" }, "Zwei协会") { }
+    public Page301007() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 2, 0, "人民卫士", "res://mod/page_301007_card.ctex", new[] { "忍耐" }, "Zwei协会") { }
 }
 
 /// <summary>猛烈攻势　原始骰子：突刺2~3 斩击2~3 突刺1~6</summary>
 public sealed class Page302001 : LorPage
 {
-    public Page302001() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 2, 3, 0, "猛烈攻势", "res://mod/clone_copy_card.ctex", new[] { "弃牌" }, "臼齿事务所") { }
+    public Page302001() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 2, 3, 0, "猛烈攻势", "res://mod/page_302001_card.ctex", new[] { "弃牌" }, "臼齿事务所") { }
 }
 
 /// <summary>慢着慢着！　原始骰子：突刺2~3</summary>
 public sealed class Page302002 : LorPage
 {
-    public Page302002() : base(0, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 2, 1, 0, "慢着慢着！", "res://mod/clone_copy_card.ctex", new[] { "光芒" }, "臼齿事务所") { }
+    public Page302002() : base(0, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 2, 1, 0, "慢着慢着！", "res://mod/page_302002_card.ctex", new[] { "光芒" }, "臼齿事务所") { }
 }
 
 /// <summary>铤而走险　原始骰子：斩击3~6 打击3~6</summary>
 public sealed class Page302003 : LorPage
 {
-    public Page302003() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 0, "铤而走险", "res://mod/ominous_force_card.ctex", new[] { "弃牌" }, "臼齿事务所") { }
+    public Page302003() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 0, "铤而走险", "res://mod/page_302003_card.ctex", new[] { "弃牌" }, "臼齿事务所") { }
 }
 
 /// <summary>再来再来！　原始骰子：打击5~10 斩击5~10 打击5~10</summary>
 public sealed class Page303001 : LorPage
 {
-    public Page303001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 7, 3, 0, "再来再来！", "res://mod/ominous_force_card.ctex", new[] { "威力" }, "丧家犬") { }
+    public Page303001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 7, 3, 0, "再来再来！", "res://mod/page_303001_card.ctex", new[] { "威力" }, "丧家犬") { }
 }
 
 /// <summary>绝命连踢　原始骰子：打击4~6 斩击3~5</summary>
 public sealed class Page303003 : LorPage
 {
-    public Page303003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 0, "绝命连踢", "res://mod/continuous_slash_card.ctex", new[] { "麻痹" }, "丧家犬") { }
+    public Page303003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 0, "绝命连踢", "res://mod/page_303003_card.ctex", new[] { "麻痹" }, "丧家犬") { }
 }
 
 /// <summary>强力勾拳　原始骰子：打击4~12</summary>
 public sealed class Page303005 : LorPage
 {
-    public Page303005() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 1, 0, "强力勾拳", "res://mod/clone_copy_card.ctex", System.Array.Empty<string>(), "丧家犬") { }
+    public Page303005() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 1, 0, "强力勾拳", "res://mod/page_303005_card.ctex", System.Array.Empty<string>(), "丧家犬") { }
 }
 
 /// <summary>精心裁剪　原始骰子：突刺6~10 突刺6~10</summary>
 public sealed class Page401001 : LorPage
 {
-    public Page401001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 2, 0, "精心裁剪", "res://mod/calm_mind_card.ctex", new[] { "流血" }, "谢肉祭") { }
+    public Page401001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 2, 0, "精心裁剪", "res://mod/page_401001_card.ctex", new[] { "流血" }, "谢肉祭") { }
 }
 
 /// <summary>漂亮的线　原始骰子：招架4~6 打击1~3 打击1~2</summary>
 public sealed class Page401003 : LorPage
 {
-    public Page401003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 2, 2, 5, "漂亮的线", "res://mod/ominous_force_card.ctex", new[] { "威力" }, "谢肉祭") { }
+    public Page401003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 2, 2, 5, "漂亮的线", "res://mod/page_401003_card.ctex", new[] { "威力" }, "谢肉祭") { }
 }
 
 /// <summary>瞄准眉心　原始骰子：突刺6~20</summary>
 public sealed class Page402001 : LorPage
 {
-    public Page402001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 13, 1, 0, "瞄准眉心", "res://mod/ominous_force_card.ctex", new[] { "易损" }, "句点事务所") { }
+    public Page402001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 13, 1, 0, "瞄准眉心", "res://mod/page_402001_card.ctex", new[] { "易损" }, "句点事务所") { }
 }
 
 /// <summary>随意开火　原始骰子：突刺1~8 突刺1~8 打击1~8</summary>
 public sealed class Page402003 : LorPage
 {
-    public Page402003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 3, 0, "随意开火", "res://mod/ominous_force_card.ctex", new[] { "威力" }, "句点事务所") { }
+    public Page402003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 3, 0, "随意开火", "res://mod/page_402003_card.ctex", new[] { "威力" }, "句点事务所") { }
 }
 
 /// <summary>影之彼端　原始骰子：闪避3~7 斩击2~5 斩击2~5</summary>
 public sealed class Page402010 : LorPage
 {
-    public Page402010() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 2, 5, "影之彼端", "res://mod/continuous_slash_card.ctex", new[] { "流血" }, "句点事务所") { }
+    public Page402010() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 2, 5, "影之彼端", "res://mod/page_402010_card.ctex", new[] { "流血" }, "句点事务所") { }
 }
 
 /// <summary>天将拂晓　原始骰子：招架3~8 斩击7~18</summary>
 public sealed class Page403001 : LorPage
 {
-    public Page403001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 12, 1, 5, "天将拂晓", "res://mod/continuous_slash_card.ctex", new[] { "守护", "烧伤" }, "黎明事务所") { }
+    public Page403001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 12, 1, 5, "天将拂晓", "res://mod/page_403001_card.ctex", new[] { "守护", "烧伤" }, "黎明事务所") { }
 }
 
 /// <summary>黎明闪光　原始骰子：斩击1~5 闪避1~4 斩击1~6</summary>
 public sealed class Page403002 : LorPage
 {
-    public Page403002() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 2, 2, "黎明闪光", "res://mod/clone_copy_card.ctex", new[] { "威力", "抽取", "烧伤" }, "黎明事务所") { }
+    public Page403002() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 2, 2, "黎明闪光", "res://mod/page_403002_card.ctex", new[] { "威力", "抽取", "烧伤" }, "黎明事务所") { }
 }
 
 /// <summary>蝴蝶纷舞　原始骰子：打击2~7 招架3~5 斩击2~6</summary>
 public sealed class Page403003 : LorPage
 {
-    public Page403003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 4, "蝴蝶纷舞", "res://mod/ominous_force_card.ctex", new[] { "烧伤" }, "黎明事务所") { }
+    public Page403003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 4, "蝴蝶纷舞", "res://mod/page_403003_card.ctex", new[] { "烧伤" }, "黎明事务所") { }
 }
 
 /// <summary>观测评估　原始骰子：招架2~6 打击2~4 打击1~5</summary>
 public sealed class Page404001 : LorPage
 {
-    public Page404001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 2, 4, "观测评估", "res://mod/calm_mind_card.ctex", new[] { "强壮", "麻痹" }, "视线事务所") { }
+    public Page404001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 2, 4, "观测评估", "res://mod/page_404001_card.ctex", new[] { "强壮", "麻痹" }, "视线事务所") { }
 }
 
 /// <summary>拘束之臂　原始骰子：打击5~15</summary>
 public sealed class Page404003 : LorPage
 {
-    public Page404003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 10, 1, 0, "拘束之臂", "res://mod/calm_mind_card.ctex", new[] { "麻痹" }, "视线事务所") { }
+    public Page404003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 10, 1, 0, "拘束之臂", "res://mod/page_404003_card.ctex", new[] { "麻痹" }, "视线事务所") { }
 }
 
 /// <summary>啪滋滋滋　原始骰子：招架2~7 招架1~7 突刺3~7</summary>
 public sealed class Page404005 : LorPage
 {
-    public Page404005() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 1, 8, "啪滋滋滋", "res://mod/ominous_force_card.ctex", new[] { "麻痹" }, "视线事务所") { }
+    public Page404005() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 1, 8, "啪滋滋滋", "res://mod/page_404005_card.ctex", new[] { "麻痹" }, "视线事务所") { }
 }
 
 /// <summary>朦胧记忆　原始骰子：闪避2~8 斩击2~6 打击2~6</summary>
 public sealed class Page405001 : LorPage
 {
-    public Page405001() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 5, "朦胧记忆", "res://mod/calm_mind_card.ctex", new[] { "体力", "威力" }, "爱之小镇") { }
+    public Page405001() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 5, "朦胧记忆", "res://mod/page_405001_card.ctex", new[] { "体力", "威力" }, "爱之小镇") { }
 }
 
 /// <summary>苦痛之怒　原始骰子：打击2~8 打击2~8 斩击2~7</summary>
 public sealed class Page405002 : LorPage
 {
-    public Page405002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 3, 0, "苦痛之怒", "res://mod/ominous_force_card.ctex", new[] { "威力" }, "爱之小镇") { }
+    public Page405002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 3, 0, "苦痛之怒", "res://mod/page_405002_card.ctex", new[] { "威力" }, "爱之小镇") { }
 }
 
 /// <summary>黑云翻墨　原始骰子：斩击1~6 招架2~8 斩击3~10</summary>
 public sealed class Page406001 : LorPage
 {
-    public Page406001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 5, "黑云翻墨", "res://mod/ominous_force_card.ctex", new[] { "威力", "流血" }, "黑云会") { }
+    public Page406001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 5, "黑云翻墨", "res://mod/page_406001_card.ctex", new[] { "威力", "流血" }, "黑云会") { }
 }
 
 /// <summary>散乱之舞　原始骰子：闪避1~9 斩击2~7 招架2~5</summary>
 public sealed class Page406005 : LorPage
 {
-    public Page406005() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 1, 8, "散乱之舞", "res://mod/continuous_slash_card.ctex", new[] { "守护" }, "黑云会") { }
+    public Page406005() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 1, 8, "散乱之舞", "res://mod/page_406005_card.ctex", new[] { "守护" }, "黑云会") { }
 }
 
 /// <summary>沉闷之声　原始骰子：打击5~18</summary>
 public sealed class Page407001 : LorPage
 {
-    public Page407001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 11, 1, 0, "沉闷之声", "res://mod/continuous_slash_card.ctex", new[] { "虚弱" }, "不来梅乐队") { }
+    public Page407001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 11, 1, 0, "沉闷之声", "res://mod/page_407001_card.ctex", new[] { "虚弱" }, "不来梅乐队") { }
 }
 
 /// <summary>绕梁残音　原始骰子：斩击3~5 招架2~3 打击2~6</summary>
 public sealed class Page407002 : LorPage
 {
-    public Page407002() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 2, "绕梁残音", "res://mod/clone_copy_card.ctex", new[] { "强壮" }, "不来梅乐队") { }
+    public Page407002() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 2, "绕梁残音", "res://mod/page_407002_card.ctex", new[] { "强壮" }, "不来梅乐队") { }
 }
 
 /// <summary>埋头苦练　原始骰子：闪避1~5 打击3~8 斩击3~7</summary>
 public sealed class Page407003 : LorPage
 {
-    public Page407003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 2, 3, "埋头苦练", "res://mod/continuous_slash_card.ctex", new[] { "光芒" }, "不来梅乐队") { }
+    public Page407003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 2, 3, "埋头苦练", "res://mod/page_407003_card.ctex", new[] { "光芒" }, "不来梅乐队") { }
 }
 
 /// <summary>致命穿透　原始骰子：突刺6~18 招架2~7</summary>
 public sealed class Page408001 : LorPage
 {
-    public Page408001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 12, 1, 4, "致命穿透", "res://mod/ominous_force_card.ctex", System.Array.Empty<string>(), "楔子事务所") { }
+    public Page408001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 12, 1, 4, "致命穿透", "res://mod/page_408001_card.ctex", System.Array.Empty<string>(), "楔子事务所") { }
 }
 
 /// <summary>激烈交锋　原始骰子：突刺4~8 突刺4~8</summary>
 public sealed class Page408003 : LorPage
 {
-    public Page408003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 0, "激烈交锋", "res://mod/continuous_slash_card.ctex", new[] { "光芒" }, "楔子事务所") { }
+    public Page408003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 0, "激烈交锋", "res://mod/page_408003_card.ctex", new[] { "光芒" }, "楔子事务所") { }
 }
 
 /// <summary>炽热之刃　原始骰子：斩击3~7 突刺3~7</summary>
 public sealed class Page408012 : LorPage
 {
-    public Page408012() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 2, 0, "炽热之刃", "res://mod/continuous_slash_card.ctex", new[] { "烧伤" }, "黎明事务所") { }
+    public Page408012() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 2, 0, "炽热之刃", "res://mod/page_408012_card.ctex", new[] { "烧伤" }, "黎明事务所") { }
 }
 
 /// <summary>凤翎之盾　原始骰子：招架3~7 招架3~7 斩击2~4</summary>
 public sealed class Page408013 : LorPage
 {
-    public Page408013() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 1, 10, "凤翎之盾", "res://mod/continuous_slash_card.ctex", new[] { "烧伤" }, "黎明事务所") { }
+    public Page408013() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 1, 10, "凤翎之盾", "res://mod/page_408013_card.ctex", new[] { "烧伤" }, "黎明事务所") { }
 }
 
 /// <summary>正面对决　原始骰子：斩击3~7 斩击4~7</summary>
 public sealed class Page409006 : LorPage
 {
-    public Page409006() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 2, 0, "正面对决", "res://mod/continuous_slash_card.ctex", new[] { "流血" }, "锈链帮") { }
+    public Page409006() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 2, 0, "正面对决", "res://mod/page_409006_card.ctex", new[] { "流血" }, "锈链帮") { }
 }
 
 /// <summary>送你上路　原始骰子：打击1~8 招架2~7 斩击3~8</summary>
 public sealed class Page409007 : LorPage
 {
-    public Page409007() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 4, "送你上路", "res://mod/clone_copy_card.ctex", new[] { "威力", "流血" }, "锈链帮") { }
+    public Page409007() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 4, "送你上路", "res://mod/page_409007_card.ctex", new[] { "威力", "流血" }, "锈链帮") { }
 }
 
 /// <summary>冶炼锻造　原始骰子：突刺3~5 斩击2~4 突刺2~4</summary>
 public sealed class Page410004 : LorPage
 {
-    public Page410004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 3, 0, "冶炼锻造", "res://mod/calm_mind_card.ctex", new[] { "威力" }, "工坊所属事务所") { }
+    public Page410004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 3, 0, "冶炼锻造", "res://mod/page_410004_card.ctex", new[] { "威力" }, "工坊所属事务所") { }
 }
 
 /// <summary>樱上幕帘　原始骰子：闪避2~6 斩击2~6 打击2~5</summary>
 public sealed class Page411105 : LorPage
 {
-    public Page411105() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 4, "樱上幕帘", "res://mod/clone_copy_card.ctex", new[] { "弃牌" }, "定事务所") { }
+    public Page411105() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 4, "樱上幕帘", "res://mod/page_411105_card.ctex", new[] { "弃牌" }, "定事务所") { }
 }
 
 /// <summary>生死界限　原始骰子：突刺1~4</summary>
 public sealed class Page501001 : LorPage
 {
-    public Page501001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 2, 1, 0, "生死界限", "res://mod/clone_copy_card.ctex", new[] { "威力", "虚弱", "麻痹" }, "し协会") { }
+    public Page501001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 2, 1, 0, "生死界限", "res://mod/page_501001_card.ctex", new[] { "威力", "虚弱", "麻痹" }, "し协会") { }
 }
 
 /// <summary>极意之剑　原始骰子：斩击6~12</summary>
 public sealed class Page501002 : LorPage
 {
-    public Page501002() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 9, 1, 0, "极意之剑", "res://mod/continuous_slash_card.ctex", new[] { "破绽" }, "し协会") { }
+    public Page501002() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 9, 1, 0, "极意之剑", "res://mod/page_501002_card.ctex", new[] { "破绽" }, "し协会") { }
 }
 
 /// <summary>闪击战术　原始骰子：斩击3~7 斩击3~6 闪避2~5</summary>
 public sealed class Page501003 : LorPage
 {
-    public Page501003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 3, "闪击战术", "res://mod/clone_copy_card.ctex", new[] { "威力" }, "し协会") { }
+    public Page501003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 3, "闪击战术", "res://mod/page_501003_card.ctex", new[] { "威力" }, "し协会") { }
 }
 
 /// <summary>自行移动　原始骰子：闪避2~9 打击3~8 打击4~7 反击闪避3~8</summary>
 public sealed class Page502001 : LorPage
 {
-    public Page502001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 2, 10, "自行移动", "res://mod/calm_mind_card.ctex", new[] { "威力", "迅捷" }, "牵丝傀儡戏") { }
+    public Page502001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 2, 10, "自行移动", "res://mod/page_502001_card.ctex", new[] { "威力", "迅捷" }, "牵丝傀儡戏") { }
 }
 
 /// <summary>受压肉体　原始骰子：招架4~7 打击4~9 打击4~9 反击打击3~7</summary>
 public sealed class Page502003 : LorPage
 {
-    public Page502003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 3, 5, "受压肉体", "res://mod/calm_mind_card.ctex", new[] { "威力", "抽取", "混乱" }, "牵丝傀儡戏") { }
+    public Page502003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 3, 5, "受压肉体", "res://mod/page_502003_card.ctex", new[] { "威力", "抽取", "混乱" }, "牵丝傀儡戏") { }
 }
 
 /// <summary>沉重一击　原始骰子：招架4~8 打击5~16</summary>
 public sealed class Page502004 : LorPage
 {
-    public Page502004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 10, 1, 6, "沉重一击", "res://mod/calm_mind_card.ctex", new[] { "抽取", "束缚", "破绽", "虚弱" }, "牵丝傀儡戏") { }
+    public Page502004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 10, 1, 6, "沉重一击", "res://mod/page_502004_card.ctex", new[] { "抽取", "束缚", "破绽", "虚弱" }, "牵丝傀儡戏") { }
 }
 
 /// <summary>壹玖柒叁　原始骰子：突刺3~8 招架3~7</summary>
 public sealed class Page504001 : LorPage
 {
-    public Page504001() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 1, 5, "壹玖柒叁", "res://mod/clone_copy_card.ctex", System.Array.Empty<string>(), "清道夫") { }
+    public Page504001() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 1, 5, "壹玖柒叁", "res://mod/page_504001_card.ctex", System.Array.Empty<string>(), "清道夫") { }
 }
 
 /// <summary>垃圾处理　原始骰子：招架2~7 打击3~8 招架2~4 突刺2~3</summary>
 public sealed class Page504002 : LorPage
 {
-    public Page504002() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 7, "垃圾处理", "res://mod/calm_mind_card.ctex", new[] { "体力" }, "清道夫") { }
+    public Page504002() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 7, "垃圾处理", "res://mod/page_504002_card.ctex", new[] { "体力" }, "清道夫") { }
 }
 
 /// <summary>为了家人　原始骰子：突刺4~7 闪避3~7 打击3~7</summary>
 public sealed class Page504004 : LorPage
 {
-    public Page504004() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 2, 5, "为了家人", "res://mod/continuous_slash_card.ctex", new[] { "守护", "流血" }, "清道夫") { }
+    public Page504004() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 2, 5, "为了家人", "res://mod/page_504004_card.ctex", new[] { "守护", "流血" }, "清道夫") { }
 }
 
 /// <summary>空间撕裂　原始骰子：突刺2~4 斩击3~6</summary>
 public sealed class Page506001 : LorPage
 {
-    public Page506001() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 0, "空间撕裂", "res://mod/ominous_force_card.ctex", new[] { "充能", "威力", "抽取" }, "WARP清扫小组") { }
+    public Page506001() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 0, "空间撕裂", "res://mod/page_506001_card.ctex", new[] { "充能", "威力", "抽取" }, "WARP清扫小组") { }
 }
 
 /// <summary>脉冲轰炸　原始骰子：闪避2~5 打击5~17</summary>
 public sealed class Page506003 : LorPage
 {
-    public Page506003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 11, 1, 3, "脉冲轰炸", "res://mod/continuous_slash_card.ctex", new[] { "充能", "威力", "束缚" }, "WARP清扫小组") { }
+    public Page506003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 11, 1, 3, "脉冲轰炸", "res://mod/page_506003_card.ctex", new[] { "充能", "威力", "束缚" }, "WARP清扫小组") { }
 }
 
 /// <summary>千刀万剐　原始骰子：斩击4~8 斩击3~7</summary>
 public sealed class Page507002 : LorPage
 {
-    public Page507002() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 0, "千刀万剐", "res://mod/ominous_force_card.ctex", new[] { "威力", "流血", "烟气" }, "笑面") { }
+    public Page507002() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 0, "千刀万剐", "res://mod/page_507002_card.ctex", new[] { "威力", "流血", "烟气" }, "笑面") { }
 }
 
 /// <summary>燃烧一击　原始骰子：打击13~28</summary>
 public sealed class Page508010 : LorPage
 {
-    public Page508010() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 20, 1, 0, "燃烧一击", "res://mod/continuous_slash_card.ctex", new[] { "烧伤" }, "黎明事务所") { }
+    public Page508010() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 20, 1, 0, "燃烧一击", "res://mod/page_508010_card.ctex", new[] { "烧伤" }, "黎明事务所") { }
 }
 
 /// <summary>舍吾皮肉　原始骰子：斩击5~10</summary>
 public sealed class Page512003 : LorPage
 {
-    public Page512003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 7, 1, 0, "舍吾皮肉", "res://mod/clone_copy_card.ctex", System.Array.Empty<string>(), "剑契组") { }
+    public Page512003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 7, 1, 0, "舍吾皮肉", "res://mod/page_512003_card.ctex", System.Array.Empty<string>(), "剑契组") { }
 }
 
 /// <summary>弑主妖剑　原始骰子：斩击3~6 招架2~8</summary>
 public sealed class Page512004 : LorPage
 {
-    public Page512004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 1, 5, "弑主妖剑", "res://mod/calm_mind_card.ctex", new[] { "威力" }, "剑契组") { }
+    public Page512004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 1, 5, "弑主妖剑", "res://mod/page_512004_card.ctex", new[] { "威力" }, "剑契组") { }
 }
 
 /// <summary>就地处斩　原始骰子：斩击3~8 斩击3~6</summary>
 public sealed class Page512005 : LorPage
 {
-    public Page512005() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 0, "就地处斩", "res://mod/calm_mind_card.ctex", new[] { "光芒", "强壮" }, "剑契组") { }
+    public Page512005() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 0, "就地处斩", "res://mod/page_512005_card.ctex", new[] { "光芒", "强壮" }, "剑契组") { }
 }
 
 /// <summary>推进刺击　原始骰子：突刺7~12</summary>
 public sealed class Page513003 : LorPage
 {
-    public Page513003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 9, 1, 0, "推进刺击", "res://mod/clone_copy_card.ctex", new[] { "抽取", "流血" }, "1阶收尾人东焕") { }
+    public Page513003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 9, 1, 0, "推进刺击", "res://mod/page_513003_card.ctex", new[] { "抽取", "流血" }, "1阶收尾人东焕") { }
 }
 
 /// <summary>绝妙瞬间　原始骰子：闪避3~6 斩击7~15</summary>
 public sealed class Page513004 : LorPage
 {
-    public Page513004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 11, 1, 4, "绝妙瞬间", "res://mod/ominous_force_card.ctex", new[] { "抽取", "流血" }, "1阶收尾人东焕") { }
+    public Page513004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 11, 1, 4, "绝妙瞬间", "res://mod/page_513004_card.ctex", new[] { "抽取", "流血" }, "1阶收尾人东焕") { }
 }
 
 /// <summary>内脏倾泻　原始骰子：突刺5~8 打击6~15</summary>
 public sealed class Page513005 : LorPage
 {
-    public Page513005() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 2, 0, "内脏倾泻", "res://mod/continuous_slash_card.ctex", new[] { "流血" }, "1阶收尾人东焕") { }
+    public Page513005() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 2, 0, "内脏倾泻", "res://mod/page_513005_card.ctex", new[] { "流血" }, "1阶收尾人东焕") { }
 }
 
 /// <summary>慷慨激昂　原始骰子：招架4~8 突刺5~9 斩击4~9 反击招架3~7</summary>
 public sealed class Page601001 : LorPage
 {
-    public Page601001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 11, "慷慨激昂", "res://mod/calm_mind_card.ctex", new[] { "威力", "烧伤" }, "六协会") { }
+    public Page601001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 11, "慷慨激昂", "res://mod/page_601001_card.ctex", new[] { "威力", "烧伤" }, "六协会") { }
 }
 
 /// <summary>碧血丹心　原始骰子：招架4~9 斩击6~10</summary>
 public sealed class Page601002 : LorPage
 {
-    public Page601002() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 1, 6, "碧血丹心", "res://mod/calm_mind_card.ctex", System.Array.Empty<string>(), "六协会") { }
+    public Page601002() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 1, 6, "碧血丹心", "res://mod/page_601002_card.ctex", System.Array.Empty<string>(), "六协会") { }
 }
 
 /// <summary>牢不可破　原始骰子：闪避3~10 招架8~17 突刺3~6</summary>
 public sealed class Page601004 : LorPage
 {
-    public Page601004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 1, 18, "牢不可破", "res://mod/continuous_slash_card.ctex", new[] { "抽取", "烧伤" }, "六协会") { }
+    public Page601004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 1, 18, "牢不可破", "res://mod/page_601004_card.ctex", new[] { "抽取", "烧伤" }, "六协会") { }
 }
 
 /// <summary>燎原之势　原始骰子：斩击8~20</summary>
 public sealed class Page601008 : LorPage
 {
-    public Page601008() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 14, 1, 0, "燎原之势", "res://mod/ominous_force_card.ctex", new[] { "烧伤" }, "六协会") { }
+    public Page601008() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 14, 1, 0, "燎原之势", "res://mod/page_601008_card.ctex", new[] { "烧伤" }, "六协会") { }
 }
 
 /// <summary>铁山靠　原始骰子：突刺5~6 打击8~21 反击突刺3~7</summary>
 public sealed class Page601009 : LorPage
 {
-    public Page601009() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 3, 0, "铁山靠", "res://mod/calm_mind_card.ctex", new[] { "烧伤" }, "六协会") { }
+    public Page601009() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 3, 0, "铁山靠", "res://mod/page_601009_card.ctex", new[] { "烧伤" }, "六协会") { }
 }
 
 /// <summary>飞燕疾风　原始骰子：突刺7~13 反击突刺2~6</summary>
 public sealed class Page601010 : LorPage
 {
-    public Page601010() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 7, 2, 0, "飞燕疾风", "res://mod/ominous_force_card.ctex", new[] { "抽取" }, "六协会") { }
+    public Page601010() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 7, 2, 0, "飞燕疾风", "res://mod/page_601010_card.ctex", new[] { "抽取" }, "六协会") { }
 }
 
 /// <summary>密集火网　原始骰子：突刺7~17 突刺4~8</summary>
 public sealed class Page602006 : LorPage
 {
-    public Page602006() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 9, 2, 0, "密集火网", "res://mod/calm_mind_card.ctex", new[] { "威力", "子弹书页", "弃牌", "易损" }, "拇指") { }
+    public Page602006() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 9, 2, 0, "密集火网", "res://mod/page_602006_card.ctex", new[] { "威力", "子弹书页", "弃牌", "易损" }, "拇指") { }
 }
 
 /// <summary>拳环暴揍　原始骰子：招架2~6 招架4~8 斩击3~5 打击3~7</summary>
 public sealed class Page602010 : LorPage
 {
-    public Page602010() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 10, "拳环暴揍", "res://mod/ominous_force_card.ctex", new[] { "威力" }, "拇指") { }
+    public Page602010() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 10, "拳环暴揍", "res://mod/page_602010_card.ctex", new[] { "威力" }, "拇指") { }
 }
 
 /// <summary>钢铁纪律　原始骰子：突刺5~11 斩击5~10 反击招架3~8</summary>
 public sealed class Page602011 : LorPage
 {
-    public Page602011() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 2, 5, "钢铁纪律", "res://mod/clone_copy_card.ctex", System.Array.Empty<string>(), "拇指") { }
+    public Page602011() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 2, 5, "钢铁纪律", "res://mod/page_602011_card.ctex", System.Array.Empty<string>(), "拇指") { }
 }
 
 /// <summary>能量射线　原始骰子：突刺13~21</summary>
 public sealed class Page603001 : LorPage
 {
-    public Page603001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 17, 1, 0, "能量射线", "res://mod/continuous_slash_card.ctex", new[] { "充能" }, "拐杖事务所") { }
+    public Page603001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 17, 1, 0, "能量射线", "res://mod/page_603001_card.ctex", new[] { "充能" }, "拐杖事务所") { }
 }
 
 /// <summary>毁灭连击　原始骰子：突刺3~7 斩击3~8 打击5~9</summary>
 public sealed class Page603004 : LorPage
 {
-    public Page603004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 3, 0, "毁灭连击", "res://mod/calm_mind_card.ctex", new[] { "充能", "威力" }, "拐杖事务所") { }
+    public Page603004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 3, 0, "毁灭连击", "res://mod/page_603004_card.ctex", new[] { "充能", "威力" }, "拐杖事务所") { }
 }
 
 /// <summary>都给我上！　原始骰子：招架4~8 突刺5~8 闪避3~8</summary>
 public sealed class Page603005 : LorPage
 {
-    public Page603005() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 1, 11, "都给我上！", "res://mod/clone_copy_card.ctex", new[] { "充能", "守护" }, "拐杖事务所") { }
+    public Page603005() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 1, 11, "都给我上！", "res://mod/page_603005_card.ctex", new[] { "充能", "守护" }, "拐杖事务所") { }
 }
 
 /// <summary>恶寒一击　原始骰子：突刺7~13 招架4~7</summary>
 public sealed class Page603008 : LorPage
 {
-    public Page603008() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 10, 1, 5, "恶寒一击", "res://mod/clone_copy_card.ctex", new[] { "充能", "混乱" }, "拐杖事务所") { }
+    public Page603008() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 10, 1, 5, "恶寒一击", "res://mod/page_603008_card.ctex", new[] { "充能", "混乱" }, "拐杖事务所") { }
 }
 
 /// <summary>蒸汽喷发　原始骰子：斩击9~19</summary>
 public sealed class Page604001 : LorPage
 {
-    public Page604001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 14, 1, 0, "蒸汽喷发", "res://mod/continuous_slash_card.ctex", new[] { "抽取", "烟气" }, "齿轮教团") { }
+    public Page604001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 14, 1, 0, "蒸汽喷发", "res://mod/page_604001_card.ctex", new[] { "抽取", "烟气" }, "齿轮教团") { }
 }
 
 /// <summary>燎原挚焰　原始骰子：斩击3~7 斩击8~20</summary>
 public sealed class Page606001 : LorPage
 {
-    public Page606001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 10, 2, 0, "燎原挚焰", "res://mod/clone_copy_card.ctex", new[] { "交锋", "烧伤" }, "六协会") { }
+    public Page606001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 10, 2, 0, "燎原挚焰", "res://mod/page_606001_card.ctex", new[] { "交锋", "烧伤" }, "六协会") { }
 }
 
 /// <summary>炎龍贯拳　原始骰子：招架3~8 打击13~28</summary>
 public sealed class Page606002 : LorPage
 {
-    public Page606002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 20, 1, 5, "炎龍贯拳", "res://mod/calm_mind_card.ctex", new[] { "烧伤" }, "六协会") { }
+    public Page606002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 20, 1, 5, "炎龍贯拳", "res://mod/page_606002_card.ctex", new[] { "烧伤" }, "六协会") { }
 }
 
 /// <summary>火光瞬闪　原始骰子：斩击6~10</summary>
 public sealed class Page606007 : LorPage
 {
-    public Page606007() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 1, 0, "火光瞬闪", "res://mod/ominous_force_card.ctex", new[] { "弃牌", "抽取", "烧伤" }, "六协会") { }
+    public Page606007() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 1, 0, "火光瞬闪", "res://mod/page_606007_card.ctex", new[] { "弃牌", "抽取", "烧伤" }, "六协会") { }
 }
 
 /// <summary>陷阵之志　原始骰子：斩击14~26</summary>
 public sealed class Page607007 : LorPage
 {
-    public Page607007() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 20, 1, 0, "陷阵之志", "res://mod/continuous_slash_card.ctex", new[] { "混乱" }, "殷红迷雾") { }
+    public Page607007() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 20, 1, 0, "陷阵之志", "res://mod/page_607007_card.ctex", new[] { "混乱" }, "殷红迷雾") { }
 }
 
 /// <summary>E.G.O展现　原始骰子：招架8~15 闪避8~15</summary>
 public sealed class Page607008 : LorPage
 {
-    public Page607008() : base(2, CardType.Skill, CardRarity.Rare, TargetType.Self, 0, 1, 22, "E.G.O展现", "res://mod/clone_copy_card.ctex", new[] { "光芒", "混乱" }, "殷红迷雾") { }
+    public Page607008() : base(2, CardType.Skill, CardRarity.Rare, TargetType.Self, 0, 1, 22, "E.G.O展现", "res://mod/page_607008_card.ctex", new[] { "光芒", "混乱" }, "殷红迷雾") { }
 }
 
 /// <summary>劣化之锁　原始骰子：打击9~20 招架5~9</summary>
 public sealed class Page607201 : LorPage
 {
-    public Page607201() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 14, 1, 7, "劣化之锁", "res://mod/ominous_force_card.ctex", new[] { "光芒" }, "") { }
+    public Page607201() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 14, 1, 7, "劣化之锁", "res://mod/page_607201_card.ctex", new[] { "光芒" }, "") { }
 }
 
 /// <summary>劣化震击　原始骰子：打击3~8 打击3~8 打击4~9</summary>
 public sealed class Page607203 : LorPage
 {
-    public Page607203() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 5, 3, 0, "劣化震击", "res://mod/calm_mind_card.ctex", new[] { "交锋", "守护", "虚弱" }, "") { }
+    public Page607203() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 5, 3, 0, "劣化震击", "res://mod/page_607203_card.ctex", new[] { "交锋", "守护", "虚弱" }, "") { }
 }
 
 /// <summary>精神粉碎　原始骰子：突刺4~8 打击4~8 打击5~10</summary>
 public sealed class Page608002 : LorPage
 {
-    public Page608002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 6, 3, 0, "精神粉碎", "res://mod/continuous_slash_card.ctex", new[] { "交锋", "充能", "混乱" }, "R公司第4集团军") { }
+    public Page608002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 6, 3, 0, "精神粉碎", "res://mod/page_608002_card.ctex", new[] { "交锋", "充能", "混乱" }, "R公司第4集团军") { }
 }
 
 /// <summary>地形破坏　原始骰子：打击13~22</summary>
 public sealed class Page608003 : LorPage
 {
-    public Page608003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 17, 1, 0, "地形破坏", "res://mod/continuous_slash_card.ctex", new[] { "充能", "威力", "清算" }, "R公司第4集团军") { }
+    public Page608003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 17, 1, 0, "地形破坏", "res://mod/page_608003_card.ctex", new[] { "充能", "威力", "清算" }, "R公司第4集团军") { }
 }
 
 /// <summary>宰杀处置　原始骰子：斩击15~30 斩击10~20</summary>
 public sealed class Page608004 : LorPage
 {
-    public Page608004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 18, 2, 0, "宰杀处置", "res://mod/clone_copy_card.ctex", new[] { "体力", "充能", "混乱" }, "R公司第4集团军") { }
+    public Page608004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 18, 2, 0, "宰杀处置", "res://mod/page_608004_card.ctex", new[] { "体力", "充能", "混乱" }, "R公司第4集团军") { }
 }
 
 /// <summary>精神鞭挞　原始骰子：打击9~23</summary>
 public sealed class Page608005 : LorPage
 {
-    public Page608005() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 16, 1, 0, "精神鞭挞", "res://mod/ominous_force_card.ctex", new[] { "充能", "混乱" }, "R公司第4集团军") { }
+    public Page608005() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 16, 1, 0, "精神鞭挞", "res://mod/page_608005_card.ctex", new[] { "充能", "混乱" }, "R公司第4集团军") { }
 }
 
 /// <summary>犀角突击　原始骰子：打击12~25 招架4~8</summary>
 public sealed class Page608006 : LorPage
 {
-    public Page608006() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 18, 1, 6, "犀角突击", "res://mod/continuous_slash_card.ctex", new[] { "充能", "守护" }, "R公司第4集团军") { }
+    public Page608006() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 18, 1, 6, "犀角突击", "res://mod/page_608006_card.ctex", new[] { "充能", "守护" }, "R公司第4集团军") { }
 }
 
 /// <summary>沙场指挥　原始骰子：招架5~10 斩击5~9 打击5~8</summary>
 public sealed class Page608009 : LorPage
 {
-    public Page608009() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 7, "沙场指挥", "res://mod/clone_copy_card.ctex", new[] { "强壮" }, "R公司第4集团军") { }
+    public Page608009() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 7, "沙场指挥", "res://mod/page_608009_card.ctex", new[] { "强壮" }, "R公司第4集团军") { }
 }
 
 /// <summary>连续切割　原始骰子：斩击4~10 斩击4~9 突刺4~9 招架6~10</summary>
 public sealed class Page608012 : LorPage
 {
-    public Page608012() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 3, 8, "连续切割", "res://mod/calm_mind_card.ctex", System.Array.Empty<string>(), "R公司第4集团军") { }
+    public Page608012() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 3, 8, "连续切割", "res://mod/page_608012_card.ctex", System.Array.Empty<string>(), "R公司第4集团军") { }
 }
 
 /// <summary>克隆复制　原始骰子：招架2~7 斩击2~5</summary>
 public sealed class Page608016 : LorPage
 {
-    public Page608016() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 1, 4, "克隆复制", "res://mod/calm_mind_card.ctex", System.Array.Empty<string>(), "R公司第4集团军") { }
+    public Page608016() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 3, 1, 4, "克隆复制", "res://mod/page_608016_card.ctex", System.Array.Empty<string>(), "R公司第4集团军") { }
 }
 
 /// <summary>紫光凝剑　原始骰子：斩击5~15 反击斩击3~7</summary>
 public sealed class Page609002 : LorPage
 {
-    public Page609002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 2, 0, "紫光凝剑", "res://mod/calm_mind_card.ctex", new[] { "威力" }, "堇紫泪滴") { }
+    public Page609002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 2, 0, "紫光凝剑", "res://mod/page_609002_card.ctex", new[] { "威力" }, "堇紫泪滴") { }
 }
 
 /// <summary>尖牙穿透　原始骰子：突刺4~8 突刺3~7 招架3~8</summary>
 public sealed class Page609006 : LorPage
 {
-    public Page609006() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 5, "尖牙穿透", "res://mod/calm_mind_card.ctex", new[] { "易损", "流血" }, "堇紫泪滴") { }
+    public Page609006() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 5, "尖牙穿透", "res://mod/page_609006_card.ctex", new[] { "易损", "流血" }, "堇紫泪滴") { }
 }
 
 /// <summary>决斗之舞　原始骰子：打击8~17 招架5~9 招架4~8 反击打击3~7</summary>
 public sealed class Page609009 : LorPage
 {
-    public Page609009() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 2, 13, "决斗之舞", "res://mod/clone_copy_card.ctex", new[] { "威力" }, "堇紫泪滴") { }
+    public Page609009() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 2, 13, "决斗之舞", "res://mod/page_609009_card.ctex", new[] { "威力" }, "堇紫泪滴") { }
 }
 
 /// <summary>幻·舞　原始骰子：斩击4~9 突刺4~9 打击4~8</summary>
 public sealed class Page609013 : LorPage
 {
-    public Page609013() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 6, 3, 0, "幻·舞", "res://mod/ominous_force_card.ctex", new[] { "交锋", "易损", "流血", "混乱" }, "堇紫泪滴") { }
+    public Page609013() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 6, 3, 0, "幻·舞", "res://mod/page_609013_card.ctex", new[] { "交锋", "易损", "流血", "混乱" }, "堇紫泪滴") { }
 }
 
 /// <summary>狻猊騰雲　原始骰子：突刺15~28</summary>
 public sealed class Page610006 : LorPage
 {
-    public Page610006() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 21, 1, 0, "狻猊騰雲", "res://mod/clone_copy_card.ctex", new[] { "烟气", "烧伤" }, "邵") { }
+    public Page610006() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 21, 1, 0, "狻猊騰雲", "res://mod/page_610006_card.ctex", new[] { "烟气", "烧伤" }, "邵") { }
 }
 
 /// <summary>双面夹击　原始骰子：打击5~8 招架5~9 突刺4~7</summary>
 public sealed class Page610011 : LorPage
 {
-    public Page610011() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 7, "双面夹击", "res://mod/clone_copy_card.ctex", new[] { "守护", "强壮", "振奋" }, "邵") { }
+    public Page610011() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 7, "双面夹击", "res://mod/page_610011_card.ctex", new[] { "守护", "强壮", "振奋" }, "邵") { }
 }
 
 /// <summary>扭曲之刃　原始骰子：斩击18~33</summary>
 public sealed class Page611001 : LorPage
 {
-    public Page611001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 25, 1, 0, "扭曲之刃", "res://mod/calm_mind_card.ctex", new[] { "清算", "腐蚀" }, "rnfmabj") { }
+    public Page611001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 25, 1, 0, "扭曲之刃", "res://mod/page_611001_card.ctex", new[] { "清算", "腐蚀" }, "rnfmabj") { }
 }
 
 /// <summary>不祥烙印　原始骰子：斩击4~8 突刺6~10 招架5~9</summary>
 public sealed class Page611002 : LorPage
 {
-    public Page611002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 7, 2, 7, "不祥烙印", "res://mod/clone_copy_card.ctex", new[] { "腐蚀" }, "rnfmabj") { }
+    public Page611002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 7, 2, 7, "不祥烙印", "res://mod/page_611002_card.ctex", new[] { "腐蚀" }, "rnfmabj") { }
 }
 
 /// <summary>封锁目标　原始骰子：招架7~9 打击12~19</summary>
 public sealed class Page611003 : LorPage
 {
-    public Page611003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 15, 1, 8, "封锁目标", "res://mod/clone_copy_card.ctex", System.Array.Empty<string>(), "rnfmabj") { }
+    public Page611003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 15, 1, 8, "封锁目标", "res://mod/page_611003_card.ctex", System.Array.Empty<string>(), "rnfmabj") { }
 }
 
 /// <summary>意志之刃　原始骰子：打击3~7 斩击3~7 突刺2~5</summary>
 public sealed class Page611005 : LorPage
 {
-    public Page611005() : base(0, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 3, 0, "意志之刃", "res://mod/continuous_slash_card.ctex", new[] { "光芒", "威力" }, "rnfmabj") { }
+    public Page611005() : base(0, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 3, 0, "意志之刃", "res://mod/page_611005_card.ctex", new[] { "光芒", "威力" }, "rnfmabj") { }
 }
 
 /// <summary>直取要害　原始骰子：招架4~8 突刺9~21</summary>
 public sealed class Page612005 : LorPage
 {
-    public Page612005() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 15, 1, 6, "直取要害", "res://mod/calm_mind_card.ctex", new[] { "束缚" }, "夜锥组") { }
+    public Page612005() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 15, 1, 6, "直取要害", "res://mod/page_612005_card.ctex", new[] { "束缚" }, "夜锥组") { }
 }
 
 /// <summary>夜阑华彩　原始骰子：闪避4~10 突刺11~25</summary>
 public sealed class Page612006 : LorPage
 {
-    public Page612006() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 18, 1, 7, "夜阑华彩", "res://mod/continuous_slash_card.ctex", new[] { "束缚", "迅捷" }, "夜锥组") { }
+    public Page612006() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 18, 1, 7, "夜阑华彩", "res://mod/page_612006_card.ctex", new[] { "束缚", "迅捷" }, "夜锥组") { }
 }
 
 /// <summary>Furusiyya　原始骰子：招架5~8 打击3~7 招架3~7</summary>
 public sealed class Page613004 : LorPage
 {
-    public Page613004() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 1, 11, "Furusiyya", "res://mod/continuous_slash_card.ctex", new[] { "忍耐" }, "瓦吉特") { }
+    public Page613004() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 1, 11, "Furusiyya", "res://mod/page_613004_card.ctex", new[] { "忍耐" }, "瓦吉特") { }
 }
 
 /// <summary>Jamadhar　原始骰子：突刺4~8 招架2~9 突刺3~8</summary>
 public sealed class Page613005 : LorPage
 {
-    public Page613005() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 5, "Jamadhar", "res://mod/clone_copy_card.ctex", System.Array.Empty<string>(), "瓦吉特") { }
+    public Page613005() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 5, "Jamadhar", "res://mod/page_613005_card.ctex", System.Array.Empty<string>(), "瓦吉特") { }
 }
 
 /// <summary>蛇神之眼　原始骰子：招架5~6 打击3~7 打击8~14</summary>
 public sealed class Page613006 : LorPage
 {
-    public Page613006() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 2, 5, "蛇神之眼", "res://mod/clone_copy_card.ctex", new[] { "守护" }, "瓦吉特") { }
+    public Page613006() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 2, 5, "蛇神之眼", "res://mod/page_613006_card.ctex", new[] { "守护" }, "瓦吉特") { }
 }
 
 /// <summary>分散补偿　原始骰子：斩击5~10 招架4~8</summary>
 public sealed class Page614004 : LorPage
 {
-    public Page614004() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 7, 1, 6, "分散补偿", "res://mod/clone_copy_card.ctex", new[] { "光芒", "弃牌", "破绽" }, "未来人寿保险") { }
+    public Page614004() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 7, 1, 6, "分散补偿", "res://mod/page_614004_card.ctex", new[] { "光芒", "弃牌", "破绽" }, "未来人寿保险") { }
 }
 
 /// <summary>解脱一击　原始骰子：打击6~7 招架4~10 打击8~21</summary>
 public sealed class Page614005 : LorPage
 {
-    public Page614005() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 10, 2, 7, "解脱一击", "res://mod/ominous_force_card.ctex", new[] { "弃牌", "流血" }, "未来人寿保险") { }
+    public Page614005() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 10, 2, 7, "解脱一击", "res://mod/page_614005_card.ctex", new[] { "弃牌", "流血" }, "未来人寿保险") { }
 }
 
 /// <summary>烟锤冲击　原始骰子：招架3~7 打击3~8 突刺4~8</summary>
 public sealed class Page615004 : LorPage
 {
-    public Page615004() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 5, "烟锤冲击", "res://mod/continuous_slash_card.ctex", new[] { "烟气" }, "叶工坊") { }
+    public Page615004() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 5, "烟锤冲击", "res://mod/page_615004_card.ctex", new[] { "烟气" }, "叶工坊") { }
 }
 
 /// <summary>现场改造　原始骰子：打击7~12</summary>
 public sealed class Page615005 : LorPage
 {
-    public Page615005() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 9, 1, 0, "现场改造", "res://mod/continuous_slash_card.ctex", System.Array.Empty<string>(), "叶工坊") { }
+    public Page615005() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 9, 1, 0, "现场改造", "res://mod/page_615005_card.ctex", System.Array.Empty<string>(), "叶工坊") { }
 }
 
 /// <summary>浓烟喷射　原始骰子：打击7~12 招架4~8 斩击7~11</summary>
 public sealed class Page615006 : LorPage
 {
-    public Page615006() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 9, 2, 6, "浓烟喷射", "res://mod/ominous_force_card.ctex", new[] { "烟气", "麻痹" }, "叶工坊") { }
+    public Page615006() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 9, 2, 6, "浓烟喷射", "res://mod/page_615006_card.ctex", new[] { "烟气", "麻痹" }, "叶工坊") { }
 }
 
 /// <summary>预备动作　原始骰子：斩击1~1</summary>
 public sealed class Page616006 : LorPage
 {
-    public Page616006() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 1, 1, 0, "预备动作", "res://mod/ominous_force_card.ctex", new[] { "强壮", "眩晕" }, "贝亚德事务所") { }
+    public Page616006() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 1, 1, 0, "预备动作", "res://mod/page_616006_card.ctex", new[] { "强壮", "眩晕" }, "贝亚德事务所") { }
 }
 
 /// <summary>眞·卦　原始骰子：突刺7~10 斩击8~11 招架6~9</summary>
 public sealed class Page701001 : LorPage
 {
-    public Page701001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 2, 7, "眞·卦", "res://mod/continuous_slash_card.ctex", new[] { "光芒", "威力", "守护", "抽取", "振奋" }, "하나协会") { }
+    public Page701001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 2, 7, "眞·卦", "res://mod/page_701001_card.ctex", new[] { "光芒", "威力", "守护", "抽取", "振奋" }, "하나协会") { }
 }
 
 /// <summary>背水一战　原始骰子：斩击5~9 突刺5~9 打击5~8 反击打击4~7</summary>
 public sealed class Page701002 : LorPage
 {
-    public Page701002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 4, 0, "背水一战", "res://mod/clone_copy_card.ctex", new[] { "威力", "弃牌" }, "하나协会") { }
+    public Page701002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 4, 0, "背水一战", "res://mod/page_701002_card.ctex", new[] { "威力", "弃牌" }, "하나协会") { }
 }
 
 /// <summary>手足相残　原始骰子：招架7~10 打击6~8 斩击5~8</summary>
 public sealed class Page701003 : LorPage
 {
-    public Page701003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 8, "手足相残", "res://mod/ominous_force_card.ctex", System.Array.Empty<string>(), "하나协会") { }
+    public Page701003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 8, "手足相残", "res://mod/page_701003_card.ctex", System.Array.Empty<string>(), "하나协会") { }
 }
 
 /// <summary>四卦挥斩　原始骰子：斩击7~10 招架6~10 打击6~10 突刺6~9 闪避5~9</summary>
 public sealed class Page701004 : LorPage
 {
-    public Page701004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 3, 15, "四卦挥斩", "res://mod/calm_mind_card.ctex", System.Array.Empty<string>(), "하나协会") { }
+    public Page701004() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 3, 15, "四卦挥斩", "res://mod/page_701004_card.ctex", System.Array.Empty<string>(), "하나协会") { }
 }
 
 /// <summary>轮盘重工　原始骰子：打击14~24 招架5~8</summary>
 public sealed class Page702002 : LorPage
 {
-    public Page702002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 19, 1, 6, "轮盘重工", "res://mod/ominous_force_card.ctex", System.Array.Empty<string>(), "漆黑噤默") { }
+    public Page702002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 19, 1, 6, "轮盘重工", "res://mod/page_702002_card.ctex", System.Array.Empty<string>(), "漆黑噤默") { }
 }
 
 /// <summary>杜兰达尔　原始骰子：斩击5~9 斩击5~9</summary>
 public sealed class Page702009 : LorPage
 {
-    public Page702009() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 7, 2, 0, "杜兰达尔", "res://mod/calm_mind_card.ctex", new[] { "强壮" }, "漆黑噤默") { }
+    public Page702009() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 7, 2, 0, "杜兰达尔", "res://mod/page_702009_card.ctex", new[] { "强壮" }, "漆黑噤默") { }
 }
 
 /// <summary>Furioso　原始骰子：斩击20~39</summary>
 public sealed class Page702010 : LorPage
 {
-    public Page702010() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 29, 1, 0, "Furioso", "res://mod/calm_mind_card.ctex", new[] { "易损", "束缚", "流血" }, "漆黑噤默") { }
+    public Page702010() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 29, 1, 0, "Furioso", "res://mod/page_702010_card.ctex", new[] { "易损", "束缚", "流血" }, "漆黑噤默") { }
 }
 
 /// <summary>苍蓝轨迹　原始骰子：斩击8~17 招架5~9</summary>
 public sealed class Page704001 : LorPage
 {
-    public Page704001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 12, 1, 7, "苍蓝轨迹", "res://mod/continuous_slash_card.ctex", new[] { "威力" }, "残响乐团") { }
+    public Page704001() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 12, 1, 7, "苍蓝轨迹", "res://mod/page_704001_card.ctex", new[] { "威力" }, "残响乐团") { }
 }
 
 /// <summary>循迴永动　原始骰子：斩击7~10 斩击7~10 招架4~5</summary>
 public sealed class Page704003 : LorPage
 {
-    public Page704003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 2, 4, "循迴永动", "res://mod/clone_copy_card.ctex", new[] { "烟气" }, "残响乐团") { }
+    public Page704003() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 8, 2, 4, "循迴永动", "res://mod/page_704003_card.ctex", new[] { "烟气" }, "残响乐团") { }
 }
 
 /// <summary>一起哈皮~　原始骰子：招架4~7 突刺3~8</summary>
 public sealed class Page704005 : LorPage
 {
-    public Page704005() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 1, 5, "一起哈皮~", "res://mod/continuous_slash_card.ctex", new[] { "光芒" }, "残响乐团") { }
+    public Page704005() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 1, 5, "一起哈皮~", "res://mod/page_704005_card.ctex", new[] { "光芒" }, "残响乐团") { }
 }
 
 /// <summary>血液扩散　原始骰子：斩击17~25</summary>
 public sealed class Page704007 : LorPage
 {
-    public Page704007() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 21, 1, 0, "血液扩散", "res://mod/continuous_slash_card.ctex", new[] { "体力", "清算" }, "残响乐团") { }
+    public Page704007() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 21, 1, 0, "血液扩散", "res://mod/page_704007_card.ctex", new[] { "体力", "清算" }, "残响乐团") { }
 }
 
 /// <summary>重燃一击　原始骰子：突刺11~22 招架4~5</summary>
 public sealed class Page704008 : LorPage
 {
-    public Page704008() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 16, 1, 4, "重燃一击", "res://mod/continuous_slash_card.ctex", new[] { "烧伤" }, "残响乐团") { }
+    public Page704008() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 16, 1, 4, "重燃一击", "res://mod/page_704008_card.ctex", new[] { "烧伤" }, "残响乐团") { }
 }
 
 /// <summary>痛扁在地　原始骰子：打击18~37</summary>
 public sealed class Page704009 : LorPage
 {
-    public Page704009() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 27, 1, 0, "痛扁在地", "res://mod/ominous_force_card.ctex", new[] { "威力" }, "残响乐团") { }
+    public Page704009() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 27, 1, 0, "痛扁在地", "res://mod/page_704009_card.ctex", new[] { "威力" }, "残响乐团") { }
 }
 
 /// <summary>巅峰合奏　原始骰子：斩击5~9 打击5~9 打击5~9</summary>
 public sealed class Page704010 : LorPage
 {
-    public Page704010() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 7, 3, 0, "巅峰合奏", "res://mod/clone_copy_card.ctex", new[] { "强壮" }, "残响乐团") { }
+    public Page704010() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 7, 3, 0, "巅峰合奏", "res://mod/page_704010_card.ctex", new[] { "强壮" }, "残响乐团") { }
 }
 
 /// <summary>共鸣之镰　原始骰子：招架5~8 斩击5~8 打击5~7</summary>
 public sealed class Page704013 : LorPage
 {
-    public Page704013() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 6, "共鸣之镰", "res://mod/calm_mind_card.ctex", new[] { "威力", "震颤" }, "残响乐团") { }
+    public Page704013() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 6, "共鸣之镰", "res://mod/page_704013_card.ctex", new[] { "威力", "震颤" }, "残响乐团") { }
 }
 
 /// <summary>蘭·舞　原始骰子：斩击5~9</summary>
 public sealed class Page704014 : LorPage
 {
-    public Page704014() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 7, 1, 0, "蘭·舞", "res://mod/ominous_force_card.ctex", new[] { "交锋", "震颤" }, "残响乐团") { }
+    public Page704014() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 7, 1, 0, "蘭·舞", "res://mod/page_704014_card.ctex", new[] { "交锋", "震颤" }, "残响乐团") { }
 }
 
 /// <summary>诡异鸡鸣　原始骰子：斩击4~7 招架3~6 打击3~7</summary>
 public sealed class Page704018 : LorPage
 {
-    public Page704018() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 2, 4, "诡异鸡鸣", "res://mod/calm_mind_card.ctex", new[] { "强壮" }, "残响乐团") { }
+    public Page704018() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 2, 4, "诡异鸡鸣", "res://mod/page_704018_card.ctex", new[] { "强壮" }, "残响乐团") { }
 }
 
 /// <summary>联合-协作　原始骰子：突刺5~8 斩击4~8</summary>
 public sealed class Page705003 : LorPage
 {
-    public Page705003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 0, "联合-协作", "res://mod/ominous_force_card.ctex", System.Array.Empty<string>(), "漆黑噤默") { }
+    public Page705003() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 0, "联合-协作", "res://mod/page_705003_card.ctex", System.Array.Empty<string>(), "漆黑噤默") { }
 }
 
 /// <summary>联合-捍卫　原始骰子：招架6~9 突刺5~8</summary>
 public sealed class Page705004 : LorPage
 {
-    public Page705004() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 1, 7, "联合-捍卫", "res://mod/calm_mind_card.ctex", System.Array.Empty<string>(), "漆黑噤默") { }
+    public Page705004() : base(2, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 1, 7, "联合-捍卫", "res://mod/page_705004_card.ctex", System.Array.Empty<string>(), "漆黑噤默") { }
 }
 
 /// <summary>Crescendo　原始骰子：突刺6~10 斩击9~22</summary>
 public sealed class Page705011 : LorPage
 {
-    public Page705011() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 12, 2, 0, "Crescendo", "res://mod/ominous_force_card.ctex", new[] { "交锋" }, "扭曲残响乐团") { }
+    public Page705011() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 12, 2, 0, "Crescendo", "res://mod/page_705011_card.ctex", new[] { "交锋" }, "扭曲残响乐团") { }
 }
 
 /// <summary>安息之臂　原始骰子：突刺5~8 斩击5~8 突刺4~7</summary>
 public sealed class Page705013 : LorPage
 {
-    public Page705013() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 6, 3, 0, "安息之臂", "res://mod/clone_copy_card.ctex", new[] { "交锋" }, "扭曲残响乐团") { }
+    public Page705013() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 6, 3, 0, "安息之臂", "res://mod/page_705013_card.ctex", new[] { "交锋" }, "扭曲残响乐团") { }
 }
 
 /// <summary>永恒饥渴　原始骰子：斩击6~9 斩击8~19</summary>
 public sealed class Page705014 : LorPage
 {
-    public Page705014() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 10, 2, 0, "永恒饥渴", "res://mod/ominous_force_card.ctex", new[] { "交锋", "体力" }, "扭曲残响乐团") { }
+    public Page705014() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 10, 2, 0, "永恒饥渴", "res://mod/page_705014_card.ctex", new[] { "交锋", "体力" }, "扭曲残响乐团") { }
 }
 
 /// <summary>暗黑强袭　原始骰子：打击13~20 打击13~20 招架6~10</summary>
 public sealed class Page705016 : LorPage
 {
-    public Page705016() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 16, 2, 8, "暗黑强袭", "res://mod/clone_copy_card.ctex", new[] { "混乱" }, "扭曲残响乐团") { }
+    public Page705016() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 16, 2, 8, "暗黑强袭", "res://mod/page_705016_card.ctex", new[] { "混乱" }, "扭曲残响乐团") { }
 }
 
 /// <summary>高高高潮~!!!　原始骰子：打击1~50</summary>
 public sealed class Page705017 : LorPage
 {
-    public Page705017() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 25, 1, 0, "高高高潮~!!!", "res://mod/clone_copy_card.ctex", new[] { "守护", "振奋", "易损", "混乱", "清算", "破绽", "虚弱" }, "扭曲残响乐团") { }
+    public Page705017() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 25, 1, 0, "高高高潮~!!!", "res://mod/page_705017_card.ctex", new[] { "守护", "振奋", "易损", "混乱", "清算", "破绽", "虚弱" }, "扭曲残响乐团") { }
 }
 
 /// <summary>鲨口惊魂　原始骰子：打击11~15 斩击3~5 打击3~5 打击3~5</summary>
 public sealed class Page705018 : LorPage
 {
-    public Page705018() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 4, 0, "鲨口惊魂", "res://mod/continuous_slash_card.ctex", new[] { "体力", "流血" }, "扭曲残响乐团") { }
+    public Page705018() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 4, 0, "鲨口惊魂", "res://mod/page_705018_card.ctex", new[] { "体力", "流血" }, "扭曲残响乐团") { }
 }
 
 /// <summary>完美演奏　原始骰子：打击6~11 打击5~10</summary>
 public sealed class Page705019 : LorPage
 {
-    public Page705019() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 8, 2, 0, "完美演奏", "res://mod/continuous_slash_card.ctex", new[] { "交锋", "易损", "麻痹" }, "扭曲残响乐团") { }
+    public Page705019() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 8, 2, 0, "完美演奏", "res://mod/page_705019_card.ctex", new[] { "交锋", "易损", "麻痹" }, "扭曲残响乐团") { }
 }
 
 /// <summary>思想齿轮-洗礼　原始骰子：突刺5~9 突刺5~9</summary>
 public sealed class Page705020 : LorPage
 {
-    public Page705020() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 7, 2, 0, "思想齿轮-洗礼", "res://mod/continuous_slash_card.ctex", new[] { "交锋", "光芒" }, "扭曲残响乐团") { }
+    public Page705020() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies, 7, 2, 0, "思想齿轮-洗礼", "res://mod/page_705020_card.ctex", new[] { "交锋", "光芒" }, "扭曲残响乐团") { }
 }
 
 /// <summary>绝望之焰　原始骰子：斩击3~8 打击3~6</summary>
 public sealed class Page705021 : LorPage
 {
-    public Page705021() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 0, "绝望之焰", "res://mod/clone_copy_card.ctex", new[] { "烧伤" }, "扭曲残响乐团") { }
+    public Page705021() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 4, 2, 0, "绝望之焰", "res://mod/page_705021_card.ctex", new[] { "烧伤" }, "扭曲残响乐团") { }
 }
 
 /// <summary>含沙射影　原始骰子：斩击4~8 突刺3~8</summary>
 public sealed class Page705032 : LorPage
 {
-    public Page705032() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 0, "含沙射影", "res://mod/continuous_slash_card.ctex", new[] { "威力", "抽取" }, "扭曲残响乐团") { }
+    public Page705032() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 6, 2, 0, "含沙射影", "res://mod/page_705032_card.ctex", new[] { "威力", "抽取" }, "扭曲残响乐团") { }
 }
 
 /// <summary>开幕盛典　原始骰子：招架6~10 招架6~9 招架5~9</summary>
 public sealed class Page705033 : LorPage
 {
-    public Page705033() : base(3, CardType.Skill, CardRarity.Rare, TargetType.Self, 0, 1, 22, "开幕盛典", "res://mod/clone_copy_card.ctex", new[] { "光芒", "抽取" }, "扭曲残响乐团") { }
+    public Page705033() : base(3, CardType.Skill, CardRarity.Rare, TargetType.Self, 0, 1, 22, "开幕盛典", "res://mod/page_705033_card.ctex", new[] { "光芒", "抽取" }, "扭曲残响乐团") { }
 }
 
 /// <summary>共振调节　原始骰子：斩击3~8 打击3~8</summary>
 public sealed class Page707001 : LorPage
 {
-    public Page707001() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 2, 0, "共振调节", "res://mod/clone_copy_card.ctex", new[] { "震颤" }, "扭曲残响乐团") { }
+    public Page707001() : base(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy, 5, 2, 0, "共振调节", "res://mod/page_707001_card.ctex", new[] { "震颤" }, "扭曲残响乐团") { }
 }

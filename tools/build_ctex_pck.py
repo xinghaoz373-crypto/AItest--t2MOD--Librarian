@@ -35,6 +35,47 @@ JOBS = [
     ("calm_mind",        "calm_mind_card",        "card"),  # 平心静气卡面
 ]
 
+# ── 图书馆书页卡面（412 张）────────────────────────────────────────────
+# 源图是抓取数据（424 张 PNG），放在**项目外面**的本地目录，不进版本库；
+# 生成物也单独放 assets/lor/ 便于整体忽略（合计约 42MB，不适合进 git）。
+LOR_DIR = "C:/Users/Administrator/Desktop/战斗书页图片/友方书页"
+LOR_CSV = LOR_DIR + "/_索引.csv"
+LOR_OUT = os.path.join(ASSETS, "lor")
+
+
+def lor_jobs():
+    """从抓取数据生成卡面任务：`(<绝对源路径>, page_<ID>_card, "card_raw")`。
+
+    只包含**真正会生成卡**的行 —— 规则与 `tools/gen_cards.py` 保持一致：
+      * `骰子与效果` 里能解析出骰子（无骰子的 12 张装备/被动页不生成卡，也就不需要卡面）；
+      * ID 是纯数字且图片文件存在。
+
+    ⚠️ 手写的那 17 张虽然不由生成器产出，但**仍然需要卡面**，所以这里不套用 SKIP_IDS。
+    """
+    import csv
+    import re
+
+    dice = re.compile(r"(斩击|打击|突刺|招架|闪避|反击)\s*[0-9]")
+    jobs = []
+    if not os.path.exists(LOR_CSV):
+        print(f"!! 找不到图书馆数据 {LOR_CSV}，跳过 412 张卡面")
+        return jobs
+
+    with open(LOR_CSV, encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            page_id = (row.get("ID") or "").strip()
+            file_name = (row.get("文件名") or "").strip()
+            if not page_id.isdigit() or not file_name:
+                continue
+            if not dice.search(row.get("骰子与效果") or ""):
+                continue
+            src = os.path.join(LOR_DIR, file_name)
+            if not os.path.exists(src):
+                print(f"!! 缺图，跳过: {file_name}")
+                continue
+            jobs.append((src, f"page_{page_id}_card", "card_raw"))
+    return jobs
+
 
 def cover_crop(img: Image.Image, tw: int, th: int) -> Image.Image:
     """等比放大填满 (tw, th) 后居中裁剪，不变形。"""
@@ -124,29 +165,50 @@ def build_pck(files: list[tuple[str, bytes]]) -> bytes:
 
 def main():
     files = []
-    for src_name, out_name, mode in JOBS:
-        src_path = os.path.join(ASSETS, src_name + ".png")
+    bulk = 0
+    bulk_bytes = 0
+
+    for src_name, out_name, mode in JOBS + lor_jobs():
+        # 图书馆那批任务给的是**绝对路径**（源图不在 assets/ 下，也不进版本库）
+        src_path = src_name if os.path.isabs(src_name) else os.path.join(ASSETS, src_name + ".png")
         img = Image.open(src_path).convert("RGBA")
+
         if mode == "card":
             img = cover_crop(img, *CARD_SIZE)
+        # mode "card_raw"：原样不缩放。图书馆源图 410×310，而游戏卡面窗口只有 250×190，
+        # 已经够 1.6 倍；放大到 500×380 只会让 ctex 从 125KB 涨到 175KB，又大又糊。
 
-        out_png = os.path.join(ASSETS, out_name + ".png")
-        out_ctex = os.path.join(ASSETS, out_name + ".ctex")
-        img.save(out_png)
+        is_bulk = (mode == "card_raw")
+        out_dir = LOR_OUT if is_bulk else ASSETS
+        os.makedirs(out_dir, exist_ok=True)
+
         ctex = build_ctex(img)
-        with open(out_ctex, "wb") as f:
+        with open(os.path.join(out_dir, out_name + ".ctex"), "wb") as f:
             f.write(ctex)
+        files.append((f"mod/{out_name}.ctex", ctex))
+
+        if is_bulk:
+            bulk += 1
+            bulk_bytes += len(ctex)
+            continue
+
+        # 非批量任务保持旧行为：同时写一份源 png 并打进包。
+        # （⚠️ 那份 png 游戏其实加载不了，见模块头的说明；批量任务就不写它了，纯浪费体积。）
+        out_png = os.path.join(ASSETS, out_name + ".png")
+        img.save(out_png)
         with open(out_png, "rb") as f:
             png = f.read()
-
         files.append((f"mod/{out_name}.png", png))
-        files.append((f"mod/{out_name}.ctex", ctex))
         print(f"{mode:4s} {out_name}: {img.size[0]}x{img.size[1]}  png {len(png)}B  ctex {len(ctex)}B")
+
+    if bulk:
+        print(f"card_raw 批量卡面: {bulk} 张, 合计 {bulk_bytes / 1048576:.1f} MB")
 
     pck = build_pck(files)
     with open(PCK_PATH, "wb") as f:
         f.write(pck)
-    print(f"pck: {len(pck)} bytes, {len(files)} files -> {os.path.relpath(PCK_PATH, PROJ)}")
+    print(f"pck: {len(pck)} bytes ({len(pck) / 1048576:.1f} MB), {len(files)} files "
+          f"-> {os.path.relpath(PCK_PATH, PROJ)}")
 
 
 if __name__ == "__main__":

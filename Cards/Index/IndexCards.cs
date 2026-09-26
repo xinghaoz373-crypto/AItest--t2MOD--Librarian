@@ -56,6 +56,25 @@ public abstract class IndexCard : ConstructedCardModel
             await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Discard, Owner));
     }
 
+    /// <summary>
+    /// 卡面 —— **由类名推导**：本系列的类名就是 <c>Page&lt;ID&gt;</c>（见本类注释），
+    /// 所以一条规则就覆盖全部 17 张，不必逐张再写一遍。
+    ///
+    /// ⚠️ 用 `GetType()` 而不是字段：该属性只在**读取时**求值（Preload、卡面显示），
+    /// 那时实例早已构造完毕。
+    /// ⚠️ 必须给非空路径：留空会被 BaseLib 回落到原版路径 → 取到 null → NRE 打死战斗（见 StrikeLibrarian）。
+    /// </summary>
+    public override string CustomPortraitPath
+    {
+        get
+        {
+            var name = GetType().Name;
+            return name.StartsWith("Page", StringComparison.Ordinal)
+                ? $"res://mod/page_{name[4..]}_card.ctex"
+                : "res://mod/continuous_slash_card.ctex";
+        }
+    }
+
     /// <summary>打出一段伤害（可指定段数）。</summary>
     protected async Task AttackAsync(PlayerChoiceContext ctx, CardPlay play, decimal perHit, int hits)
     {
@@ -126,7 +145,6 @@ public sealed class Page605008 : IndexCard
         Description: "#造成 !D! 点伤害。\n将 1 张 *剑刃解放-Ⅱ*（已升级）置入弃牌堆。"
     );
 
-    public override string CustomPortraitPath => "res://mod/continuous_slash_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -149,7 +167,6 @@ public sealed class Page605009 : IndexCard
         Description: "#造成 !D! 点伤害 2 次。\n将 1 张 *剑刃解放-Ⅲ*（已升级）置入弃牌堆。"
     );
 
-    public override string CustomPortraitPath => "res://mod/continuous_slash_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -171,7 +188,6 @@ public sealed class Page605010 : IndexCard
         Description: "#造成 !D! 点伤害 2 次。\n抽 1 张牌，回复 1 点能量。"
     );
 
-    public override string CustomPortraitPath => "res://mod/continuous_slash_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -199,7 +215,6 @@ public sealed class Page605007 : IndexCard
         Description: "#造成 !D! 点伤害 2 次。\n抽 {Draw} 张牌。\n若处于独一状态，回复 1 点能量。"
     );
 
-    public override string CustomPortraitPath => "res://mod/ominous_force_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -228,7 +243,6 @@ public sealed class Page505006 : IndexCard
         Description: "#造成 !D! 点伤害，获得 !B! 点格挡。\n施加 {Bind} 层束缚。\n手牌数不低于 {Threshold} 时，额外造成 1 次伤害。"
     );
 
-    public override string CustomPortraitPath => "res://mod/calm_mind_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -254,7 +268,6 @@ public sealed class Page505005 : IndexCard
         Description: "#造成 !D! 点伤害 2 次。\n回复 1 点能量。"
     );
 
-    public override string CustomPortraitPath => "res://mod/calm_mind_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -277,7 +290,6 @@ public sealed class Page505007 : IndexCard
         Description: "#造成 !D! 点伤害 2 次。\n使用时自身本回合失去 {Loss} 点力量。"
     );
 
-    public override string CustomPortraitPath => "res://mod/ominous_force_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -302,7 +314,6 @@ public sealed class Page605004 : IndexCard
         Description: "#造成 !D! 点伤害 2 次，获得 !B! 点格挡。\n若处于独一状态，获得 {Vigor} 点活力。"
     );
 
-    public override string CustomPortraitPath => "res://mod/clone_copy_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -328,7 +339,6 @@ public sealed class Page505002 : IndexCard
         Description: "#造成 !D! 点伤害 3 次。\n若处于独一状态，每段额外造成 {Bonus} 点伤害。"
     );
 
-    public override string CustomPortraitPath => "res://mod/ominous_force_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -349,7 +359,6 @@ public sealed class Page505001 : IndexCard
         Description: "#造成 !D! 点伤害 2 次。\n本回合施加 2 层易损。\n若处于独一状态，额外造成 1 次伤害。"
     );
 
-    public override string CustomPortraitPath => "res://mod/calm_mind_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -376,7 +385,6 @@ public sealed class Page505003 : IndexCard
         Description: "#造成 !D! 点伤害 2 次。\n若处于独一状态，每段额外造成 {Bonus} 点伤害。"
     );
 
-    public override string CustomPortraitPath => "res://mod/continuous_slash_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -399,7 +407,6 @@ public sealed class Page605006 : IndexCard
         Description: "#造成 !D! 点伤害 2 次。\n命中使敌方本回合失去 {Loss} 点力量。\n若处于独一状态，每段额外造成 {Bonus} 点伤害。"
     );
 
-    public override string CustomPortraitPath => "res://mod/clone_copy_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -431,7 +438,6 @@ public sealed class Page605003 : IndexCard
         Description: "#仅自身处于剑刃解放时可用。\n造成 !D! 点伤害。\n若目标为指令目标，伤害翻倍；命中使敌方失去等值的本回合力量。"
     );
 
-    public override string CustomPortraitPath => "res://mod/ominous_force_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -461,7 +467,6 @@ public sealed class Page605005 : IndexCard
         Description: "#造成 !D! 点伤害 2 次。\n目标生命低于一半时，伤害提高一半。\n若击杀目标，自身获得 {Gain} 点力量。"
     );
 
-    public override string CustomPortraitPath => "res://mod/continuous_slash_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -493,7 +498,6 @@ public sealed class Page505004 : IndexCard
         Description: "#造成 !D! 点伤害 3 次，获得 !B! 点格挡。\n若处于独一状态，抽 {Draw} 张牌。"
     );
 
-    public override string CustomPortraitPath => "res://mod/calm_mind_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -521,7 +525,6 @@ public sealed class Page605001 : IndexCard
         Description: "#仅自身处于剑刃解放时可用。\n对所有敌人造成 !D! 点伤害，\n并使它们失去等值的本回合力量。"
     );
 
-    public override string CustomPortraitPath => "res://mod/ominous_force_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
@@ -558,7 +561,6 @@ public sealed class Page605002 : IndexCard
         Description: "#仅自身处于剑刃解放时可用。\n造成 !D! 点伤害 {Hits} 次，每次命中追加 7 点伤害。\n使敌方失去 {Loss} 点临时力量。"
     );
 
-    public override string CustomPortraitPath => "res://mod/continuous_slash_card.ctex";
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
