@@ -8,6 +8,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -55,6 +56,41 @@ public sealed class IndexDirectiveRelic : CustomRelicModel
     public override RelicRarity Rarity => RelicRarity.Starter;
 
     /// <summary>
+    /// 在遗物图标上显示**数字角标** —— 引擎自带能力（原版 `HappyFlower` 就是用它显示「还差几回合」）。
+    /// 配合 <see cref="DisplayAmount"/> 与 <see cref="InvokeDisplayAmountChanged"/> 使用；
+    /// UI 侧见 `NRelicInventoryHolder` 的 `%AmountLabel`。
+    /// </summary>
+    public override bool ShowCounter => true;
+
+    /// <summary>
+    /// 角标数字 = 本场战斗已打出的**不同名**卡牌数，封顶在门槛值（读作「离剑刃解放还差多少」）。
+    ///
+    /// ⚠️ 必须**防御性**取值：本属性会被 UI 在**任意时刻**读取，
+    /// 包括遗物尚未被某个玩家持有（图鉴、选人界面）的情况 ——
+    /// 那时既没有 `Owner` 也没有战斗，直接取会抛异常。
+    /// 所以先判 <see cref="AbstractModel.IsMutable"/>（规范实例不是可变实例）再兜异常。
+    /// </summary>
+    public override int DisplayAmount
+    {
+        get
+        {
+            try
+            {
+                if (!IsMutable)
+                    return 0;
+
+                var state = StateOf(Owner?.Creature?.CombatState);
+                var count = state?.PlayedIds.Count ?? 0;
+                return count > LiberationThreshold ? LiberationThreshold : count;
+            }
+            catch
+            {
+                return 0;
+            }
+        }
+    }
+
+    /// <summary>
     /// ⛔ 描述文本里**不能出现被两个 `+` 包起来的片段**（也不能是两个 `-`）。
     ///
     /// BaseLib 的 `SimpleLoc.UpgradeSwapRegex` 会把 `+…+` 当作「升级前后对照」的简写，
@@ -72,9 +108,23 @@ public sealed class IndexDirectiveRelic : CustomRelicModel
         "#每回合开始时，随机指定一名敌人为「指令目标」：你对其造成的伤害提高 25%，回合结束时解除。\n" +
         "若你对指令目标造成了伤害，下回合获得 1 点力量与 1 点敏捷（每回合一次）。\n" +
         "击杀指令目标时，回复 4 点体力。\n" +
-        "每场战斗首次使用 6 张名称不同的卡牌时，获得「剑刃解放」：力量与能量上限各提高 1。",
+        "每场战斗首次使用 6 张名称不同的卡牌时，获得「剑刃解放」：力量与能量上限各提高 1。\n" +
+        "本场战斗已打出的不同名卡牌：{PlayedNames}",
         "一切皆有指令。只需读，然后执行。"
     );
+
+    /// <summary>
+    /// 动态变量 —— 只有一个字符串变量，用来在遗物说明里列出本场战斗已打出的卡名。
+    ///
+    /// ⚠️ 这里是 <see cref="StringVar"/>（字符串型动态变量），不是普通的数值型 `DynamicVar`。
+    /// 它在说明文本里用 `{PlayedNames}` 引用（变量名必须与构造时传的名字一致）。
+    /// 值在 <see cref="AfterCardPlayed"/> 里更新，**说明文本是每次悬停时重新读取的**，
+    /// 所以不需要额外的刷新通知。
+    /// </summary>
+    protected override IEnumerable<DynamicVar> CanonicalVars => new DynamicVar[]
+    {
+        new StringVar(PlayedNamesKey, NoNamesText),
+    };
 
     // 遗物图标（.pck 内的 .ctex）。骨架阶段复用已有图标。
     public override string PackedIconPath => "res://mod/continuous_slash.ctex";
@@ -86,6 +136,12 @@ public sealed class IndexDirectiveRelic : CustomRelicModel
 
     /// <summary>击杀指令目标的回复量。</summary>
     private const int KillHeal = 4;
+
+    /// <summary>动态变量名：本场战斗已打出的卡名（说明文本里写 <c>{PlayedNames}</c>）。</summary>
+    private const string PlayedNamesKey = "PlayedNames";
+
+    /// <summary>还没打出任何卡时的占位文字（免得说明里只留一个冒号）。</summary>
+    private const string NoNamesText = "（尚无）";
 
     /// <summary>
     /// 每场战斗的状态。
@@ -104,7 +160,10 @@ public sealed class IndexDirectiveRelic : CustomRelicModel
         public bool RewardPending;
 
         /// <summary>本场战斗用过的不同名卡牌（用 ModelId 判重，等于「名称不同」）。</summary>
-        public readonly HashSet<ModelId> PlayedNames = new();
+        public readonly HashSet<ModelId> PlayedIds = new();
+
+        /// <summary>与 <see cref="PlayedIds"/> 同步的**显示名**，保持打出顺序，供遗物说明列出。</summary>
+        public readonly List<string> PlayedNames = new();
 
         /// <summary>本场战斗是否已经给过「剑刃解放」（每场战斗一次）。</summary>
         public bool LiberationGranted;
@@ -207,24 +266,96 @@ public sealed class IndexDirectiveRelic : CustomRelicModel
     /// <summary>
     /// 统计本场战斗用过的**不同名**卡牌；首次达到 6 张时给出「剑刃解放」。
     /// 判重用的是卡牌的 <c>ModelId</c> —— 同名卡的不同副本 Id 相同，正是「名称不同」的口径。
+    ///
+    /// 同时维护遗物的两个显示：
+    ///   * 图标**角标**（<see cref="DisplayAmount"/>）→ 需要发 <c>DisplayAmountChanged</c> 才会刷新；
+    ///   * 说明里的卡名清单（`{PlayedNames}` 动态变量）→ 悬停时重新读取，不用通知。
+    /// ⚠️ 达到门槛**之后仍然继续记账**：角标封顶在 6，但说明里的卡名清单要继续更新。
     /// </summary>
     public override async Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        if (cardPlay.Card.Owner != Owner)
+        var owner = Owner;
+        if (owner == null || cardPlay.Card.Owner != owner)
             return;
 
-        var state = StateOf(Owner.Creature.CombatState);
-        if (state == null || state.LiberationGranted)
+        var creature = owner.Creature;
+        var state = StateOf(creature.CombatState);
+        if (state == null)
             return;
 
-        state.PlayedNames.Add(cardPlay.Card.Id);
-        if (state.PlayedNames.Count < LiberationThreshold)
+        if (state.PlayedIds.Add(cardPlay.Card.Id))
+        {
+            state.PlayedNames.Add(CardDisplayName(cardPlay.Card));
+            UpdatePlayedNamesText(state);
+            InvokeDisplayAmountChanged();
+        }
+
+        if (state.LiberationGranted || state.PlayedIds.Count < LiberationThreshold)
             return;
 
         state.LiberationGranted = true;
 
         // 剑刃解放：能力本身给「能量上限 +1」，另在此处一并给 +1 力量
-        await PowerCmd.Apply<BladeLiberationPower>(choiceContext, Owner.Creature, 1, Owner.Creature, null, false);
-        await PowerCmd.Apply<StrengthPower>(choiceContext, Owner.Creature, 1, Owner.Creature, null, false);
+        await PowerCmd.Apply<BladeLiberationPower>(choiceContext, creature, 1, creature, null, false);
+        await PowerCmd.Apply<StrengthPower>(choiceContext, creature, 1, creature, null, false);
+    }
+
+    /// <summary>
+    /// 战斗开始时把说明里的卡名清单清空（角标由 <see cref="State"/> 自动归零 ——
+    /// 状态以战斗实例为键，新战斗天然是新状态）。
+    /// </summary>
+    public override Task BeforeCombatStart()
+    {
+        try
+        {
+            if (IsMutable && DynamicVars[PlayedNamesKey] is StringVar sv)
+                sv.StringValue = NoNamesText;
+        }
+        catch
+        {
+            // 显示层的事，绝不影响战斗
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>把本场已打出的卡名写进遗物的动态变量（说明文本里的 <c>{PlayedNames}</c>）。</summary>
+    private void UpdatePlayedNamesText(State state)
+    {
+        try
+        {
+            if (!IsMutable)
+                return;
+            if (DynamicVars[PlayedNamesKey] is not StringVar sv)
+                return;
+
+            sv.StringValue = state.PlayedNames.Count == 0
+                ? NoNamesText
+                : string.Join("、", state.PlayedNames);
+        }
+        catch
+        {
+            // 显示层的事，绝不影响战斗
+        }
+    }
+
+    /// <summary>取卡牌的显示名；取不到就退回 ModelId 的条目名（绝不抛）。</summary>
+    private static string CardDisplayName(CardModel card)
+    {
+        try
+        {
+            return card.TitleLocString.GetFormattedText();
+        }
+        catch
+        {
+            try
+            {
+                return card.Id.Entry;
+            }
+            catch
+            {
+                return "?";
+            }
+        }
     }
 }
