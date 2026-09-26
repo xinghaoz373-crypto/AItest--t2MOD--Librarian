@@ -254,10 +254,31 @@ def main():
             print(f"    - {n}")
 
     # 流派筛选标签的可用规模 —— 太稀疏的标签会让奖励守门频繁失败（见 LorPage.HasTag 注释）
-    print("\n各流派筛选标签可用张数（机制标签 / 来源势力）：")
+    #
+    # ⚠️ 必须把 Token（衍生书页）排除在「可抽」之外：奖励只抽 Common/Uncommon/Rare，
+    #    Token 永远不会出现在奖励里。按总数估会**高估**命中率
+    #    （例：食指总数 17，但可抽只有 15 → 守门失败率 30.9% 而非 25%）。
+    # 失败率算法：一组 3 张至少中一张 = 1-(1-p)^3；最多重掷 10 次 = 共 11 次尝试。
+    # 稀有度概率按原版常见的 0.6/0.3/0.1 估（实际值由 CardRarityOdds 决定，仅作参考）。
+    ODDS = {"Common": 0.6, "Uncommon": 0.3, "Rare": 0.1}
+    pool = {}
+    for r in ("Common", "Uncommon", "Rare"):
+        pool[r] = sum(1 for c in cards if c["rarity"] == r)
+    pool["Common"] += 3  # 另加 3 张 Common 司书底牌（PageSlash / ChainPages / BindTome）
+
+    print("\n各流派筛选标签（机制标签 / 来源势力）：")
+    print(f"    {'标签':<7}{'总数':>5}{'可抽':>5}{'一组3张命中':>12}{'10次重掷后仍失败':>18}")
     for tag in ("流血", "烧伤", "麻痹", "充能", "烟气", "独一", "震颤", "食指"):
-        n = sum(1 for c in cards if tag in c["mechanics"] or c["faction"] == tag)
-        print(f"    {tag:6s} {n:4d}")
+        hit = [c for c in cards if tag in c["mechanics"] or c["faction"] == tag]
+        rw = [c for c in hit if c["rarity"] != "Token"]
+        per = {}
+        for c in rw:
+            per[c["rarity"]] = per.get(c["rarity"], 0) + 1
+        p = sum(ODDS[r] * per.get(r, 0) / pool[r] for r in ODDS)
+        p3 = 1 - (1 - p) ** 3
+        fail = (1 - p3) ** 11
+        print(f"    {tag:<7}{len(hit):>5}{len(rw):>5}{p3 * 100:>11.1f}%{fail * 100:>17.1f}%")
+    print("    ⚠️ 「可抽」才是决定守门成败的数字（Token 不进奖励）；失败率越高说明标签越稀疏。")
 
     # 健壮性自检
     problems = []
