@@ -869,6 +869,38 @@ table=relics key=T2MOD-INDEX_DIRECTIVE_RELIC.description
 
 ---
 
+### 27. ✅ 指令遗物：计数角标 + 动态列出已打出的卡名（2026-09-26）
+
+用户要在遗物上「加一个计数并显示已打出过的卡名」。**引擎自带这套机制，不用自己造**：
+
+| 需求 | 落点 |
+|---|---|
+| 图标上的**数字角标** | `ShowCounter => true` + `DisplayAmount`；变化时 `InvokeDisplayAmountChanged()` 通知 UI |
+| 说明里的**动态文本** | `CanonicalVars` 里声明变量 + 说明写 `{变量名}`；`RelicModel.DynamicDescription` 会自动注入 |
+| 显示**任意字符串** | 用 **`StringVar`**（字符串型 DynamicVar，`ToString()` 返回字符串），**不是**数值型 `DynamicVar` |
+
+原版参照：`HappyFlower`（`ShowCounter` 显示「还差几回合」）；UI 侧 `NRelicInventoryHolder` 的 `%AmountLabel`。
+
+**实现要点**：
+- 状态里同时维护 `HashSet<ModelId>`（判重 = 「名称不同」）与 `List<string>`（显示名，**保持打出顺序**）
+  —— ⚠️ 不能用 `Dictionary`，它不保证顺序。
+- ⚠️ **达到门槛后仍继续记账**：角标封顶在门槛值（读作「还差多少」），但说明里的卡名清单必须继续更新。
+- ⚠️ `DisplayAmount` 会被 UI 在**任意时刻**读取 —— 包括**图鉴/选人界面**（遗物还没有持有者，
+  既无 `Owner` 也无战斗）。**先判 `IsMutable`、再兜 `try/catch`，绝不抛。**
+- 取卡名用 `TitleLocString.GetFormattedText()`，失败退回 `ModelId.Entry`（三层兜底）。
+- 每场战斗重置：角标靠「状态以战斗实例为键」天然归零；卡名清单在 `BeforeCombatStart` 清空。
+
+**✅ 实机验证通过**（日志：`T2MOD-INDEX_FACTION` 开局、打赢 `SLUDGE_SPINNER_WEAK`、无任何异常；
+§26 的 `{IfUpgraded}` 报错计数为 **0**，描述修复同时生效）。
+
+**顺带观察（非 bug）**：日志出现一次
+`奖励守门：重掷 10 次仍未出现「食指」牌，采用原始奖励。`
+—— 与 §23 算的一致：食指可抽 15 张 / 池 417 张，一组 3 张命中率 10.1%，
+重掷 10 次仍有约 **31%** 失败（约每三次奖励一次）。若要收紧，可提高上限、
+失败后同稀有度兜底替换一张（可到 100%）、或多生成几张食指衍生牌。
+
+---
+
 
 ## 开发工具链（2026-09-23）
 

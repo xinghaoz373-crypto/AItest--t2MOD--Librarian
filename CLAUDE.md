@@ -149,6 +149,17 @@ Git Bash 的 `python3` 是 MSYS2 版，**无 PIL**。`build_ctex_pck.py` 必须�
     这样专属遗物既**能被解析**（在池里）又**不泄给其他角色**，普通遗物奖励也不被掏空。
     ⚠️ 该遗物自身用 `autoAdd: false`（不调 `AddModel`），所以不会被
     `ConcatModelsFromMods` 再注入一次 → 池里只出现一次，不会重复。
+- **遗物想显示「计数」或动态文本** —— 引擎自带，别自己造（本项目 `IndexDirectiveRelic` 已用）：
+  * **图标上的数字角标**：重写 `ShowCounter => true` 与 `DisplayAmount`；数字变化后调
+    `InvokeDisplayAmountChanged()` 通知 UI（UI 侧见 `NRelicInventoryHolder` 的 `%AmountLabel`）。
+    原版参照 `HappyFlower`（「还差几回合」）。
+  * **动态文本**：在 `CanonicalVars` 里声明动态变量，说明里写 `{变量名}` ——
+    `RelicModel.DynamicDescription` 会自动 `DynamicVars.AddTo(...)`。
+    ⚠️ 要显示**任意字符串**（如卡名清单）就用 **`StringVar`**（字符串型 DynamicVar，
+    其 `ToString()` 返回字符串），**不是**普通的数值型 `DynamicVar`。
+    字符串值有公开 setter，改完悬停时会重新读取，**不需要**额外通知。
+  * ⚠️ `DisplayAmount` 会被 UI 在**任意时刻**读取 —— 包括**图鉴/选人界面**（那时遗物还没有持有者，
+    既无 `Owner` 也无战斗）。**必须先判 `IsMutable` 再兜 try/catch，绝不抛。**
 - 商店遗物 = `Rarity => RelicRarity.Shop`，**没有独立的 ShopRelicPool**。
   `MerchantInventory.PopulateRelicEntries()` 每次固定刷一个 Shop 稀有度格。
   `RelicRarity` 在 `MegaCrit.Sts2.Core.Entities.Relics`（**不是** `Models`）。
