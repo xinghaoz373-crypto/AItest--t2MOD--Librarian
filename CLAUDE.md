@@ -230,7 +230,20 @@ Git Bash 的 `python3` 是 MSYS2 版，**无 PIL**。`build_ctex_pck.py` 必须�
   `Common→Uncommon→Rare→Common`，**永远到不了 `Basic`** → 返回 `CardRarity.None`
   → `CardFactory.cs:229-232` 抛 `InvalidOperationException`。
   原版内容天然踩不到（铁甲战士池里有 88 张非 Basic 牌），**这是模组角色的隐藏陷阱**。
-  本项目的做法：基础牌保持 `Basic`，另配若干 `Common` 牌充池（见 `PageSlash` 等）。
+  本项目的做法：基础牌保持 `Basic`，另配若干 `Common` 牌充池。
+- ⛔⛔ **卡池必须覆盖游戏会点名的「卡牌类型」—— 至少要有一张 `CardType.Power`**
+  （2026-09-26 实机踩到：**进商店直接黑屏**，见 DEVELOPMENT_LOG §29）。
+  商店固定有一个 Power 卡槽：`MerchantInventory._coloredCardTypes` =
+  `Attack, Attack, Skill, Skill, **Power**`（5 个彩色卡位）。池里一张 Power 都没有时，
+  `CardFactory.CreateForMerchant`（`CardFactory.cs:40-54`）的
+  `GetNextAllowedRarity(r, r => options.Any(c => c.Rarity == r && c.Type == type))` 找不到候选
+  → 抛 `InvalidOperationException: Can't generate valid rarity for merchant card type Power`
+  → **整个商店房间异常 → 黑屏**。
+  ⚠️ **这与上面那条「池内不能全 Basic」是同一类陷阱的两种表现**：
+  **池子必须覆盖游戏会点名的类别** —— 上面点名的是**稀有度**，这里点名的是**卡牌类型**。
+  教训：做自定义卡池时，先想清楚「游戏会在哪些地方按稀有度/类型/池 去池子里点菜」。
+  本项目的做法：把抓取数据里跳过的那批「装备」页（`乾` / `坤`）实现成 0 费 `CardType.Power` 卡
+  —— 「装备」在 LoR 里本就是**持续生效**的页面，正对应 StS2 的 Power 牌。
 - 新增卡牌**必须**给 `CustomPortraitPath`（理由见「卡牌」与「资源与卡图」两节）。
 - ⛔ **`IsPlayable` 之类「会被 UI 在任意时刻读取」的成员必须防御性取值**
   （2026-09-26，见 DEVELOPMENT_LOG §28）：

@@ -953,6 +953,49 @@ table=relics key=T2MOD-INDEX_DIRECTIVE_RELIC.description
 
 ---
 
+### 29. ⛔ 卡池里一张 `CardType.Power` 都没有 → **进商店黑屏**（2026-09-26）
+
+**症状**：走进商店房间直接黑屏。
+
+**日志**：
+```
+[ERROR] System.InvalidOperationException: Can't generate valid rarity for merchant card type Power
+with card options: CARD.T2MOD-PAGE000002,CARD.T2MOD-PAGE000003,...
+   at ...MoveToMapCoordAction...   ← 进商店时触发
+```
+
+**根因**：商店固定有一个 **Power（能力）卡槽** ——
+`MerchantInventory._coloredCardTypes`（`:17-21`）写死了 5 个彩色卡位：
+`Attack, Attack, Skill, Skill, **Power**`。
+而本项目的卡池是 **395 张书页卡 + 一些基础/手写卡，全是 `Attack` / `Skill`，一张 Power 都没有**
+（抓取数据里的「装备」页因为 `骰子与效果` 为 `-` 被生成器跳过了）。
+
+于是 `CardFactory.CreateForMerchant`（`:40-54`）里
+`GetNextAllowedRarity(rarity, r => options.Any(c => c.Rarity == r && c.Type == type))`
+在池子里找不到「Rare + Power」的候选 → 抛异常 → **商店房间异常 → 黑屏**。
+
+**⚠️ 这是与 §19 同一类陷阱的第二种表现**：
+> **池子必须覆盖游戏会点名的类别。**
+§19 点名的是**稀有度**（奖励只抽 Common/Uncommon/Rare，池内不能全 Basic），
+本节点名的是**卡牌类型**（商店固定要一个 Power）。
+
+**教训**：做自定义卡池时，要先想清楚「游戏会在哪些地方、按什么维度去池子里点菜」——
+已知至少两处：卡牌奖励（按稀有度）、商店（按类型 + 按稀有度）。
+
+**修复**：把抓取数据里跳过的那批「装备」页实现成 `CardType.Power` 卡 ——
+「装备」在 LoR 里本就是**持续生效**的页面，正对应 StS2 的 Power 牌。本次先做两张：
+* **乾**（原页 701021，0 费 Rare Power）：本回合造成的伤害提高 2 点（升级 3）
+* **坤**（原页 701022，0 费 Rare Power）：本回合受到的伤害降低 30%（升级 40）
+
+配套 `Powers/TrigramPowers.cs`（`QianPower` / `KunPower`），都是「本回合」自身增益，
+在承载者回合结束时自清（本项目已查证：**Power 层数不会自动递减**，得自己清）。
+`KunPower` 的层数存的就是**减伤百分比**（30 → 受到 70%），所以升级 40% 能自然生效。
+
+**⚠️ 其余 10 张装备页没有实现**：它们的效果多依赖「指定 1 名友方角色」这类
+**多人/同伴机制**（未署名合同系列的互换、傀儡线等），在 StS2 里没有对应概念，
+硬凑就是瞎编 —— 等用户给设计。
+
+---
 
 ## 开发工具链（2026-09-23）
 

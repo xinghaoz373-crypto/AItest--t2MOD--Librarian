@@ -76,6 +76,10 @@ ICON_JOBS = [
     # 卡面用 card_fit：徽记近正方形（720×706），cover_crop 会切掉约 22% 高度
     # （把顶部的花或底部的月牙切没），改成就地缩进去、两侧补透明。
     (f"{EFF_DIR}/指令遗物.png",     "aegis_card",           "card_fit_alpha"),
+    # 卦象页（乾/坤）—— 它们是「无骰子」的装备页，不在 lor_jobs() 的范围内（那里会跳过无骰子行），
+    # 但已实现成 CardType.Power 的卡（也是修商店黑屏所必需），所以单独列出来要卡面。
+    (f"{PAGE_DIR}/乾.png",         "page_701021_card",     "card_native"),
+    (f"{PAGE_DIR}/坤.png",         "page_701022_card",     "card_native"),
 ]
 
 

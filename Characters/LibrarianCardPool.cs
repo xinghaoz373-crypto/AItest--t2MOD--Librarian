@@ -123,6 +123,16 @@ public class LibrarianCardPool : CardPoolModel
         cards.Add(ModelDb.Card<Page605001>());   // 斩尽杀绝
         cards.Add(ModelDb.Card<Page605002>());   // 激流送葬
 
+        // ⛔ **必须至少有一张 `CardType.Power` 的牌**（2026-09-26 实机踩到：**进商店黑屏**）：
+        // 商店固定有一个 Power 卡槽（`MerchantInventory._coloredCardTypes` =
+        // Attack, Attack, Skill, Skill, **Power**），池里没有 Power 时
+        // `CardFactory.CreateForMerchant` 会抛「Can't generate valid rarity for merchant card type Power」，
+        // 整个商店房间异常 → 黑屏。
+        // ⚠️ 这和 §19「池内不能全 Basic」是**同一类陷阱**：**池子必须覆盖游戏会点名的类别**
+        //    （§19 点名的是稀有度，这里点名的是卡牌类型）。
+        cards.Add(ModelDb.Card<Page701021>());   // 乾（0 费 Power）
+        cards.Add(ModelDb.Card<Page701022>());   // 坤（0 费 Power）
+
         // ⛔ 池里**必须至少有一张非 `Basic` 的牌**：奖励抽稀有度的环绕循环是
         // Common→Uncommon→Rare→Common，**到不了 Basic**；若池内全是 Basic，
         // GetNextAllowedRarity 返回 None，CardFactory 直接抛 InvalidOperationException
