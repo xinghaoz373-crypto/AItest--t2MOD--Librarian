@@ -27,6 +27,17 @@ public class LibrarianCharacter : PlaceholderCharacterModel
 {
     // PlaceholderID 保持基类默认值 "ironclad"：全套复用铁甲战士资源。
 
+    /// <summary>
+    /// ⛔ 已由「流派角色」取代（见 <see cref="LibrarianFactions"/> 与
+    /// <see cref="LibrarianSelectEntry"/>），所以**从原版选人列表隐藏**，
+    /// 免得列表里同时出现「司书」本体和「司书」流派条目两个按钮。
+    ///
+    /// 保留本类而不是删除：它是第一个实机跑通的司书角色（DEVELOPMENT_LOG §22），
+    /// 作为「无流派」的基准版本留作对照与回退。
+    /// ⚠️ 隐藏只影响 UI 列表；它仍在 <c>ModelDb.AllCharacters</c> 里，照常注册。
+    /// </summary>
+    public override bool HideFromVanillaCharacterSelect => true;
+
     public override CharacterGender Gender => CharacterGender.Neutral;
 
     /// <summary>选人界面与战斗中的角色名配色（书页金）。</summary>

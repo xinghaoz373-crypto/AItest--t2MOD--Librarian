@@ -1,9 +1,12 @@
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Modding;
+using MegaCrit.Sts2.Core.Models;
 using System.Runtime.InteropServices;
 using BaseLib.Patches.Content;
 using T2Mod.Cards;
+using T2Mod.Characters;
+using T2Mod.Patching;
 using T2Mod.Relics;
 
 
@@ -50,6 +53,11 @@ public static class ModEntry
             // **故意不在这里注册**：它们由 LibrarianCardPool.GenerateAllCards 显式列出，
             // 卡本身则由 ModelDb.Init 扫描 AbstractModel 子类自动注册。
             // 多此一举地 AddModel 反而会在池里造出重复卡。
+            // 412 张生成的书页卡同理（见 Cards/Generated/LorPageRegistry.cs）。
+
+            RegisterSelectEntry();
+
+            SubscribeRewardGate();
 
             Log.Info("[T2Mod] 模组加载成功！", 2);
         }
@@ -78,6 +86,67 @@ public static class ModEntry
         catch (Exception ex)
         {
             Log.Error($"[T2Mod] 注册 {type.Name} 失败: {ex}", 2);
+        }
+    }
+
+    /// <summary>
+    /// 注册「司书」选人条目。
+    ///
+    /// ⚠️ **必须由模组自己 <c>new</c> 出来**：<see cref="LibrarianSelectEntry"/> 继承的
+    /// <c>CustomCharacterSelectEntry</c> 是**靠构造函数**把自己塞进
+    /// <c>CustomCharacterSelectEntryRegistry</c> 的，而 BaseLib **没有任何自动扫描**
+    /// （已核实：全库只有那个 patch 在读 <c>Registry.Entries</c>，没有任何地方实例化它）。
+    /// 不 new 的话选人界面里根本不会出现「司书」条目。
+    ///
+    /// 本类不是 <c>AbstractModel</c>，所以与 ModelDb 注册无关，也不会有
+    /// <c>DuplicateModelException</c>；重复 new 由 <c>RegisterType</c> 的 HashSet 去重。
+    /// </summary>
+    private static void RegisterSelectEntry()
+    {
+        try
+        {
+            _ = new LibrarianSelectEntry();
+            Log.Info("[T2Mod] 已注册「司书」选人条目。", 2);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"[T2Mod] 注册选人条目失败: {ex}", 2);
+        }
+    }
+
+    /// <summary>
+    /// 把「奖励守门」挂进 run hook 循环 —— 流派机制（奖励按流派倾向）就靠它生效。
+    ///
+    /// ⚠️ **取模型实例必须放在 lambda 里面延迟求值**：本方法在 <c>ModelDb.Init</c>
+    /// **之前**执行，此刻 ModelDb 还没有任何模型；而 lambda 体要等到一局游戏里
+    /// 生成奖励时才会被调用，那时一切都就绪了。
+    ///
+    /// ⚠️ 用 <c>GetByIdOrNull</c> 而不是 <c>new</c>：本类型会被 `ModelDb.Init` 扫描自动注册，
+    /// 再 `new` 一次会撞 ID 冲突抛 `DuplicateModelException`。
+    /// </summary>
+    private static void SubscribeRewardGate()
+    {
+        try
+        {
+            ModHelper.SubscribeForRunStateHooks("T2Mod", _ =>
+            {
+                var gate = ModelDb.GetByIdOrNull<LibrarianRewardGate>(
+                    ModelDb.GetId(typeof(LibrarianRewardGate)));
+
+                if (gate == null)
+                {
+                    // 走到这里说明守门模型没被 ModelDb 注册，流派倾向不会生效
+                    Log.Error("[T2Mod] 奖励守门模型未注册，流派奖励倾向不会生效。", 2);
+                    return Array.Empty<AbstractModel>();
+                }
+
+                return new AbstractModel[] { gate };
+            });
+            Log.Info("[T2Mod] 奖励守门已订阅。", 2);
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"[T2Mod] 订阅奖励守门失败: {ex}", 2);
         }
     }
 
