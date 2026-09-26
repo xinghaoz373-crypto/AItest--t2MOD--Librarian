@@ -66,6 +66,27 @@ public sealed class IndexFaction : LibrarianFactionBase
         ModelDb.Card<IndexAegisCard>(),
     };
 
+    // ── 角色 UI 图标 ──────────────────────────────────────────────────
+    // 素材：「食指苦行者」姿态图（用户提供），由 tools/build_char_icons.py 派生成
+    // 立绘 / 暗剪影 / 顶部正方 / 白剪影四张，再经 build_ctex_pck.py 打包。
+    //
+    // ⛔ 只能换**图片槽位**。以下这些是**场景**（多数是 Spine 骨骼），静态姿态图替代不了，
+    //    所以继续复用铁甲战士的：
+    //      CustomVisualPath（战斗形象）、CustomTrailPath（卡牌拖尾）、
+    //      CustomEnergyCounterPath、CustomRestSiteAnimPath、CustomMerchantAnimPath、
+    //      CustomCharacterSelectBg、CustomIconPath（图标**场景**，与下面的图标**贴图**不同）
+    //    代价：战斗中仍是铁甲战士的样子，但**选人界面、顶栏、地图**会变成食指苦行者。
+
+    public override string? CustomCharacterSelectIconPath => "res://mod/char_select_librarian.ctex";
+
+    public override string? CustomCharacterSelectLockedIconPath => "res://mod/char_select_librarian_locked.ctex";
+
+    public override string? CustomIconTexturePath => "res://mod/char_icon_librarian.ctex";
+
+    public override string? CustomIconOutlineTexturePath => "res://mod/char_icon_librarian_outline.ctex";
+
+    public override string? CustomMapMarkerPath => "res://mod/char_icon_librarian.ctex";
+
     /// <summary>
     /// 起始遗物 —— 食指的**专属遗物「指令」**（<see cref="IndexDirectiveRelic"/>）：
     /// 每回合随机指定指令目标、对其伤害 +25%、击杀回血、每场战斗首次用 6 张不同名卡牌给「剑刃解放」。

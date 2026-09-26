@@ -33,6 +33,11 @@ JOBS = [
     ("ominous_force",    "ominous_force_card",    "card"),  # 不祥之力卡面
     ("clone_copy",       "clone_copy_card",       "card"),  # 克隆复制卡面
     ("calm_mind",        "calm_mind_card",        "card"),  # 平心静气卡面
+    # 角色 UI 图标（源图在 assets/，由 tools/build_char_icons.py 从「食指苦行者」姿态图派生）
+    ("char_select_librarian",         "char_select_librarian",         "icon"),
+    ("char_select_librarian_locked",  "char_select_librarian_locked",  "icon"),
+    ("char_icon_librarian",           "char_icon_librarian",           "icon"),
+    ("char_icon_librarian_outline",   "char_icon_librarian_outline",   "icon"),
 ]
 
 # ── 图书馆书页卡面（412 张）────────────────────────────────────────────
@@ -48,18 +53,19 @@ LOR_OUT = os.path.join(ASSETS, "lor")
 # 图标多为 128×128 正方形，正是能力图标要的尺寸，所以用 "icon" 模式**原样打包不缩放**。
 EFF_DIR = "C:/Users/Administrator/Desktop/战斗书页图片/效果图标"
 PAGE_DIR = "C:/Users/Administrator/Desktop/战斗书页图片/友方书页"
+SD_DIR = "C:/Users/Administrator/Desktop/食指苦行者SD"   # 食指苦行者姿态图 + 用户挑的图标
 
 ICON_JOBS = [
     # (源文件名（绝对路径）, 输出前缀, 模式)
-    (f"{EFF_DIR}/委托目标.png",     "eff_target",           "icon"),  # 指令目标（能力）
+    (f"{SD_DIR}/指令目标.png",      "eff_target",           "icon"),  # 指令目标（能力）—— 用户提供的更合适版本
     (f"{EFF_DIR}/剑刃解放.png",     "eff_blade_liberation", "icon"),  # 剑刃解放（能力）
-    (f"{EFF_DIR}/指令遗物.png",     "eff_aegis",            "icon_alpha"),  # 指令加护（能力）—— 与遗物共用同一徽记
+    # 指令加护的能力图标用用户专配的 webp（128×128，**自带透明通道**，所以不用抠底）
+    (f"{SD_DIR}/指令加护.webp",     "eff_aegis",            "icon"),
     (f"{EFF_DIR}/易损.png",         "eff_fragile",          "icon"),  # 易损（能力）
     (f"{EFF_DIR}/束缚.png",         "eff_bind",             "icon"),  # 束缚（能力）
     (f"{EFF_DIR}/力量.png",         "eff_strength",         "icon"),  # 力量流失 / 临时力量（能力）
     (f"{EFF_DIR}/忍耐.png",         "eff_endurance",        "icon"),  # 临时敏捷（能力）
     (f"{EFF_DIR}/解禁中…….png",     "eff_locked",           "icon"),  # 未解禁（提示状态）
-    (f"{EFF_DIR}/被俘司书.png",     "icon_librarian",       "icon"),  # 选人界面的「司书」按钮
     (f"{EFF_DIR}/指令遗物.png",     "relic_directive",      "icon_alpha"),  # 遗物「指令」（用户提供的食指徽记：食指手势＋蓝花＋月牙）
     # 没有专属插画的卡（司书/指示威的基础牌与几张手写牌）→ 用图书馆的通用低阶页
     # ⚠️ 用户指定的映射**与文件名相反**（按视觉选，不按取名）：

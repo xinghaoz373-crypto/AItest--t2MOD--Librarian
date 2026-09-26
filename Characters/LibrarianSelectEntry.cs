@@ -26,9 +26,9 @@ public sealed class LibrarianSelectEntry : CustomCharacterSelectEntry
     /// <summary>
     /// 选人按钮的图标（BaseLib 用 <c>ResourceLoader.Load&lt;Texture2D&gt;</c> 加载它，
     /// 所以必须是能加载的纹理路径）。
-    /// 用图书馆的「被俘司书」效果图标 —— 与角色主题直接对应。
+    /// 用「食指苦行者」的顶部正方裁切 —— 与选人界面立绘同一套素材。
     /// </summary>
-    public override string ButtonIconPath => "res://mod/icon_librarian.ctex";
+    public override string ButtonIconPath => "res://mod/char_icon_librarian.ctex";
 
     public override string EntryTitle => "司书";
 
