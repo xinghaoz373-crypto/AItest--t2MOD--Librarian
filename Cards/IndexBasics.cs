@@ -45,7 +45,17 @@ public abstract class IndexBasicCard : ConstructedCardModel
             WithBlock(block, 3);     // 升级 +3（增量，与 DefendLibrarian 一致）
 
         _description = damage > 0 ? "#造成 !D! 点伤害。" : "#获得 !B! 点格挡。";
+
+        // ⛔ 类别标签**必须给**：原版会拿它反查「玩家的打击/防御牌」。
+        // 例：原版遗物「巨大扭蛋」`LargeCapsule.AfterObtained` 里的
+        //   character.CardPool.AllCards.First(c => c.Rarity == Basic && c.Tags.Contains(CardTag.Strike))
+        // —— `First` 找不到就抛异常，异常被 Godot 的 Callable 边界吞掉（游戏不崩），
+        //    于是 AfterObtained 后半截永不执行 = **能操作但流程走不下去**。见 DEVELOPMENT_LOG §33。
+        // ⚠️ BaseLib 把 CanonicalTags **密封**了，只能用 WithTags——
+        //    直接 override CanonicalTags 会编译不过（"继承成员是密封的"）。
+        WithTags(damage > 0 ? CardTag.Strike : CardTag.Defend);
     }
+
 
     public override List<(string, string)> Localization => new CardLoc(
         Title: _title,

@@ -23,9 +23,12 @@
   类型 群体攻击    → TargetType.AllEnemies
   12 张无骰子的装备/被动页 → **跳过**（留待特效阶段）
 
-用法：py tools/gen_cards.py [--portrait reuse|percard]
-  reuse   （默认）卡面循环复用已有的 4 张 .ctex —— 骨架期安全，不会因资源缺失而 NRE
-  percard 卡面指向 res://mod/page_<id>_card.ctex —— 等卡图管线（阶段 4）就绪后再切
+用法：py tools/gen_cards.py [--portrait percard|reuse]
+  percard （默认）卡面指向 res://mod/page_<id>_card.ctex —— 卡图管线（阶段 4）已就绪
+  reuse   卡面循环复用 4 张已有 .ctex —— 只在卡图缺失时应急用
+
+⚠️ 别再让它退回 reuse：reuse 会把**全部 395 张卡**的卡面都改成循环那 4 张图，
+   而改动是静默的（生成器照常报成功）。2026-09-26 差点因此误伤全部卡图。
 """
 import argparse
 import csv
@@ -34,7 +37,14 @@ import re
 import sys
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CSV_PATH = "C:/Users/Administrator/Desktop/战斗书页图片/友方书页/_索引.csv"
+
+# ⚠️ 素材根目录统一从常量派生 —— 别再写死绝对路径。
+# 2026-09-26 素材被整体收进「请阅读00---t2MOD开发/」，写死的旧路径让本脚本直接跑不起来
+# （`build_ctex_pck.py` 踩过同一个坑）。下次再搬素材只改 MATERIALS 这一行。
+# 换机器时用环境变量 T2MOD_DESKTOP 覆盖（默认是作者本机的桌面）。
+DESKTOP = os.environ.get("T2MOD_DESKTOP", "C:/Users/Administrator/Desktop")
+MATERIALS = DESKTOP + "/请阅读00---t2MOD开发"
+CSV_PATH = MATERIALS + "/战斗书页图片/友方书页/_索引.csv"
 GEN_DIR = os.path.join(PROJ, "Cards", "Generated")
 
 # 艺术并入 Rare（共 4 档，见模块注释）
@@ -48,10 +58,40 @@ REUSE_PORTRAITS = [
     "res://mod/calm_mind_card.ctex",
 ]
 
-DICE_RE = re.compile(r"(斩击|打击|突刺|招架|闪避|反击)\s*([0-9]+)(?:\s*[~\-–]\s*([0-9]+))?")
+# ⚠️ `反击` 是**前缀**不是独立骰种：数据里它永远写成 `反击斩击4~8` / `反击招架2~6`。
+# 用捕获组把它标出来，才能把这类骰单独处理 —— 旧正则把 `反击` 当独立骰种匹配，
+# 结果 `反击斩击4~8` 被当成普通 `斩击` 骰，**23 张卡白拿了一大块属性**。
+DICE_RE = re.compile(
+    r"(反击)?\s*(斩击|打击|突刺|招架|闪避)\s*([0-9]+)(?:\s*[~\-–]\s*([0-9]+))?")
 DMG_KINDS = ("斩击", "打击", "突刺")
 
 MAX_COST = 3
+
+# ── 势力别名 ──────────────────────────────────────────────────────────────
+# 抓取数据里有些势力是**同一阵营的乱码名/别名**，会让奖励守门认不出来。
+# 别名的处理方式是**追加到机制标签里**（不动 `势力` 字段，原始信息保留），
+# 因为 `LorPage.HasTag` 同时看「来源势力」与「机制标签」，加进后者即可命中。
+FACTION_ALIASES = {
+    # rnfmabj 是图书馆里食指那条线的角色 —— 它的卡名就是「指令接收」「不祥之力」
+    # 「盲目信念」「都市之意」这些食指味十足的东西，但势力字段是乱码名。
+    # 用户 2026-09-26 确认：这 8 张也算食指。
+    "rnfmabj": "食指",
+}
+
+# ── 每费预算 V(c) ─────────────────────────────────────────────────────────
+# 取自用户手写卡的实测曲线（见 `司书-食指流派卡表.xlsx` 与 Cards/Index/）：
+#   0 费 5~8 伤 / 1 费 6~10 伤（稀有 12~16）/ 2 费 12~16 / 3 费 18~22
+# 取的是各段的**上半段**（用户 2026-09-26 反馈"数值可以稍高一点"）。**这套曲线只约束生成卡，
+# 用户手写的 17 张已脱钩、不受影响。**
+BUDGET = {0: 8, 1: 10, 2: 15, 3: 22}
+
+# 缩放后的总价值允许落在标准值的这一区间内（防止个别离谱骰子把卡做爆，
+# 也防止某张卡因为同费桶里强者太多而被压成废牌）。
+VALUE_LO, VALUE_HI = 0.60, 1.35
+
+# 压缩指数：<1 会把同费桶内的强度差压扁，避免少数离群骰子吃掉整个区间。
+# 实测 0.65 能让各费用桶的最终数值分布铺开又不撞上下限。
+COMPRESS = 0.65
 
 # 排除名单：这些书页**不再由生成器产出**，改为手写卡（见 Cards/Index/）。
 #
@@ -79,11 +119,163 @@ def median(a, b):
 
 
 def parse_dice(text):
-    """→ (伤害骰中位数列表, 格挡骰中位数列表)"""
-    dmg, blk = [], []
-    for kind, a, b in DICE_RE.findall(text or ""):
-        (dmg if kind in DMG_KINDS else blk).append(median(a, b))
-    return dmg, blk
+    """→ (伤害骰, 格挡骰, 反击伤害骰, 反击格挡骰) 各自的中位数列表
+
+    反击骰（`反击斩击4~8` 这种）单独返回、**不计入伤害/格挡**：它在图书馆里只在
+    拼点赢时才结算，算成白送属性是错的。数量单独返回用于报告。
+    调用方**仅在整张卡只有反击骰时**才退而使用它们（否则会把卡丢掉）。
+    """
+    dmg, blk, cdmg, cblk = [], [], [], []
+    for is_counter, kind, a, b in DICE_RE.findall(text or ""):
+        target = cdmg if (is_counter and kind in DMG_KINDS) else \
+                 cblk if is_counter else \
+                 dmg if kind in DMG_KINDS else blk
+        target.append(median(a, b))
+    return dmg, blk, cdmg, cblk
+
+
+def tag_effects(mechanics, cost, is_token):
+    """把图书馆的机制标签翻译成可执行的效果声明。
+
+    ⚠️ 这里只映射**已有能力**能表达的（项目自己的易损/束缚 + 原版的强弱状态与资源）。
+    图书馆特有的机制（流血/充能/混乱…）由 T2Mod.Powers 里各自的 Power 承接，
+    见 EFFECT_SPECIAL。
+
+    金额随费用分级 —— 不这样做会出现「0 费上 5 层易损」这类新失衡。
+    """
+    out = []
+    tags = set(mechanics)
+
+    def add(kind, amount):
+        if amount > 0:
+            out.append(f"{kind}={amount}")
+
+    # 光芒 = 图书馆的"光"，正对应 StS 的能量。**0 费卡不给** —— 免费的净回能
+    # 会变成无限循环引擎。
+    if "光芒" in tags and cost >= 1:
+        add("energy", 1)
+
+    if "抽取" in tags:
+        add("draw", 2 if cost >= 3 else 1)
+
+    if "体力" in tags:
+        add("heal", 2 + cost)
+
+    # 威力 = 骰子威力提升，对应原版 Vigor（本回合伤害 +N）
+    if "威力" in tags:
+        add("vigor", 1 + cost // 2 * 1 + (1 if cost >= 2 else 0))
+
+    if "强壮" in tags:
+        add("strength", 2 if cost >= 3 else 1)
+
+    if "迅捷" in tags:
+        add("dexterity", 2 if cost >= 3 else 1)
+
+    if "忍耐" in tags:
+        add("tempdex", 1 + cost // 2)
+
+    # 虚弱与麻痹在 StS 里都归到 Weak（麻痹也是"降低骰子值"，最接近）
+    if "虚弱" in tags or "麻痹" in tags:
+        add("weak", 2 if cost >= 2 else 1)
+
+    # 破绽与易损是同一个意思（受到伤害提高），合并成项目自己的**加法**易损
+    if "易损" in tags or "破绽" in tags:
+        add("fragile", 1 + (cost // 2))
+
+    if "束缚" in tags:
+        add("bind", 2 if cost >= 2 else 1)
+
+    # ── 图书馆特有机制（各自的 Power 见 Powers/LorPowers.cs）──────────────
+    # 设计经用户逐条确认（2026-09-26）。
+
+    # 守护 = 受到伤害 -N（不是格挡！见 GuardPower 的注释）
+    if "守护" in tags:
+        add("guard", 1 + cost // 2)
+
+    # 流血：攻击时受到 N 点伤害、层数 ×0.7
+    if "流血" in tags:
+        add("bleed", 2 + cost)
+
+    # 烧伤：回合结束受到 N 点伤害、层数 ×0.5
+    if "烧伤" in tags:
+        add("burn", 2 + cost)
+
+    # 烟气：每层受到伤害 +10%（上限 9）
+    if "烟气" in tags:
+        add("smoke", 2 if cost >= 3 else 1)
+
+    # 混乱：层数 ≥ 目标当前血量时眩晕。阈值是对手的血量（几十点），
+    # 所以单卡得给得**很大**才叠得到 —— 这是刻意的"堆到刚好打晕再爆发"。
+    if "混乱" in tags:
+        add("stagger", 4 + cost * 6)
+
+    # 充能 / 震颤：纯计数（用户要求先只做层数，效果待定）
+    if "充能" in tags:
+        add("charge", 2 + cost)
+
+    if "震颤" in tags:
+        add("tremor", 2 + cost)
+
+    # 妖灵 = 流血 + 烧伤合一（造成伤害后受伤 + 回合结束受伤），层数回合结束 ×0.7
+    if "妖灵" in tags:
+        add("spirit", 2 + cost)
+
+    # 腐蚀：受到伤害时额外掉 X 血并获得 X 混乱，回合结束 -1
+    if "腐蚀" in tags:
+        add("corrosion", 1 + cost // 2)
+
+    # 交锋 / 清算 = **拼点**（用户确认两个标签是同一套机制）。
+    # 打出时比本卡总伤害与目标本回合的意图伤害：高则伤害生效**并让敌人本次攻击作废**，
+    # 否则本卡不造成伤害。实现在 LorPage 的 `_clash` 分支里。
+    if "交锋" in tags or "清算" in tags:
+        out.append("clash=1")
+
+    # 独一：牌组无重名时的额外收益（与手写卡同一套判据，见 IndexState.IsUnique）
+    if "独一" in tags:
+        out.append("u_draw=1")
+
+    return out
+
+
+# 每种效果按"相当于几点伤害"折算 —— 效果会**从同一份数值预算里扣**，
+# 否则「曲线上的数值 + 白送的效果」就是双重计价，生成卡会整体强过用户手写卡。
+EFFECT_COST = {
+    "energy": 5, "draw": 4, "heal": 1, "vigor": 1,
+    "strength": 3, "dexterity": 3, "tempdex": 1,
+    "weak": 3, "fragile": 3, "bind": 2,
+    # 图书馆机制。折算得低是因为它们**要对手或自己付出代价才兑现**：
+    # 流血/烧伤是慢性的，混乱要叠到对手血量那么高，充能/震颤目前根本没有效果
+    # （所以折算 0 —— 它们不该占用数值预算）。
+    "guard": 3, "bleed": 2, "burn": 2, "smoke": 4,
+    "stagger": 0.5, "charge": 0, "tremor": 0,
+    # 妖灵是流血+烧伤合一（两条触发路），但一回合只衰减一次 → 比两者都持久
+    "spirit": 4, "corrosion": 3,
+    # 拼点**不扣预算**：伤害正是它用来拼点的筹码，扣伤害等于直接降低胜率，自相矛盾。
+    # 赌注本身是对称的（赢=伤害+作废对方攻击，输=只损失伤害），近似公平。
+    "clash": 0,
+}
+
+
+def effect_value(effects):
+    total = 0
+    for e in effects:
+        body = e[2:] if e.startswith("u_") else e
+        name, _, amount = body.partition("=")
+        total += EFFECT_COST.get(name, 0) * int(amount or 1)
+    return total
+
+
+def upgrade_step(base):
+    """升级增量。
+
+    替换掉原 `LorPage.UpgradeAmount` 的 `max(1, 基础/3)` —— 那条规则对 6 伤只给 +1，
+    而用户手写的基础牌是 6 → 9（**+3**）；对 19 伤又只给 +6 的一半。
+    这里对齐用户的手感：小数值给足 +3（与司书打击/司书防御一致），
+    大数值按比例给到 +2~+6。
+    """
+    if base <= 6:
+        return 3
+    return min(6, max(2, (base + 2) // 4))
 
 
 def cs_str(s):
@@ -106,10 +298,14 @@ def build_cards(portrait_mode):
 
     for i, row in enumerate(rows):
         dice_text = (row.get("骰子与效果") or "").strip()
-        dmg, blk = parse_dice(dice_text)
-        if not dmg and not blk:
+        dmg, blk, cdmg, cblk = parse_dice(dice_text)
+        if not dmg and not blk and not cdmg and not cblk:
             skipped.append(row.get("书页名称", "?"))
             continue
+        # 整张卡只有反击骰时，把反击骰当普通骰用 —— 否则这张卡会因为"载荷为 0"被丢掉
+        if not dmg and not blk:
+            dmg, blk = cdmg, cblk
+            cdmg, cblk = [], []
 
         page_id = (row.get("ID") or "").strip()
         if not page_id.isdigit():
@@ -137,11 +333,9 @@ def build_cards(portrait_mode):
             card_type = "Skill"
             target = "Self"
 
-        # 段数：每次伤害取各伤害骰中位数的平均值，使总伤 ≈ 中位数之和
+        # 段数 = 伤害骰个数。**伤害与格挡的最终数值在下面统一归一化**（见 normalize），
+        # 这里只记原始载荷（图书馆骰子的中位数之和）——那才是"这张卡在图书馆里有多强"。
         hits = len(dmg) if dmg else 1
-        per_hit = round(sum(dmg) / len(dmg)) if dmg else 0
-        block = sum(blk)
-
         cost = int((row.get("光芒消耗") or "0").strip() or 0)
         cost = max(0, min(MAX_COST, cost))
 
@@ -149,25 +343,106 @@ def build_cards(portrait_mode):
                     if portrait_mode == "reuse"
                     else f"res://mod/page_{page_id}_card.ctex")
 
+        # 势力别名：乱码/别名势力要额外挂上规范名，奖励守门靠它认人（见 FACTION_ALIASES）
+        mech = mechanics_of(row)
+        faction = (row.get("势力") or "").strip()
+        alias = FACTION_ALIASES.get(faction)
+        if alias and alias not in mech:
+            mech.append(alias)
+
         cards.append({
             "cls": f"Page{page_id}",
             "cost": cost,
             "type": card_type,
             "rarity": rarity,
             "target": target,
-            "damage": per_hit,
+            # damage/hits/block 由 normalize() 填；这里先记原始载荷
+            "damage": 0,
             "hits": hits,
-            "block": block,
+            "block": 0,
+            "dmg_payload": sum(dmg),
+            "blk_payload": sum(blk),
+            "payload": sum(dmg) + sum(blk),
+            "counters": len(cdmg) + len(cblk),
+            "effects": tag_effects(mech, cost, rarity == "Token"),
             "title": row.get("书页名称") or page_id,
             "portrait": portrait,
-            "mechanics": mechanics_of(row),
+            "mechanics": mech,
             # 势力也带上：机制往往过于稀疏（如「独一」全库仅 7 张），
             # 流派改用势力筛（如「食指」17 张）时就能直接命中。见 LorPage.HasTag。
-            "faction": (row.get("势力") or "").strip(),
+            "faction": faction,
             "dice": dice_text,
         })
 
+    normalize(cards)
     return cards, skipped
+
+
+def _mid(vals):
+    """有序列表的中位数（列表已排序）。"""
+    if not vals:
+        return 0
+    n = len(vals)
+    return vals[n // 2] if n % 2 else (vals[n // 2 - 1] + vals[n // 2]) // 2
+
+
+def normalize(cards):
+    """把每张卡的**原始载荷**映射到「它所处费用的预算」上，再拆成伤害与格挡。
+
+    为什么必须整桶一起算：图书馆的骰子绝对值跟 StS 的能量经济没有可比性
+    （光芒每回合 3~7，StS 固定 3 能量），直接搬过来就会像旧版那样产出
+    「3 费打 24 还白送 22 格挡」。所以做法是 **保住同费内部的相对强弱序，
+    把中位数对齐到用户手写卡的曲线**：
+
+        total = V(费用) × (载荷 / 同费载荷中位数) ^ COMPRESS   → 再钳进 [0.6V, 1.45V]
+
+    然后按「伤害载荷 : 格挡载荷」的比例拆分 —— 这一步同时修掉旧版
+    「格挡取求和、伤害取平均」那套两套口径的问题。
+    """
+    buckets = {}
+    for c in cards:
+        buckets.setdefault(c["cost"], []).append(c)
+
+    for cost, group in buckets.items():
+        budget = BUDGET[cost]
+        pmed = _mid(sorted(c["payload"] for c in group)) or 1
+        lo, hi = budget * VALUE_LO, budget * VALUE_HI
+
+        for c in group:
+            total = budget * (c["payload"] / pmed) ** COMPRESS
+            total = max(lo, min(hi, total))
+
+            # ⚠️ 拼点卡**不扣效果预算**：它靠伤害大小去拼，扣伤害等于直接降低胜率。
+            # 拼点的赌注（输了就什么都不做）本身就是它的代价，不该再罚一道。
+            # 不这样做会产出「3 费打 9 点还带拼点」的死卡 —— 9 点永远拼不过普通敌人的意图。
+            if "clash=1" in c["effects"]:
+                # 但豁免**要有上界**：否则一张带 5 个效果的拼点卡会同时拿满伤害和全部效果，
+                # 3 费总价值能飙到 56。这里把「数值部分」钉在 [预算, 上限] 之间。
+                total = min(hi, max(total, budget))
+            if "clash=1" not in c["effects"]:
+                # 效果从**同一份预算**里扣：否则「曲线上的数值 + 白送的效果」= 双重计价。
+                # ⚠️ 扣完的下限是**很小的绝对值 2**，不是 lo —— 用 lo 当下限会把效果重的卡
+                # 又抬回 0.6×预算，叠上效果就整体超额（实测中位会从 13 涨到 16）。
+                total = max(2.0, total - effect_value(c["effects"]))
+
+            d, b = c["dmg_payload"], c["blk_payload"]
+            share = d + b
+            t_dmg = total * d / share if share else 0
+            t_blk = total * b / share if share else 0
+
+            if t_dmg > 0:
+                per_hit = max(1, int(round(t_dmg / c["hits"])))
+                block = int(round(t_blk))
+            else:
+                per_hit, block = 0, max(1, int(round(t_blk)))
+
+            # 兜底：不能产出「既无伤害也无格挡」的卡（末尾自检会拦，但那样整轮白跑）
+            if per_hit == 0 and block == 0:
+                per_hit, block = 1, 0
+
+            c["damage"], c["block"] = per_hit, block
+            if per_hit == 0:
+                c["hits"] = 1
 
 
 def emit(cards, portrait_mode):
@@ -201,14 +476,18 @@ def emit(cards, portrait_mode):
         for c in group:
             mech = ("new[] { " + ", ".join(cs_str(m) for m in c["mechanics"]) + " }"
                     if c["mechanics"] else "System.Array.Empty<string>()")
-            lines.append(f"/// <summary>{c['title']}　原始骰子：{c['dice']}</summary>")
+            eff = ("new[] { " + ", ".join(cs_str(e) for e in c["effects"]) + " }"
+                   if c["effects"] else "System.Array.Empty<string>()")
+            lines.append(f"/// <summary>{c['title']}　原始骰子：{c['dice']}"
+                         + (f"　效果：{' '.join(c['effects'])}" if c["effects"] else "")
+                         + "</summary>")
             lines.append(f"public sealed class {c['cls']} : LorPage")
             lines.append("{")
             lines.append(f"    public {c['cls']}() : base({c['cost']}, CardType.{c['type']}, "
                          f"CardRarity.{c['rarity']}, TargetType.{c['target']}, "
                          f"{c['damage']}, {c['hits']}, {c['block']}, "
                          f"{cs_str(c['title'])}, {cs_str(c['portrait'])}, {mech}, "
-                         f"{cs_str(c['faction'])}) {{ }}")
+                         f"{cs_str(c['faction'])}, {eff}) {{ }}")
             lines.append("}")
             lines.append("")
 
@@ -259,8 +538,16 @@ def write_registry(cards):
 
 
 def main():
+    # Windows 控制台默认是 GBK，打印 ⚠️ 这类 emoji 会抛 UnicodeEncodeError
+    # **直接崩在最后的报告上**，看起来像是生成失败（其实卡已经写完了）。
+    # errors="replace" 让映射不了的字符退化成 "?"，中文照常输出。
+    try:
+        sys.stdout.reconfigure(errors="replace")
+    except Exception:
+        pass
+
     ap = argparse.ArgumentParser()
-    ap.add_argument("--portrait", choices=["reuse", "percard"], default="reuse")
+    ap.add_argument("--portrait", choices=["percard", "reuse"], default="percard")
     args = ap.parse_args()
 
     cards, skipped = build_cards(args.portrait)
@@ -302,6 +589,10 @@ def main():
         fail = (1 - p3) ** 11
         print(f"    {tag:<7}{len(hit):>5}{len(rw):>5}{p3 * 100:>11.1f}%{fail * 100:>17.1f}%")
     print("    ⚠️ 「可抽」才是决定守门成败的数字（Token 不进奖励）；失败率越高说明标签越稀疏。")
+    print("    ⚠️ 本表**只统计生成卡**。手写的十七张食指示威不算在内 —— 但奖励守门是认它们的")
+    print("       （见 LibrarianRewardGate.ContainsFactionCard 的第二条分支），")
+    print("       所以「食指」的真实可抽数远高于这里显示的 6，失败率也远低于这里显示的 66%。")
+    print("       拿这表做流派决策前先把这一条算进去。")
 
     # 健壮性自检
     problems = []
@@ -311,6 +602,36 @@ def main():
         problems.append("类名有重复！")
     if any(c["damage"] == 0 and c["block"] == 0 for c in cards):
         problems.append("有卡既无伤害也无格挡")
+
+    # ── 强度曲线自检 ──────────────────────────────────────────────────────
+    # 上面那三条是"能不能跑"，下面这几条是"平不平衡"。
+    # 旧版没有这一层，才让「3 费打 24 还白送 22 格挡」「0 费 15 伤普通卡」
+    # 一路生成到实机才被发现。
+    for c in cards:
+        total = c["damage"] * max(1, c["hits"]) + c["block"]
+        cap = BUDGET[c["cost"]] * 1.55
+        if total > cap:
+            problems.append(f"{c['cls']}（{c['title']}）{c['cost']} 费总价值 {total} "
+                            f"超过上限 {cap:.0f}")
+        if c["cost"] == 0 and c["damage"] * max(1, c["hits"]) > BUDGET[0] * 1.4:
+            problems.append(f"{c['cls']}（{c['title']}）0 费却有 "
+                            f"{c['damage'] * max(1, c['hits'])} 点伤害")
+        if c["block"] > BUDGET[c["cost"]] * 1.45 + 1:
+            problems.append(f"{c['cls']}（{c['title']}）格挡 {c['block']} 过高")
+
+    # 分布报告：每次生成都打出来，改映射时一眼能看出有没有跑偏。
+    # ⚠️ 必须把**效果折算值**算进去 —— 效果是从同一份预算里扣的，
+    # 只看「伤害+格挡」会以为卡被做弱了。
+    print("\n强度分布（总价值 = 伤害×段数 + 格挡 + 效果折算）：")
+    print(f"  {'费用':<5}{'张数':>5}{'带效果':>7}{'中位':>6}{'区间':>12}{'预算':>6}")
+    for cost in sorted({c["cost"] for c in cards}):
+        group = [c for c in cards if c["cost"] == cost]
+        withfx = sum(1 for c in group if c["effects"])
+        vals = sorted(c["damage"] * max(1, c["hits"]) + c["block"]
+                      + effect_value(c["effects"]) for c in group)
+        print(f"  {cost:<5}{len(group):>5}{withfx:>7}{vals[len(vals) // 2]:>6}"
+              f"{f'{vals[0]}~{vals[-1]}':>12}{BUDGET[cost]:>6}")
+
     if problems:
         print("\n!! 自检失败：")
         for p in problems:

@@ -19,19 +19,9 @@ public class DefendLibrarian : ConstructedCardModel
         : base(1, CardType.Skill, CardRarity.Basic, TargetType.Self, true, false)
     {
         WithBlock(5, 3);    // 基础 5，升级 +3（增量！）
+        // 类别标签必须给 —— 原版按它反查玩家的基础牌，缺了会让「巨大扭蛋」这类
+        // 原版内容抛异常卡住流程。见 DEVELOPMENT_LOG §33。
+        WithTags(CardTag.Defend);
     }
 
-    public override List<(string, string)> Localization => new CardLoc(
-        Title: "司书防御",
-        Description: "#获得 !B! 点格挡。"
-    );
-
-    /// <summary>必须给卡面，理由见 <see cref="StrikeLibrarian.CustomPortraitPath"/>。</summary>
-    public override string CustomPortraitPath => "res://mod/card_generic_defend.ctex";
-
-    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
-    {
-        // 格挡必须用 CreatureCmd.GainBlock（BlockCmd 在 sts2.dll 里根本不存在）
-        await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play, fast: false);
-    }
 }

@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """从「食指苦行者」姿态图派生角色 UI 图标，输出到 assets/。
 
-源图：`C:/Users/Administrator/Desktop/食指苦行者SD/食指苦行者默认SD.png`（334×478，透明底）
+源图：`C:/Users/Administrator/Desktop/请阅读00---t2MOD开发/食指苦行者SD/食指苦行者默认SD.png`
+（334×478，透明底）
 
 ⚠️ 为什么是单独一个脚本而不是塞进 build_ctex_pck.py：
 这几张是**一次性的定制变换**（正方裁切 / 白剪影 / 暗化），不具通用性；
@@ -22,7 +23,10 @@ import os
 
 from PIL import Image, ImageEnhance
 
-SRC = "C:/Users/Administrator/Desktop/食指苦行者SD/食指苦行者默认SD.png"
+# ⚠️ 2026-09-26：SD 文件夹已从桌面移进「请阅读00---t2MOD开发/」，路径跟着改。
+# 换机器时用环境变量 T2MOD_DESKTOP 覆盖（默认是作者本机的桌面）。
+_DESKTOP = os.environ.get("T2MOD_DESKTOP", "C:/Users/Administrator/Desktop")
+SRC = _DESKTOP + "/请阅读00---t2MOD开发/食指苦行者SD/食指苦行者默认SD.png"
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(PROJ, "assets")
 

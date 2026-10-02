@@ -131,7 +131,10 @@ public abstract class IndexCard : ConstructedCardModel
 // 剑刃解放系列（Ⅰ → Ⅱ → Ⅲ，逐级置入弃牌堆）
 // ════════════════════════════════════════════════════════════════════
 
-/// <summary>剑刃解放-Ⅰ（原页 605008）—— 0 费，造成 5(7) 伤害。消耗，将「剑刃解放-Ⅱ+」置入弃牌堆。</summary>
+/// <summary>
+/// 剑刃解放-Ⅰ（原页 605008）—— 0 费，造成 5(7) 伤害。消耗，将「剑刃解放-Ⅱ」置入弃牌堆。
+/// ⚠️ 后续牌的升级状态**跟着本牌走**：本牌没升级就给未升级的 Ⅱ，升级了才给 Ⅱ+。
+/// </summary>
 public sealed class Page605008 : IndexCard
 {
     public Page605008() : base(0, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
@@ -140,20 +143,25 @@ public sealed class Page605008 : IndexCard
         WithKeyword(CardKeyword.Exhaust);
     }
 
+    // `+（已升级）+` 是 BaseLib 的简写，会被重写成 {IfUpgraded:show:（已升级）|}，
+    // 即**只在升级后显示**。卡牌有 IfUpgraded 变量（遗物才没有），所以这里能用。
     public override List<(string, string)> Localization => new CardLoc(
         Title: "剑刃解放-Ⅰ",
-        Description: "#造成 !D! 点伤害。\n将 1 张 *剑刃解放-Ⅱ*（已升级）置入弃牌堆。"
+        Description: "#造成 !D! 点伤害。\n将 1 张 *剑刃解放-Ⅱ*+（已升级）+ 置入弃牌堆。"
     );
 
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await AttackAsync(ctx, play, DynamicVars.Damage.BaseValue, 1);
-        await AddCardToDiscard<Page605009>(upgraded: true);
+        await AddCardToDiscard<Page605009>(upgraded: IsUpgraded);
     }
 }
 
-/// <summary>剑刃解放-Ⅱ（原页 605009）—— 0 费，造成 3(5) 伤害 2 次。消耗，将「剑刃解放-Ⅲ+」置入弃牌堆。</summary>
+/// <summary>
+/// 剑刃解放-Ⅱ（原页 605009）—— 0 费，造成 3(5) 伤害 2 次。消耗，将「剑刃解放-Ⅲ」置入弃牌堆。
+/// ⚠️ 同 Ⅰ：后续牌升级状态跟着本牌走（没升级给 Ⅲ，升级了给 Ⅲ+）。
+/// </summary>
 public sealed class Page605009 : IndexCard
 {
     public Page605009() : base(0, CardType.Attack, CardRarity.Token, TargetType.AnyEnemy)
@@ -164,14 +172,14 @@ public sealed class Page605009 : IndexCard
 
     public override List<(string, string)> Localization => new CardLoc(
         Title: "剑刃解放-Ⅱ",
-        Description: "#造成 !D! 点伤害 2 次。\n将 1 张 *剑刃解放-Ⅲ*（已升级）置入弃牌堆。"
+        Description: "#造成 !D! 点伤害 2 次。\n将 1 张 *剑刃解放-Ⅲ*+（已升级）+ 置入弃牌堆。"
     );
 
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
         await AttackAsync(ctx, play, DynamicVars.Damage.BaseValue, 2);
-        await AddCardToDiscard<Page605010>(upgraded: true);
+        await AddCardToDiscard<Page605010>(upgraded: IsUpgraded);
     }
 }
 
@@ -550,7 +558,10 @@ public sealed class Page605002 : IndexCard
     public Page605002() : base(3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
     {
         WithDamage(1, 0);
-        WithVar("Hits", 7, 3);          // 7 → 10 段（升级加段数，不加每段伤害）
+        // 固定 7 段 —— 升级**不加段数**（用户 2026-09-26 裁定）。
+        // 原先是 7 → 10 段，配合每段 +7 会变成 8×10 = 80 伤，远超 3 费该有的 18~22。
+        // 现在升级版维持 8×7 = 56。加段数这个 knob 故意归零。
+        WithVar("Hits", 7, 0);
         WithVar("Loss", 2, 0);
     }
 

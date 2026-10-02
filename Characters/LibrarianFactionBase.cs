@@ -1,10 +1,16 @@
 using BaseLib.Abstracts;
 using Godot;
+using MegaCrit.Sts2.Core.Animation;
+using MegaCrit.Sts2.Core.Bindings.MegaSpine;
 using MegaCrit.Sts2.Core.Entities.Characters;
+using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.PotionPools;
 using MegaCrit.Sts2.Core.Models.RelicPools;
+using MegaCrit.Sts2.Core.Nodes.Combat;
 using T2Mod.Cards;
+using T2Mod.Patching;
 
 namespace T2Mod.Characters;
 
@@ -60,6 +66,88 @@ public abstract class LibrarianFactionBase : PlaceholderCharacterModel
 
     /// <summary>⛔ 流派角色不出现在原版选人列表，只从「司书」条目进入。</summary>
     public override bool HideFromVanillaCharacterSelect => true;
+
+    /// <summary>
+    /// **战斗形象**：运行时构造食指苦行者的 Spine 骨架。
+    ///
+    /// ⚠️ 返回非 null 会**完全绕过** <c>CustomVisualPath</c> 的场景加载
+    /// （BaseLib `CustomCharacterVisuals.cs` 的 prefix），所以不需要 `.tscn`。
+    /// 构造失败时 <see cref="IndexAsceticVisuals.TryBuild"/> 返回 null，
+    /// 于是回落到 <see cref="PlaceholderCharacterModel"/> 的铁甲战士形象 ——
+    /// 失败只会「没换成」，不会把战斗搞崩。
+    ///
+    /// 覆盖在流派基类上 ⇒ 一次覆盖全部流派。选人立绘/顶栏图标/地图标记仍是各自
+    /// 覆盖的图片槽位，与这里无关。
+    /// </summary>
+    public override NCreatureVisuals? CreateCustomVisuals() => IndexAsceticVisuals.TryBuild();
+
+    /// <summary>
+    /// **动画状态机**：把游戏的触发名接到我们骨架的动画名上。
+    ///
+    /// 为什么覆写 <c>GenerateAnimator</c> 而不是用 BaseLib 的
+    /// <c>SetupCustomAnimationStates</c> + <c>SetupAnimationState(...)</c>：
+    /// 后者**拿不到 `creature`**，因而做不到原版那套「低血量切 <c>low_health_loop</c>」
+    /// 的条件分支（那条分支的判据是 <see cref="CharacterModel.IsLowHealth"/>，
+    /// 需要 creature）。这个方法签名里就有 creature，可以逐句照抄原版
+    /// <c>CharacterModel.GenerateAnimator</c>（CharacterModel.cs:245-265），只把动画名换成我们的。
+    ///
+    /// ⚠️ BaseLib 的 <c>GenerateAnimatorPatch</c> 是 prefix：它先调
+    /// <c>SetupCustomAnimationStates</c>，**返回 null 时才会落到方法本体**。
+    /// 我们没覆写那个，所以默认返回 null ⇒ 本体执行 ⇒ 走到这里。两条路不冲突。
+    /// </summary>
+    public override CreatureAnimator GenerateAnimator(MegaSprite controller, Creature creature)
+    {
+        var idle    = new AnimState("idle_loop", true);
+        var lowHp   = new AnimState("low_health_loop", true);
+        var die     = new AnimState("die");
+        var relaxed = new AnimState("relaxed_loop", true);
+        var revive  = new AnimState("revive");
+
+        var animator = new CreatureAnimator(IsLowHealth(creature) ? lowHp : idle, controller);
+        animator.AddAnyState("Idle", idle, () => !IsLowHealth(creature));
+        animator.AddAnyState("Idle", lowHp, () => IsLowHealth(creature));
+        animator.AddAnyState("Relaxed", relaxed);
+        animator.AddAnyState("Dead", die);
+        animator.AddAnyState("Revive", revive);
+
+        // AnimationStates 是原版角色的那份：("cast","Cast") ("attack","Attack")
+        // ("hurt","Hit") ("cast","PowerUp") —— 动画名与我们导出的完全一致，直接用。
+        // 但 "Attack" 要跳过：它由下面三选一接管（见 RandomAttackPatch）。
+        var count = 0;
+        foreach (var (state, trigger) in AnimationStates)
+        {
+            if (trigger == IndexAttackVariants.SlashTrigger) continue;
+            state.AddNextState(idle, () => !IsLowHealth(creature));
+            state.AddNextState(lowHp, () => IsLowHealth(creature));
+            animator.AddAnyState(trigger, state);
+            count++;
+        }
+
+        // 三种攻击动作 —— 每次攻击随机播其中一个（斩击沿用原版触发器名）。
+        // ⚠️ 这三个触发名是 RandomAttackPatch 的**作用域标记**：补丁靠
+        // HasTrigger(AttackPierce) 认出"这是我们的 animator"，别只注册其中一两个。
+        void AddVariant(string animName, string trigger)
+        {
+            var s = new AnimState(animName);
+            s.AddNextState(idle, () => !IsLowHealth(creature));
+            s.AddNextState(lowHp, () => IsLowHealth(creature));
+            animator.AddAnyState(trigger, s);
+        }
+
+        AddVariant("attack_slash", IndexAttackVariants.SlashTrigger);
+        AddVariant("attack_blunt", IndexAttackVariants.BluntTrigger);
+        AddVariant("attack_pierce", IndexAttackVariants.PierceTrigger);
+
+        // 被攻击但**没掉血**（完全格挡 / 闪开）时的反应。
+        // ⚠️ 游戏在被完全挡下时**不发 "Hit"**（见 BlockedReactionPatch 的注释），
+        // 所以这两个触发名是由我们自己的补丁发出来的，不是游戏发的。
+        AddVariant("dodge", IndexReactionVariants.DodgeTrigger);
+        AddVariant("guard", IndexReactionVariants.GuardTrigger);
+
+        Log.Info($"[T2Mod/Spine] 动画状态机已接：{count} 个原版触发 + 三种随机攻击 "
+                 + "+ Idle/Dead/Revive/Relaxed");
+        return animator;
+    }
 
     /// <summary>流派显示名（选人界面的流派按钮文字）。</summary>
     public abstract string FactionTitle { get; }

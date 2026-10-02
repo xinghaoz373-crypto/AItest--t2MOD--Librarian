@@ -30,6 +30,10 @@ public static class ModEntry
             var harmony = new Harmony(HarmonyId);
             harmony.PatchAll(typeof(ModEntry).Assembly);
 
+            // 确认补丁真的挂上了。PatchAll 失败会被下面的 catch 吞掉，
+            // 而"补丁没挂上"和"游戏没发触发"在日志里长得一样 —— 先把这个岔口分开。
+            T2Mod.Patching.IndexAttackVariants.ReportStatus();
+
             // 向 BaseLib 注册自定义模型。
             // ⚠️ 只有**注入原版池**的模型需要这一步：AddModel 把类型塞进 ModHelper 的待注入表，
             // 再由该池的 ConcatModelsFromMods 取走（走这条路的池必须是原版的，

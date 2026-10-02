@@ -997,6 +997,188 @@ with card options: CARD.T2MOD-PAGE000002,CARD.T2MOD-PAGE000003,...
 
 ---
 
+### 30. ✅ 战斗形象换成「食指苦行者」Spine 骨架（2026-09-26）
+
+长期待办「战斗中的角色形象仍是铁甲战士」**关闭**。做法是**在 C# 里运行时构造 Spine 资源**，
+`CustomVisualPath` 那条路完全没走。资产在 `Desktop/请阅读00---t2MOD开发/食指苦行者SD/spine/`。
+
+**推翻了此前的判断**：旧笔记写「必须装 Godot 编辑器 + spine-godot 导入插件」——**不成立**。
+游戏发布版里**导入插件已被剥掉**（DLL 里 `ImportPlugin` 符号为 0，启动还报
+`Unable to load GDExtension interface function editor_add_plugin()`），但 spine-godot 把
+`load_from_file` / `load_from_atlas_file` 导成了**运行时可调方法**，所以能在代码里把三个资源拼出来。
+先例：Nexus 的 `Custom Skeleton Loader`（mod 505）。
+
+落点与要点：
+* `Characters/IndexAsceticVisuals.cs` —— 构造逻辑 + 全程 `Log.Info`（`[T2Mod/Spine]` 前缀）
+* `Characters/LibrarianFactionBase.CreateCustomVisuals()` 覆写一次覆盖全流派
+  （返回非 null 会**完全绕过** `CustomVisualPath` 的场景加载）
+* 资产进包见 `tools/build_ctex_pck.py` 的 `spine_files()`：`.ctex` + `.spine-json` + `.atlas`
+* 动画走覆写 `GenerateAnimator`（**不是** BaseLib 的 `SetupCustomAnimationStates` ——
+  后者拿不到 `creature`，做不到原版那套「低血量切 `low_health_loop`」的条件分支）
+
+⛔ **踩过：图集页 `.ctex` 必须和 `.atlas` 同目录**。spine-godot 按「atlas 所在目录 + 页名」
+找纹理，放错目录只打印一行 `Can't load texture`，然后**拿着空纹理继续跑，渲染时直接段错误闪退**
+（没有崩溃日志、托管异常也没有）。现已加「建 SpineSprite 之前先探纹理」的主动拦截。
+
+⛔ **手写 Spine JSON 的坑**（都在 `食指苦行者SD/spine/README.md` 里）：
+旋转关键帧字段是 `value` 不是 `angle`（写错不报错、骨骼一动不动）；
+atlas 区域之间**不能有空行**（会被当成新的一页）；atlas 必须 **LF 换行**；
+网格 attachment 必须开 `triangleRendering`。
+
+### 31. ✅ 生成卡数值重做 + 效果补全（2026-09-26）
+
+395 张生成卡此前是**机械映射 + 零效果**。重做了数值并补上效果，覆盖率 0 → 315/395。
+**用户手写的卡一律未动。**
+
+**修掉的四个结构性 bug**：
+1. **格挡取「求和」而伤害取「平均」**（同一张卡两套口径）→ 产出过 3 费 24 伤 + **22 格挡**、
+   2 费 **22 格挡**、连**普通**卡都有 18 格挡。
+2. **光芒 4~7 被硬钳成 3 费** → 46 张**系统性欠费**。
+3. **0 费卡有真实输出** → 39 张，含 0 费 15 伤普通卡。
+4. **`反击` 骰被当普通骰** → 23 张卡白拿属性（它本该只在拼点赢时结算）。
+   旧正则把 `反击` 当独立骰种，而数据里它永远是**前缀**（`反击斩击4~8`）。
+
+新模型（`gen_cards.py` 的 `normalize()`）：费用仍由 `光芒消耗` 决定（保住相对强度序），
+但伤害/格挡按**每费预算** `{0:8, 1:10, 2:15, 3:22}` 重新分配，
+`total = 预算 × (载荷/同费中位)^0.65` 再钳区间。
+⚠️ **效果从同一份预算里扣**，否则「曲线上的数值 + 白送的效果」是双重计价；
+但**扣完的下限是绝对值 2，不是 `0.6×预算`** —— 用后者会把效果重的卡抬回 0.6 倍，整体超额。
+
+**效果**：`效果分类`/`机制标签` → 已有能力（威力→Vigor、光芒→能量、抽取→抽牌、
+麻痹/虚弱→Weak、易损/破绽→项目的加法易损、束缚→Bind…）。
+图书馆特有机制各写了 Power（`Powers/LorPowers.cs`）：守护/流血/烧伤/烟气/混乱/充能/震颤/妖灵/腐蚀。
+**拼点**（交锋+清算共 18 张）：比本卡总伤害与目标意图伤害，高于则伤害生效并作废其攻击。
+
+⛔ **踩过：自伤型 Power 的递归**。`Hook.AfterDamageGiven` 的调用点就在 `CreatureCmd.Damage`
+里面 —— 流血造成的伤害若带 `dealer`，会**再触发自己** → 无限递归。
+实测 5 层流血打出 **5+4+3+2+1 = 15 点**（应为 5）。**自伤时 `dealer` 必须传 null**。
+腐蚀更甚：它挂的是 `AfterDamageReceived`（受伤触发，与 dealer 无关），
+**传 null 拦不住**，必须有 `_resolving` 重入保护。
+
+### 32. ⛔ 两处「手写卡不算本阵营」的守门 bug（2026-09-26）
+
+用户反馈「阳的卡应该也属于食指」，查下来是**两个独立的 bug**，都不在数据里：
+
+1. **手写卡根本不算任何阵营**：`LibrarianRewardGate.ContainsFactionCard` 原本只认
+   `result.Card is LorPage` —— 而十七张食指示威是 `IndexCard`、**不是 `LorPage`**，
+   所以**它们从来不算食指**。已加第二条分支（并显式排除乾/坤 —— 它们是图书馆的卦象页，
+   不是食指，否则奖励守门会被两张充数用的 0 费能力牌蒙混过关）。
+2. **乱码势力名 `rnfmabj` 认不出来**：它的卡名就是「指令接收-Ⅱ」「不祥之力」「盲目信念」
+   「都市之意」——明明是食指的牌，但势力字段是乱码名。
+   已在生成器加 `FACTION_ALIASES`，把规范名追加进**机制标签**（`势力` 字段保留原始值）。
+
+⚠️ **标签密度表会误导**：它只统计生成卡。修好后「食指」从 **0 → 6 张可抽**，
+表上仍显示「10 次重掷失败 66.5%」，但算上用户手写的 15 张可奖励食指示威，
+真实失败率约 20%。生成器里已加警告，别照着表做流派决策。
+
+---
+
+### 33. ⛔ 基础牌**没有 `CardTag`** → 原版按标签找牌的逻辑抛异常（2026-09-26）
+
+**症状**（用户报）：用**指令（食指）流派**拿到**原版遗物「巨大扭蛋」**（`LargeCapsule`）时
+**卡住** —— 但**界面还能操作，只是流程走不下去**。
+
+**根因（已定位，非猜测）**：`LargeCapsule.AfterObtained`（`Core/Models/Relics/LargeCapsule.cs`）里：
+
+```csharp
+return character.CardPool.AllCards
+    .First((CardModel c) => c.Rarity == CardRarity.Basic && c.Tags.Contains(CardTag.Strike));
+```
+
+`Enumerable.First(...)` 是**找不到就抛 `InvalidOperationException`** 的那个重载。
+而本项目的基础牌**一条 `CardTag` 都没有** ——
+
+* 原版：`StrikeIronclad` 声明 `protected override HashSet<CardTag> CanonicalTags
+  => new HashSet<CardTag> { CardTag.Strike };`
+* 本项目：`StrikeLibrarian` / `DefendLibrarian` / `IndexStrike1-4` / `IndexDefend1-4`
+  **全都没有 `CanonicalTags`**（grep `Tag` 零命中）
+
+⇒ 司书卡池里按 `Basic + Strike` 找 → 找不到 → 抛异常 → 异常被 Godot 的 `Callable`
+边界吞掉（**游戏不崩**）→ `AfterObtained` 后面那半截永不执行 →
+**「能操作但流程走不下去」**。这就是 §21 / §25 那个症状模式的第三次出现。
+
+⚠️ **影响面远大于巨大扭蛋**：任何「按 `CardTag.Strike` / `CardTag.Defend` 找玩家的基础牌」
+的原版逻辑，在自定义角色上都会炸。这是**自定义角色的通用坑**，不是这一件遗物的问题。
+
+**修法（已实施）**：给四类基础牌补标签 —— `IndexBasicCard` 基类按 `damage > 0` 二选一，
+`StrikeLibrarian` / `DefendLibrarian` 各补一条。**改的是引擎要求的元数据，不是数值。**
+
+⛔ **写法有坑**：BaseLib 把 `ConstructedCardModel.CanonicalTags` 声明成了
+`protected sealed override`，**直接覆写会编译不过**（`CS0239 继承成员是密封的`）。
+正确写法是构造函数里调 **`WithTags(params CardTag[])`**：
+```csharp
+WithTags(damage > 0 ? CardTag.Strike : CardTag.Defend);
+```
+（`CanonicalTags` 的默认实现是**空集合**，所以不写就等于一张都没标签 —— 这就是前面全漏的原因。）
+
+⛔ **教训**：自定义卡牌**不能只写数值和描述**。原版会按 `CardTag` 反查玩家的牌，
+缺标签 = 迟早炸，而且症状五花八门（哪件原版内容先按标签找牌，就表现在哪）。
+已修的只是**已知会炸的那处**；别的原版功能按别的标签反查时，可能还有同类雷 ——
+新加自定义基础牌时**先想清楚它该带哪些 `CardTag`**。
+
+---
+
+### 34. ✅ 食指苦行者战斗动画：三种攻击随机 + 被完全格挡时补「闪避 / 招架」（2026-09-26）
+
+骨架能显示之后，动画还有两处观感问题：**攻击动作永远同一个**、**被挡下时毫无反应**。
+
+落点：
+* `Patching/SpineVariant.cs` —— 「一组可以随机挑一个的触发名」的挑选器
+* `Patching/RandomAttackPatch.cs` —— 把 `"Attack"` 随机改写成三种攻击之一
+* `Patching/BlockedReactionPatch.cs` —— 被挡下时补发「闪避 / 招架」
+* `Characters/LibrarianFactionBase.GenerateAnimator` 覆写 —— 动画状态机（一次覆盖全流派）
+
+**为什么覆写 `GenerateAnimator` 而不是用 BaseLib 的 `SetupCustomAnimationStates`**：
+后者**拿不到 `creature`**，因而做不到原版那套「低血量切 `low_health_loop`」的条件分支
+（判据 `CharacterModel.IsLowHealth(creature)`）。`GenerateAnimator` 签名里就有 creature，
+可以逐句照抄原版 `CharacterModel.GenerateAnimator`（`CharacterModel.cs:247-265`），只换动画名。
+✅ 与 BaseLib 不冲突：`GenerateAnimatorPatch` 是 prefix，`SetupCustomAnimationStates` 返回 null
+时才落到方法本体；我们没覆写那个，所以默认返回 null ⇒ 本体执行 ⇒ 走到我们的覆写。
+
+⛔ **Spine 动画本身没有随机分支**：`CreatureAnimator.SetTrigger` 是拿触发名去
+`_anyState.CallTrigger(trigger)` **按顺序取第一个条件成立的分支**，所以「触发名 → 动画」是死的。
+要随机只能**在触发名进来的时候做手脚** —— 用 Harmony prefix 把原版的 `"Attack"` 改写成
+`AttackBlunt` / `AttackPierce` / `Attack`（斩击沿用原触发名，省一次注册）。
+作用域靠 `HasTrigger(AttackPierce)` 认「**这是我们的 animator**」——
+⛔ 别改成判「是不是玩家」，那要拿 character/creature，容易出岔子。
+
+⛔ **不要纯随机**：只有两三个候选时，纯随机会有 1/3~1/2 的概率**连着播同一个**，
+观感上像是「随机没生效」。所以按 animator 实例（`ConditionalWeakTable`）记住上次的选择并排除。
+随机源用 `Rng.Chaotic`（按挂钟播种），**不动战斗的随机种子**。
+
+⛔ **被完全挡下时游戏压根不发 `Hit`**：`CreatureCmd.Damage` 里是
+```csharp
+if (damage > 0)                    // damage 是**未被格挡**的部分
+    hitTriggers.Add(TriggerAnim(receiver, "Hit", 0f));
+```
+所以「闪避 / 招架」**不是替换受击动画，而是补一个游戏没给的事件**。
+挂在 `Creature.LoseHpInternal` 的 postfix 上，用返回值
+`DamageResult.UnblockedDamage = currentHp - CurrentHp` 判「完全没掉血」——
+它是**实际掉的血**（已过格挡结算与上下限钳制），比自己猜「挡没挡住」精确，
+也比同路径上游的 `WasFullyBlocked` 更宽松（闪避同样算）。
+⚠️ **刻意的取舍**：按「本次伤害实际掉血为 0」触发，**不限于敌人攻击** ——
+中毒、能力之类的 0 伤害来源同样会触发。想收窄成「只对敌人攻击生效」，
+在补丁里判 dealer 的来源即可。
+
+**调试岔口（值得保留的做法）**：`ModEntry` 里 `PatchAll` 之后调
+`IndexAttackVariants.ReportStatus()`，把 `SetTrigger` 的 prefix 数量打进日志（期望 1）。
+因为「补丁没挂上」和「游戏没发触发」在日志里长得**一模一样**（都是什么都没有），
+这一个日志就是用来分开它们的。
+
+**骨架资产核对**：`index_ascetic.json` 里
+`attack / attack_blunt / attack_pierce / attack_slash / cast / die / dodge / guard / hurt /
+idle_loop / low_health_loop / move / relaxed_loop / revive` **全部存在**，
+代码引用的动画名一个不差。
+
+📌 排查期间曾加过一份**临时诊断** `Patching/SpineTriggerTrace.cs`
+（把 `NCreature.SetAnimationTrigger` 的触发名记进日志），定位完后**已整份删除**。
+它当时是**未跟踪**文件，所以删掉在 git 里不留痕迹。
+⚠️ 但**当前部署的那份 DLL 里还带着它** —— 源码已删，**需重新部署才与源码一致**。
+
+⚠️ **尚未实机验证**（2026-10-01 那次启动 T2Mod 是「已禁用」状态，见下）。
+
+---
+
 ## 开发工具链（2026-09-23）
 
 本次没有改动任何模组功能代码，只搭了开发工具链。
@@ -1050,7 +1232,69 @@ with card options: CARD.T2MOD-PAGE000002,CARD.T2MOD-PAGE000003,...
 
 ---
 
+## 发布到 GitHub（2026-10-02）
+
+仓库：`https://github.com/xinghaoz373-crypto/AItest--t2MOD--Librarian`（Public）
+—— **仓库名 ≠ 模组名**：模组内部标识仍是 `T2Mod`，只有 GitHub 仓库用了这个带连字符的名字。
+
+### ⛔ 为什么模组不能跟着改名（重要，别再试一次）
+
+曾打算把模组 id 一起改成 `AItest--t2MOD--Librarian`，**技术上不可行**：
+
+- 模型 id 的前缀（日志里的 `T2MOD-LIBRARIAN_CHARACTER`）**不是**从 `T2Mod.json` 的 `id` 来的。
+  BaseLib 的 `PrefixIdPatch`（`Baselib.Patches.Content/PrefixIdPatch.cs:33`）是
+  `IdCache[type] = type.GetPrefix() + __result`，而 `TypePrefix.GetPrefix()`
+  （`BaseLib.Extensions/TypePrefix.cs:20`）取的是 **C# 命名空间的根段**，大写后加 `-`。
+- 所以**改 manifest 的 `id` 完全不会改变任何模型 id**；真要改只能改命名空间，
+  而 **C# 标识符不允许连字符**（`--` 会被解析成减减运算符），编译直接失败。
+- 结论：连字符只能出现在仓库名里。模组侧要改名就得用一个合法标识符，且牵动
+  `AssemblyName` / `RootNamespace` / 全部 `namespace` / `.pck` 名 / 部署路径 / 旧存档。
+
+### 构建路径不再硬编码（`T2Mod.csproj`）
+
+原来 `SteamCommonDir` 写死 `D:\SteamLibrary\...`，别人克隆下来必然构建失败。现改为分级探测：
+
+1. `-p:SteamCommonDir=…` 或环境变量 `STEAM_COMMON_DIR`
+2. 扫 Steam 的 `libraryfolders.vdf`（支持游戏装在非默认库 —— 本机就是这种情况：
+   主目录在 `C:\Program Files (x86)\Steam`，游戏在 `D:\SteamLibrary`）
+3. 常见默认路径兜底
+4. 都失败则由 `VerifyGamePath` target 报 `T2MOD001`，附可直接复制的修复命令
+
+踩到的两个坑（都已验证修复）：
+
+- **`<Reference>` 的 `HintPath` 在评估阶段就解析，比任何 Target 都早** —— 所以探测逻辑
+  不能放 Target，只能用属性函数在 `PropertyGroup` 里算完。
+- **`Split(';')[n]` 越界会让 MSBuild 直接抛 `MSB4184` 终止构建**，不是返回空串。
+  库数量不定，所以末尾固定补 6 个 `;` 占位，多出来的槽位是空串、由 `!= ''` 挡掉。
+  ⚠️ 第一版探针只测了 `[0]` 和 `[1]`，没暴露这个问题 —— 测边界要测到越界的那一档。
+
+`deploy.bat` 同步改为向 MSBuild 问路径（`dotnet msbuild -getProperty:SteamCommonDir`），
+不再三处硬编码同一个路径。
+
+### 本次新增的文件
+
+| 文件 | 用途 |
+|---|---|
+| `LICENSE` | MIT，**只覆盖 C# 源码** |
+| `NOTICE.md` | 素材归属（Project Moon / Mega Crit）+ 非官方粉丝作品免责声明 |
+| `.gitattributes` | 二进制标记 + LF 归一 + `*.bat` 保留 CRLF |
+
+`tools/*.py` 的桌面路径改为 `T2MOD_DESKTOP` 环境变量可覆盖（本机默认值不变）。
+
+### 当时的状态
+
+- ✅ 仓库整理、构建路径探测、授权与归属声明全部完成
+- ⏳ **`.pck` 尚未重建** —— 最后一份是 09-26 20:06，其后有 10+ 个 `.cs` 改动，
+  发 Release 前必须先 `dotnet build -c Release` + `py tools/build_ctex_pck.py`
+- ⏳ 推送与 Release 待用户手工执行（走 HTTPS + Git Credential Manager，未装 `gh`）
+
+---
+
 ## 当前文件结构
+
+> [!OUTDATED: 下面这棵树停留在 2026-09-19 左右的规模，**缺** `Cards/Generated/`、
+> `Characters/Factions/`、`Powers/`、`tools/`、`DESIGN_FACTIONS.md` 等后来新增的内容。
+> 更接近现状的树见 `CLAUDE.md` 的「项目结构」一节。此处只补齐根目录的新增文件。]
 
 ```
 t2/T2Mod/
@@ -1059,6 +1303,10 @@ t2/T2Mod/
 ├── T2Mod.pck                    ← 资源包（4 卡面 + 2 图标，共 12 文件）
 ├── deploy.bat
 ├── CLAUDE.md                    ← 项目说明书（给 AI 看，2026-09-23 新增）
+├── LICENSE                      ← MIT，只覆盖 C# 源码（2026-10-02）
+├── NOTICE.md                    ← 素材归属 + 非官方粉丝作品免责声明（2026-10-02）
+├── README.md                    ← 面向使用者（2026-10-02 重写，此前是模板原文）
+├── .gitattributes               ← 二进制标记 + LF 归一（2026-10-02）
 ├── .gitignore                   ← 排除 bin/obj/__pycache__（2026-09-23）
 ├── .claude/                     ← settings.json（权限白名单）+ 2 条 hookify 规则（2026-09-23）
 ├── assets/
@@ -1099,11 +1347,17 @@ t2/T2Mod/
 
 ## 待办事项
 
-> **下次从这里继续**: 2026-09-26 一天做了 17 个提交（§20-§29）。
+> **下次从这里继续**: 2026-09-26 一天做了 17 个提交（§20-§33）。
 > ⚠️ **最近几轮的改动大多还没实机验证** —— 下次第一件事是**把下面那份清单一次性跑完**。
 
 ### ⭐ 下次第一件事：一次性实机验证（最近几轮都没测）
 
+0. **开测前先做两件事**（2026-10-02 加）：
+   * 上次启动（10-01）**T2Mod 是「已禁用」状态** —— 日志里
+     `Skipping loading mod T2Mod, it is set to disabled in settings`，
+     整份日志 0 条 `[T2Mod/...]`。**先在游戏里把它启用**。
+   * **重新部署一次**：当前部署的 DLL（09-26 20:20）里还带着已删除的临时诊断
+     `SpineTriggerTrace.cs`（见 §34），重新部署后 DLL 才与源码一致。
 1. **进商店**是否正常（§29 修的「卡池没有 Power 卡 → 商店黑屏」）
 2. **食指 17 张牌**的数值与效果（§28 按手工表重做，含易损/束缚/力量流失三个新能力）
    —— 尤其 **激流送葬**的伤害量（我按「每段 +7」实现 = 56，偏强，可能与本意不符）
@@ -1111,12 +1365,19 @@ t2/T2Mod/
 4. **选人界面立绘 / 顶栏图标 / 地图标记**是否变成「食指苦行者」；各能力与遗物图标
 5. 坤 / 乾 两张新卡（0 费 Power）是否正常：乾 → 本回合伤害 +2；坤 → 本回合受伤 -30%
 6. 书页斩 / 连页斩 / 装订 是否彻底消失（已按用户要求删除）
+7. **战斗动画**（§34）—— 每次攻击在三种动作间随机、且**不连着重复**；
+   被完全挡下时播「闪避 / 招架」。日志搜 `[T2Mod/Spine]`：
+   * `SetTrigger 补丁状态：prefixes=1` —— 补丁挂上了没
+   * `攻击动作随机到 ...` —— 触发名到底有没有来
 
 ### 待设计 / 待办
 - **10 张「装备」页待用户设计** —— 数据里剩下那些多依赖「指定 1 名友方角色」的同伴机制，
   StS2 无对应概念，硬凑就是瞎编（已实现乾 / 坤两张，同时也是修商店所必需）
-- **战斗中的角色形象仍是铁甲战士** —— `CustomVisualPath` 要的是 **Spine 骨架**
-  （`.json` + `.atlas` + `.png`）；静态姿态图替代不了。选人 / 顶栏 / 地图已换成食指苦行者
+- [x] ~~战斗中的角色形象仍是铁甲战士~~ —— **2026-09-26 已完成**，见 §30。
+  （旧描述「`CustomVisualPath` 要的是 `.json`+`.atlas`+`.png`」不准确：它收的是 `.tscn`，
+  且实际做法是覆写 `CreateCustomVisuals()` 在运行时构造，绕开了 `CustomVisualPath`。）
+- [x] **战斗动画：三种攻击随机 + 被完全格挡时「闪避 / 招架」** —— **2026-09-26 代码完成**，见 §34。
+  ⚠️ **尚未实机验证**
 - 商店的能力槽目前只会刷出乾 / 坤（池里仅这两张 Power）
 - 流血流派还没有自己的专属遗物与美术
 

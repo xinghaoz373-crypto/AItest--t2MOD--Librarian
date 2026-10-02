@@ -40,10 +40,20 @@ JOBS = [
     ("char_icon_librarian_outline",   "char_icon_librarian_outline",   "icon"),
 ]
 
+# ── 素材根目录 ────────────────────────────────────────────────────────
+# ⚠️ 2026-09-26：素材曾经散在桌面根目录（`Desktop/战斗书页图片/`、`Desktop/食指苦行者SD/`），
+#    后来被整体收进「请阅读00---t2MOD开发/」。下面统一从一个根派生，
+#    **下次再搬素材只需要改 MATERIALS 这一行**，别再写死一堆绝对路径。
+#    换机器时用环境变量 T2MOD_DESKTOP 覆盖（默认是作者本机的桌面）：
+#      set T2MOD_DESKTOP=D:\somewhere     （cmd）
+#      $env:T2MOD_DESKTOP="D:\somewhere"  （PowerShell）
+DESKTOP = os.environ.get("T2MOD_DESKTOP", "C:/Users/Administrator/Desktop")
+MATERIALS = DESKTOP + "/请阅读00---t2MOD开发"
+
 # ── 图书馆书页卡面（412 张）────────────────────────────────────────────
-# 源图是抓取数据（424 张 PNG），放在**项目外面**的本地目录，不进版本库；
+# 源图是抓取数据（426 张 PNG），放在**项目外面**的本地目录，不进版本库；
 # 生成物也单独放 assets/lor/ 便于整体忽略（合计约 42MB，不适合进 git）。
-LOR_DIR = "C:/Users/Administrator/Desktop/战斗书页图片/友方书页"
+LOR_DIR = MATERIALS + "/战斗书页图片/友方书页"
 LOR_CSV = LOR_DIR + "/_索引.csv"
 LOR_OUT = os.path.join(ASSETS, "lor")
 
@@ -51,9 +61,53 @@ LOR_OUT = os.path.join(ASSETS, "lor")
 # 这些是**精挑细选**的少量素材（10 个状态图标 + 3 张通用页），体积小，
 # 所以生成物照旧放 assets/ 并**进版本库**（与上面 412 张批量卡面区别对待）。
 # 图标多为 128×128 正方形，正是能力图标要的尺寸，所以用 "icon" 模式**原样打包不缩放**。
-EFF_DIR = "C:/Users/Administrator/Desktop/战斗书页图片/效果图标"
-PAGE_DIR = "C:/Users/Administrator/Desktop/战斗书页图片/友方书页"
-SD_DIR = "C:/Users/Administrator/Desktop/食指苦行者SD"   # 食指苦行者姿态图 + 用户挑的图标
+EFF_DIR = MATERIALS + "/战斗书页图片/效果图标"
+PAGE_DIR = MATERIALS + "/战斗书页图片/友方书页"
+SD_DIR = MATERIALS + "/食指苦行者SD"     # 食指苦行者姿态图（+ Spine 骨架见 spine/）
+
+# ── Spine 骨架（食指苦行者 SD）──────────────────────────────────────────
+# 由 SD_DIR/spine/tools/gen_spine.py 生成。三份文件进包：
+#   index_ascetic.ctex        图集页（游戏只认 .ctex，raw png 加载器被剥了）
+#   animations/index_ascetic.spine-json   骨架。**扩展名必须是 .spine-json**
+#       —— spine-godot 的 SpineSkeletonFileResourceFormatLoader 只认
+#       .skel/.spskel/.json/.spjson/.spine-json，而 .spskel 要的是 Spine 二进制，
+#       我们是从 JSON 生成的，所以走 .spine-json 这条（社区也确认过这个改名技巧）。
+#   animations/index_ascetic.atlas        图集文本。用 .game.atlas 那份 ——
+#       它的页名被改成了 index_ascetic.ctex（spine-godot 按页名在同目录找纹理）。
+#       普通那份页名是 .png，留给 spine/tools 的预览页用，别混。
+SPINE_DIR = SD_DIR + "/spine"
+SPINE_NAME = "index_ascetic"
+
+
+def spine_files() -> list[tuple[str, bytes]]:
+    """把 Spine 三件套读出来准备进包。缺文件就**响亮报错**，不静默跳过。
+
+    ⚠️ 图集页 **必须和 .atlas 放在同一个目录**（这里是 mod/animations/）：
+    spine-godot 的 `GodotSpineTextureLoader::load` 是按「atlas 的所在目录 + 页名」
+    去找纹理的。放错目录不会报错退出，而是打印
+    `Can't load texture: "res:///…"` 然后拿到空纹理 —— **渲染时直接段错误闪退**。
+    （实测踩过：2026-09-26，图集页原本放在 mod/ 根目录。）
+    """
+    jobs = [("mod/animations/%s.ctex" % SPINE_NAME, "%s.png" % SPINE_NAME, "图集页"),
+            ("mod/animations/%s.spine-json" % SPINE_NAME,
+             "%s.json" % SPINE_NAME, "骨架"),
+            ("mod/animations/%s.atlas" % SPINE_NAME,
+             "%s.game.atlas" % SPINE_NAME, "图集文本")]
+    out = []
+    for in_pck, src_name, label in jobs:
+        src = os.path.join(SPINE_DIR, src_name)
+        if not os.path.exists(src):
+            raise SystemExit(f"缺 Spine 资源（{label}）：{src}\n"
+                             f"  先跑 py \"{SPINE_DIR}/tools/gen_spine.py\"")
+        if in_pck.endswith(".ctex"):
+            with Image.open(src) as im:
+                blob = build_ctex(im.convert("RGBA"))
+        else:
+            with open(src, "rb") as f:
+                blob = f.read()
+        out.append((in_pck, blob))
+        print(f"spine {label}: {in_pck}  {len(blob)}B")
+    return out
 
 ICON_JOBS = [
     # (源文件名（绝对路径）, 输出前缀, 模式)
@@ -66,13 +120,25 @@ ICON_JOBS = [
     (f"{EFF_DIR}/力量.png",         "eff_strength",         "icon"),  # 力量流失 / 临时力量（能力）
     (f"{EFF_DIR}/忍耐.png",         "eff_endurance",        "icon"),  # 临时敏捷（能力）
     (f"{EFF_DIR}/解禁中…….png",     "eff_locked",           "icon"),  # 未解禁（提示状态）
+    # 生成卡用的图书馆机制（2026-09-26 加，见 Powers/LorPowers.cs）
+    (f"{EFF_DIR}/流血.png",         "eff_bleed",            "icon"),  # 流血
+    (f"{EFF_DIR}/烧伤.png",         "eff_burn",             "icon"),  # 烧伤
+    (f"{EFF_DIR}/充能.png",         "eff_charge",           "icon"),  # 充能（纯计数）
+    (f"{EFF_DIR}/混乱.png",         "eff_stagger",          "icon"),  # 混乱
+    (f"{EFF_DIR}/烟气.png",         "eff_smoke",            "icon"),  # 烟气
+    (f"{EFF_DIR}/震颤.png",         "eff_tremor",           "icon"),  # 震颤（纯计数）
+    (f"{EFF_DIR}/守护.png",         "eff_guard",            "icon"),  # 守护（受到伤害 -N）
+    (f"{EFF_DIR}/妖灵.png",         "eff_spirit",           "icon"),  # 妖灵（流血+烧伤合一）
+    (f"{EFF_DIR}/腐蚀.png",         "eff_corrosion",        "icon"),  # 腐蚀（受伤时额外掉血+混乱）
     (f"{EFF_DIR}/指令遗物.png",     "relic_directive",      "icon_alpha"),  # 遗物「指令」（用户提供的食指徽记：食指手势＋蓝花＋月牙）
     # 没有专属插画的卡（司书/指示威的基础牌与几张手写牌）→ 用图书馆的通用低阶页
-    # ⚠️ 用户指定的映射**与文件名相反**（按视觉选，不按取名）：
-    #   攻击 → 轻微招架.png（武器交击迸火星那张）
-    #   防御 → 轻微攻击.png（突刺那张）
-    (f"{PAGE_DIR}/轻微招架.png",    "card_generic_attack",  "card_native"),
-    (f"{PAGE_DIR}/轻微攻击.png",    "card_generic_defend",  "card_native"),
+    # ⚠️ **按文件名对应，不要对调**（2026-09-26 用户实机指出：对调后攻击/防御图是反的）。
+    #   轻微攻击.png = 单人突刺 → 攻击牌
+    #   轻微招架.png = 双刃交击迸火星 → 防御牌
+    # 历史：这里曾写成对调，并附了一条"用户指定按视觉选、与文件名相反"的注释 ——
+    # 那条注释是错的（且带着它会让后来的人再翻回去一次），已删除。
+    (f"{PAGE_DIR}/轻微攻击.png",    "card_generic_attack",  "card_native"),
+    (f"{PAGE_DIR}/轻微招架.png",    "card_generic_defend",  "card_native"),
     # 卡面用 card_fit：徽记近正方形（720×706），cover_crop 会切掉约 22% 高度
     # （把顶部的花或底部的月牙切没），改成就地缩进去、两侧补透明。
     (f"{EFF_DIR}/指令遗物.png",     "aegis_card",           "card_fit_alpha"),
@@ -313,6 +379,8 @@ def main():
 
     if bulk:
         print(f"card_raw 批量卡面: {bulk} 张, 合计 {bulk_bytes / 1048576:.1f} MB")
+
+    files.extend(spine_files())
 
     pck = build_pck(files)
     with open(PCK_PATH, "wb") as f:

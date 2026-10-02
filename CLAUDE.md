@@ -355,8 +355,10 @@ Cards/                     9 张手写卡：ContinuousSlash / OminousForce / Cal
                            + 司书 5 张：StrikeLibrarian / DefendLibrarian（Basic 底牌）
                              + PageSlash / ChainPages / BindTome（Common，充奖励池）
 Cards/Generated/           ⚙️ 由 tools/gen_cards.py 生成，**不要手改**：
-                           LorPage.cs（手写的共同基类）+ Pages_*.cs（412 张）+ LorPageRegistry.cs
-Characters/                大混池 LibrarianCardPool（412 + 5 张）
+                           LorPage.cs（手写的共同基类）+ Pages_*.cs（**395 张**）+ LorPageRegistry.cs
+                           ⚠️ 生成数不是 412 —— 17 张食指示威被 SKIP_IDS 移出、改手写
+Characters/                大混池 LibrarianCardPool（395 张生成卡 + 手写卡）
+                           IndexAsceticVisuals.cs —— **战斗形象**：运行时构造 Spine 骨架（§30）
                            LibrarianCharacter（第一个跑通的司书，已隐藏，留作对照）
                            LibrarianFactionBase（流派基类）+ Factions/{Bleed,Index}Faction
                            LibrarianSelectEntry（**纯代码**搭的流派选择界面）
@@ -364,6 +366,9 @@ Characters/                大混池 LibrarianCardPool（412 + 5 张）
 Relics/ContinuousSlashRelic.cs  商店遗物
 assets/                    源图 + 生成的 .png/.ctex
 tools/gen_cards.py         图书馆书页 CSV → Cards/Generated/*.cs
+                           ⚠️ **默认 --portrait 是 percard**；改回 reuse 会把 395 张卡面
+                           全部退成循环复用那 4 张图，而且静默成功
+tools/export_card_table.py 生成卡 → 桌面 Excel（与 gen_cards 共用 build_cards，数值不会脱节）
 tools/build_ctex_pck.py    assets → .ctex → T2Mod.pck
 DESIGN_FACTIONS.md         流派名册：机制统计、各流派完整牌单、数值映射规则
 ```
@@ -563,26 +568,57 @@ public class MyCardPool : CardPoolModel
   4 回合打赢 `TOADPOLES_WEAK`、**战斗后卡牌奖励正常出牌并选走**、存档正常写入。
   「实机验证司书」这个长期阻塞项**关闭**。
   仍未覆盖：通关/死亡软锁、存档**读回**、多人模式、卡面实战观感
-- [x] **⭐ 流派系统原型**（2026-09-26，§23）。大混池 412 张 + 纯代码选人界面 + 奖励守门，
+- [x] **⭐ 流派系统原型**（2026-09-26，§23）。大混池 + 纯代码选人界面 + 奖励守门，
   全部实机验证通过：条目注册、流派界面渲染并可点、开局是对应流派、无任何异常、两次奖励都被守门处理。
   - [x] **阶段 4 卡图管线**（同日完成，见下）
   - 未覆盖验证：多人模式、通关/死亡软锁、存档读回
 - [x] **食指示威 17 张牌按手工表重做**（§28）—— 含机制特效 + 3 个新能力（易损/束缚/力量流失）。
   ⚠️ **尚未实机验证**
-- [x] **卡图管线** —— 412 张书页图 → `.ctex` → 44MB `.pck`；预检「412 个卡类 ↔ 412 张卡面」全对应
+- [x] **卡图管线** —— 书页图 → `.ctex` → `.pck`；预检「卡类 ↔ 卡面」全对应
 - [x] **图标全部接上真实素材** +「未解禁」状态 + 删掉 3 张充池卡（书页斩/连页斩/装订）
 - [x] **修「进商店黑屏」**（§29）—— 卡池补 Power 卡（乾 / 坤）。⚠️ **尚未实机验证**
 - [ ] **⭐ 下次第一件事：把下面这批一次性跑完实机**（最近几轮的改动都还没测）：
+  ⚠️ **开测前先做两件事**（2026-10-02）：
+  * 上次启动（10-01）**T2Mod 是「已禁用」状态**（日志 `Skipping loading mod T2Mod,
+    it is set to disabled in settings`，整份日志 0 条 `[T2Mod/...]`）——**先在游戏里启用**。
+  * **重新部署一次**：当前部署的 DLL（09-26 20:20）里还带着已删除的临时诊断
+    `SpineTriggerTrace.cs`（§34），重新部署后 DLL 才与源码一致。
   1. **进商店**是否正常（§29 的修复）
   2. 食指 17 张牌的**数值与效果**（§28，尤其激流送葬的伤害量）
   3. **未解禁**状态是否出现 / 拿到剑刃解放后消失；三张受限牌是否变灰
   4. **选人界面立绘 / 顶栏图标 / 地图标记**是否变成食指苦行者；各能力与遗物图标
   5. 书页斩 / 连页斩 / 装订 是否彻底消失
+  6. **生成卡的新数值与效果**（§31）—— 315/395 张带了效果，重点看：
+     中位是否落在 8/10/16/22 附近；带**流血**的卡打人时自己掉血是否**一次一次**；
+     **流血/烧伤**的层数是否按 ×0.7 / ×0.5 一层层衰减（不是瞬间清零）
+  7. **拼点**（交锋/清算 18 张，§31）—— 群体攻击时**每个敌人独立判定**；
+     日志搜 `[T2Mod/Clash]` 应逐目标列出胜负；拼赢的敌人回合应跳过攻击
+  8. **妖灵 / 腐蚀**（§31）—— 腐蚀的额外伤害有没有**递归**（掉血应该只掉一次）
+  9. **奖励守门的两处修复**（§32）—— 食指流派的奖励里应该开始出现
+     手写的 17 张与 `rnfmabj` 那批（「指令接收-Ⅱ」等）
+  10. **战斗动画**（§34）—— 每次攻击在三种动作间随机、且**不连着重复**；
+      被完全挡下时播「闪避 / 招架」。日志搜 `[T2Mod/Spine]`：
+      `SetTrigger 补丁状态：prefixes=1`（补丁挂上了没）+ `攻击动作随机到 …`（触发来了没）
+- [x] **巨大扭蛋卡死已定位并修复**（§33）—— 根因是**基础牌没有 `CardTag`**：
+  原版 `LargeCapsule.AfterObtained` 用 `.First(c => c.Rarity == Basic && c.Tags.Contains(CardTag.Strike))`
+  反查玩家的打击牌，`First` 找不到就抛异常、被 Godot 的 `Callable` 边界吞掉 →
+  **能操作但流程走不下去**。已给四类基础牌补上标签。⚠️ **尚未实机验证。**
+  ⛔ 写法：BaseLib 把 `CanonicalTags` 密封了，必须用 `WithTags(...)`，覆写会编译不过。
+  ⚠️ 这只是**已知会炸的那一处**；别的原版功能按别的 `CardTag` 反查时可能还有同类雷
+  —— **新加自定义基础牌时先想清楚它该带哪些 `CardTag`**。
 - [ ] **10 张「装备」页待设计** —— 数据里剩下那些多依赖「指定 1 名友方角色」的同伴机制，
   StS2 无对应概念，需用户给设计（已实现乾 / 坤两张）
 - [ ] 商店的能力槽目前只会刷出乾 / 坤（池里仅这两张 Power），需要的话再补几张
-- [ ] **战斗中的角色形象仍是铁甲战士** —— `CustomVisualPath` 要的是 **Spine 骨架**
-  （`.json` + `.atlas` + `.png`），静态姿态图替代不了；选人 / 顶栏 / 地图已换
+- [x] **战斗形象已换成食指苦行者 Spine 骨架**（2026-09-26，见 DEVELOPMENT_LOG §30）。
+  ⚠️ 旧描述「`CustomVisualPath` 要的是 `.json`+`.atlas`+`.png`」**是错的**：
+  它收的是一个 `.tscn` 场景，而**我们根本没走它** —— 改成了覆写
+  `LibrarianFactionBase.CreateCustomVisuals()`，在 C# 里运行时构造 Spine 资源
+  （`Characters/IndexAsceticVisuals.cs`）。也**不需要 Godot 编辑器** ——
+  发布版里导入插件已被剥掉，但 `load_from_file`/`load_from_atlas_file` 运行时可调。
+- [x] **战斗动画：三种攻击随机 + 被完全格挡时「闪避 / 招架」**（2026-09-26，见 §34）。
+  覆写 `LibrarianFactionBase.GenerateAnimator` 接状态机；两个 Harmony 补丁
+  （`RandomAttackPatch` 改触发名 / `BlockedReactionPatch` 补游戏没发的受击事件）。
+  ⚠️ **尚未实机验证**
 - [ ] **（独立项）编译期/运行期 BaseLib 版本对齐** —— `.csproj` 引用 3.3.5，游戏实际加载 **3.4.7**
 - [ ] 扩流派 —— 目前只有「流血」「食指」；加流派 = 写一个 `LibrarianFactionBase` 子类
   + 往 `LibrarianFactions.All` 加一行（**先看生成器打印的标签密度**）
