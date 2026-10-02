@@ -44,11 +44,14 @@
 
 1. 先安装 **BaseLib ≥ 3.3.5**（NuGet 包 `Alchyr.Sts2.BaseLib`）—— 本模组依赖它
 2. 到 [Releases](../../releases) 下载最新的 `T2Mod-vX.Y.Z.zip`
-3. 解压到游戏的 `Mods\T2Mod\` 目录，**确保解开后该目录里直接就是这三个文件**：
+3. 把压缩包**整个解压到游戏的 `Mods\` 目录**下（zip 里已经带好了 `T2Mod/` 这一层，
+   直接解压即可，不用手动改名）。装好后结构应当是这样：
    ```
-   T2Mod.dll
-   T2Mod.json
-   T2Mod.pck
+   Mods\
+   └── T2Mod\
+       ├── T2Mod.dll
+       ├── T2Mod.json
+       └── T2Mod.pck
    ```
 4. 启动游戏
 
@@ -60,7 +63,9 @@
 | Linux | `~/.local/share/Steam/steamapps/common/Slay the Spire 2/Mods/T2Mod/` |
 | macOS | `~/Library/Application Support/Steam/steamapps/common/Slay the Spire 2/SlayTheSpire2.app/Contents/Resources/Mods/T2Mod/` |
 
-> ⛔ **不要**把 zip 直接丢进 `Mods\` 让它解压 —— 目录层级不对会加载失败。
+> ⚠️ **嵌套层级是常见的翻车点**：`T2Mod.json` 必须直接位于 `Mods\T2Mod\` 下。
+> 如果解开后变成了 `Mods\T2Mod\T2Mod\T2Mod.json`，模组不会被加载。
+>
 > 另外 STS2 **不支持热重载**：每次换版本都必须**完全退出游戏**再启动，
 > 退回主菜单不算退出（进程还在，文件被占用）。
 
