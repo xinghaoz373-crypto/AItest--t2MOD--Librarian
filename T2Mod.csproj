@@ -14,11 +14,73 @@
     <ProcessArchitecture>$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture)</ProcessArchitecture>
 
     <SteamAppName>Slay the Spire 2</SteamAppName>
+  </PropertyGroup>
 
-    <SteamCommonDir Condition="'$(IsWindows)' == 'True'">D:\SteamLibrary\steamapps\common\$(SteamAppName)</SteamCommonDir>
-    <SteamCommonDir Condition="'$(IsMacOS)' == 'True'">$(HOME)/Library/Application Support/Steam/steamapps/common/$(SteamAppName)</SteamCommonDir>
-    <SteamCommonDir Condition="'$(IsLinux)' == 'True'">$(HOME)/.local/share/Steam/steamapps/common/$(SteamAppName)</SteamCommonDir>
+  <!-- ══════════════════════════════════════════════════════════════════════
+       定位《Slay the Spire 2》安装目录
 
+       优先级：显式指定 > Steam 库扫描 > 常见默认路径。
+         1. dotnet build -p:SteamCommonDir="…"  或环境变量 STEAM_COMMON_DIR
+         2. 扫 Steam 的 libraryfolders.vdf —— 游戏常常装在非默认库
+            （本机就是 C:\Program Files (x86)\Steam 之外还有 D:\SteamLibrary）
+         3. 默认安装位置兜底
+
+       ⚠️ 必须全部在**评估阶段**算完：<Reference> 的 HintPath 在 Target 跑之前
+          就已解析，所以这里不能用 Target，只能靠属性函数。
+       ⚠️ vdf 每行形如   "path"		"D:\\SteamLibrary"（反斜杠双写），
+          下面用正则把所有 path 值抽成一个 `;` 分隔串，再逐个 Exists() 试。
+
+       都失败时由文件末尾的 VerifyGamePath 报一条可操作的错误。
+       ══════════════════════════════════════════════════════════════════════ -->
+  <PropertyGroup>
+    <!-- 1) 显式覆盖 -->
+    <SteamCommonDir Condition="'$(SteamCommonDir)' == ''">$(STEAM_COMMON_DIR)</SteamCommonDir>
+
+    <!-- 非 Windows：路径无歧义，直接给 -->
+    <SteamCommonDir Condition="'$(SteamCommonDir)' == '' And '$(IsMacOS)' == 'True'">$(HOME)/Library/Application Support/Steam/steamapps/common/$(SteamAppName)</SteamCommonDir>
+    <SteamCommonDir Condition="'$(SteamCommonDir)' == '' And '$(IsLinux)' == 'True'">$(HOME)/.local/share/Steam/steamapps/common/$(SteamAppName)</SteamCommonDir>
+
+    <!-- 2) Windows：先找 Steam 主目录（默认位置 + 注册表两处） -->
+    <_SteamPfx86 Condition="'$(SteamCommonDir)' == '' And '$(IsWindows)' == 'True'">$([System.Environment]::GetEnvironmentVariable('ProgramFiles(x86)'))\Steam</_SteamPfx86>
+    <_SteamPf    Condition="'$(SteamCommonDir)' == '' And '$(IsWindows)' == 'True'">$([System.Environment]::GetEnvironmentVariable('ProgramFiles'))\Steam</_SteamPf>
+    <_SteamReg   Condition="'$(SteamCommonDir)' == '' And '$(IsWindows)' == 'True'">$([MSBuild]::GetRegistryValueFromView('HKEY_CURRENT_USER\Software\Valve\Steam', 'SteamPath', '', RegistryView.Registry32, RegistryView.Registry64, RegistryView.Default))</_SteamReg>
+    <_SteamReg   Condition="'$(_SteamReg)' == '' And '$(SteamCommonDir)' == '' And '$(IsWindows)' == 'True'">$([MSBuild]::GetRegistryValueFromView('HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Valve\Steam', 'InstallPath', '', RegistryView.Registry32, RegistryView.Registry64, RegistryView.Default))</_SteamReg>
+
+    <!-- 3) 读入 libraryfolders.vdf —— 只读**第一份存在的**。
+            一份 vdf 就列全了所有库，多读几份只会让同一个路径重复出现在列表里、
+            白白占掉下面 6 个槽位。 -->
+    <_VdfText Condition="'$(IsWindows)' == 'True' And Exists('$(_SteamPfx86)\steamapps\libraryfolders.vdf')">$([System.IO.File]::ReadAllText('$(_SteamPfx86)\steamapps\libraryfolders.vdf'))</_VdfText>
+    <_VdfText Condition="'$(_VdfText)' == '' And '$(IsWindows)' == 'True' And Exists('$(_SteamPf)\steamapps\libraryfolders.vdf')">$([System.IO.File]::ReadAllText('$(_SteamPf)\steamapps\libraryfolders.vdf'))</_VdfText>
+    <_VdfText Condition="'$(_VdfText)' == '' And '$(IsWindows)' == 'True' And Exists('$(_SteamReg)\steamapps\libraryfolders.vdf')">$([System.IO.File]::ReadAllText('$(_SteamReg)\steamapps\libraryfolders.vdf'))</_VdfText>
+
+    <!-- 4) 抽出全部 "path" 值：匹配整行则留下路径，其余字符一律替换成 ';'，
+            再把连续 ';' 折叠、去掉首尾 —— 得到干净的 `;` 分隔库列表。 -->
+    <_LibRaw>$([System.Text.RegularExpressions.Regex]::Replace('$(_VdfText)', '"path"\s+"([^"]+)"|[\s\S]', '$1;'))</_LibRaw>
+    <_LibList>$([System.String]::Copy($([System.Text.RegularExpressions.Regex]::Replace('$(_LibRaw)', ';+', ';'))).Trim(';'))</_LibList>
+
+    <!-- 5) 逐个库试。取前 6 个足够（再多库的情况极罕见）。
+            末尾补 6 个 ';' 是**必需的**：Split 越界会让 MSBuild 直接抛 MSB4184，
+            补齐后不足 6 个库时多出来的槽位是空串，由下面的 != '' 挡掉。
+            Replace('\\','\') 把 vdf 里双写的反斜杠还原。 -->
+    <_Lib0>$([System.String]::Copy('$(_LibList);;;;;;').Split(';')[0].Replace('\\','\'))</_Lib0>
+    <_Lib1>$([System.String]::Copy('$(_LibList);;;;;;').Split(';')[1].Replace('\\','\'))</_Lib1>
+    <_Lib2>$([System.String]::Copy('$(_LibList);;;;;;').Split(';')[2].Replace('\\','\'))</_Lib2>
+    <_Lib3>$([System.String]::Copy('$(_LibList);;;;;;').Split(';')[3].Replace('\\','\'))</_Lib3>
+    <_Lib4>$([System.String]::Copy('$(_LibList);;;;;;').Split(';')[4].Replace('\\','\'))</_Lib4>
+    <_Lib5>$([System.String]::Copy('$(_LibList);;;;;;').Split(';')[5].Replace('\\','\'))</_Lib5>
+
+    <SteamCommonDir Condition="'$(SteamCommonDir)' == '' And '$(_Lib0)' != '' And Exists('$(_Lib0)\steamapps\common\$(SteamAppName)')">$(_Lib0)\steamapps\common\$(SteamAppName)</SteamCommonDir>
+    <SteamCommonDir Condition="'$(SteamCommonDir)' == '' And '$(_Lib1)' != '' And Exists('$(_Lib1)\steamapps\common\$(SteamAppName)')">$(_Lib1)\steamapps\common\$(SteamAppName)</SteamCommonDir>
+    <SteamCommonDir Condition="'$(SteamCommonDir)' == '' And '$(_Lib2)' != '' And Exists('$(_Lib2)\steamapps\common\$(SteamAppName)')">$(_Lib2)\steamapps\common\$(SteamAppName)</SteamCommonDir>
+    <SteamCommonDir Condition="'$(SteamCommonDir)' == '' And '$(_Lib3)' != '' And Exists('$(_Lib3)\steamapps\common\$(SteamAppName)')">$(_Lib3)\steamapps\common\$(SteamAppName)</SteamCommonDir>
+    <SteamCommonDir Condition="'$(SteamCommonDir)' == '' And '$(_Lib4)' != '' And Exists('$(_Lib4)\steamapps\common\$(SteamAppName)')">$(_Lib4)\steamapps\common\$(SteamAppName)</SteamCommonDir>
+    <SteamCommonDir Condition="'$(SteamCommonDir)' == '' And '$(_Lib5)' != '' And Exists('$(_Lib5)\steamapps\common\$(SteamAppName)')">$(_Lib5)\steamapps\common\$(SteamAppName)</SteamCommonDir>
+
+    <!-- 6) 兜底：Steam 主目录本身（vdf 缺失时） -->
+    <SteamCommonDir Condition="'$(SteamCommonDir)' == '' And '$(IsWindows)' == 'True' And Exists('$(_SteamPfx86)\steamapps\common\$(SteamAppName)')">$(_SteamPfx86)\steamapps\common\$(SteamAppName)</SteamCommonDir>
+    <SteamCommonDir Condition="'$(SteamCommonDir)' == '' And '$(IsWindows)' == 'True' And Exists('$(_SteamPf)\steamapps\common\$(SteamAppName)')">$(_SteamPf)\steamapps\common\$(SteamAppName)</SteamCommonDir>
+
+    <!-- 平台相关的托管程序集子目录 -->
     <SteamManagedDir Condition="'$(IsWindows)' == 'True'">$(SteamCommonDir)\data_sts2_windows_x86_64</SteamManagedDir>
     <SteamManagedDir Condition="'$(IsLinux)' == 'True'">$(SteamCommonDir)/data_sts2_linuxbsd_x86_64</SteamManagedDir>
     <SteamManagedDir Condition="'$(IsMacOS)' == 'True' and '$(ProcessArchitecture)' == 'Arm64'">$(SteamCommonDir)/SlayTheSpire2.app/Contents/Resources/data_sts2_macos_arm64</SteamManagedDir>
@@ -50,5 +112,13 @@
   <ItemGroup>
     <PackageReference Include="Alchyr.Sts2.BaseLib" Version="3.3.5" />
   </ItemGroup>
+
+  <!-- 自动探测失败时给出可操作的提示，而不是让四个 Reference 静默失效、
+       最后抛一堆看不懂的「找不到类型」编译错误。 -->
+  <Target Name="VerifyGamePath" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(SteamManagedDir)/sts2.dll')"
+           Code="T2MOD001"
+           Text="找不到游戏程序集 sts2.dll。&#10;&#10;  期望位置：$(SteamManagedDir)&#10;&#10;  自动探测没能定位《Slay the Spire 2》。请显式指定游戏安装目录，二选一：&#10;&#10;    dotnet build -p:SteamCommonDir=&quot;E:\SteamLibrary\steamapps\common\Slay the Spire 2&quot;&#10;&#10;    设置环境变量 STEAM_COMMON_DIR 指向同一目录&#10;" />
+  </Target>
 
 </Project>

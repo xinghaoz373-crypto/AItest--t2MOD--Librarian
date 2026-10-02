@@ -1,8 +1,8 @@
 {
   "id": "T2Mod",
   "name": "T2Mod",
-  "author": "Administrator",
-  "description": "T2Mod - 自定义卡牌模组：连续切割、不祥之力、平心静气、克隆复制，商店遗物「连续切割」，及可玩角色「司书」",
+  "author": "xinghaoz373-crypto",
+  "description": "T2Mod - 以《废墟图书馆》为主题的卡牌模组：可玩角色「司书」（开局选流派：流血／食指）、412 张书页卡牌、无色卡牌与商店遗物。",
   "version": "v0.7.0",
   "has_pck": true,
   "has_dll": true,

@@ -1,0 +1,16 @@
+# 默认按文本处理，仓库内统一用 LF（本机 git 若开了 core.autocrlf 也不会污染）
+* text=auto eol=lf
+
+# 批处理按 Windows 惯例保留 CRLF
+*.bat text eol=crlf
+
+# 二进制素材 —— 明确标出来，免得 GitHub / git diff 试图按文本比对
+*.png   binary
+*.ctex  binary
+*.pck   binary
+*.dll   binary
+*.ico   binary
+
+# 这两个由工具生成，diff 没有意义（Cards/Generated 下的 .cs 仍然保留 diff，
+# 因为它们是可读的源码，改动需要能看出来）
+*.xlsx  binary
