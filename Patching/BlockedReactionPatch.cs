@@ -18,7 +18,7 @@ namespace T2Mod.Patching;
 /// 所以这不是"把受击动画换成闪避"，而是"补一个游戏没给的事件"。
 ///
 /// 为什么挂在 <c>Creature.LoseHpInternal</c>：
-/// 它的返回值 <c>DamageResult.UnblockedDamage = currentHp - CurrentHp</c>
+/// 它的返回值 <c>HpLossResult.hpLost = currentHp - CurrentHp</c>
 /// 就是**实际掉的血**（已经过格挡结算和上下限钳制），比自己去猜"挡没挡住"精确。
 /// 掉血为 0 ⇒ 这一下被挡下或闪开了。
 /// 同一条路径上游戏自己算的 <c>WasFullyBlocked</c> 只是它的一个判定，
@@ -40,10 +40,10 @@ internal static class IndexReactionVariants
 [HarmonyPatch(typeof(Creature), nameof(Creature.LoseHpInternal))]
 internal static class BlockedReactionPatch
 {
-    private static void Postfix(Creature __instance, DamageResult __result)
+    private static void Postfix(Creature __instance, bool dryRun, HpLossResult __result)
     {
-        if (!__instance.IsPlayer) return;
-        if (__result.UnblockedDamage > 0) return;      // 真掉血了 → 走正常的受击流程
+        if (dryRun || !__instance.IsPlayer) return;
+        if (__result.hpLost > 0) return;      // 真掉血了 → 走正常的受击流程
 
         // 作用域：只有我们自己的角色。其它角色/模组的 animator 没有这两个触发名，
         // 发过去也只是 CallTrigger 返回 null 什么都不会发生，但显式判断更清楚。

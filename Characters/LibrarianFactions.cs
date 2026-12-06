@@ -19,6 +19,7 @@ public static class LibrarianFactions
     {
         () => ModelDb.Character<Factions.BleedFaction>(),
         () => ModelDb.Character<Factions.IndexFaction>(),
+        () => ModelDb.Character<Factions.CustomFaction>(),
     };
 
     /// <summary>默认流派（玩家还没点之前先顶上，避免 <c>SelectedCharacter == null</c>）。</summary>

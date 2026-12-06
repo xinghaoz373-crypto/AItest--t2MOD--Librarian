@@ -1,5 +1,7 @@
 # 司书流派名册（草案）
 
+v1.0.0 的实装数值和触发以 tools/gen_cards.py、tools/page_rules.py 与游戏牌面为准。下文留作旧版流派资料。
+
 > 数据来源：`C:/Users/Administrator/Desktop/战斗书页图片/友方书页/_索引.csv`
 > Library of Ruina 战斗书页抓取数据，共 **424** 张，与同目录 424 张图片一一对应。
 

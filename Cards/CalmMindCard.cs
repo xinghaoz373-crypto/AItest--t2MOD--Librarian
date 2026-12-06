@@ -1,10 +1,8 @@
 using System.Linq;
 using BaseLib.Abstracts;
 using BaseLib.Utils;
-using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.CardPools;
@@ -22,12 +20,13 @@ public class CalmMindCard : ConstructedCardModel
     public CalmMindCard()
         : base(0, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy, false, false)
     {
-        WithDamage(5, 2);       // 基础 5 点伤害，升级 +2 = 7
+        WithDamage(5, 2);
+        WithVar("NextDraw", 1, 1);
     }
 
     public override List<(string, string)> Localization => new CardLoc(
         Title: "平心静气",
-        Description: "#造成 !D! 点伤害。\n选择丢弃一张牌。\n下回合抽 2 张牌。"
+        Description: "#造成 !D! 点伤害。\n随机弃置一张牌。\n下回合额外抽 {NextDraw} 张牌。"
     );
 
     /// <summary>卡面（横版 .ctex）。</summary>
@@ -41,28 +40,20 @@ public class CalmMindCard : ConstructedCardModel
             .Targeting(cardPlay.Target!)
             .Execute(choiceContext);
 
-        if (Owner is not Player player)
-            return;
-
-        // 2. 从手牌选择 1 张丢弃（返回 IEnumerable，取第一张）
-        var card = (await CardSelectCmd.FromHandForDiscard(
-            choiceContext,
-            player,
-            new CardSelectorPrefs(CardSelectorPrefs.DiscardSelectionPrompt, 1),
-            null,
-            this
-        )).FirstOrDefault();
-
-        if (card != null)
+        var hand = Owner.PlayerCombatState?.Hand.Cards.Where(card => card != this).ToArray() ?? [];
+        if (hand.Length > 0)
         {
-            await CardCmd.Discard(choiceContext, card);
+            var discarded = Owner.RunState.Rng.CombatCardGeneration.NextItem(hand);
+            if (discarded != null)
+                await CardCmd.Discard(choiceContext, discarded);
         }
 
-        // 3. 下回合抽 2 张
+        // 按牌面预约下回合抽牌。
         await PowerCmd.Apply<DrawCardsNextTurnPower>(
             choiceContext, Owner.Creature,
-            2,
+            DynamicVars["NextDraw"].IntValue,
             Owner.Creature, this, false
         );
+        await PageCombat.GainEmotion(choiceContext, this);
     }
 }

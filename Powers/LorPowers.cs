@@ -13,24 +13,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 namespace T2Mod.Powers;
 
 // ════════════════════════════════════════════════════════════════════════════
-// 图书馆机制在 StS2 里的落地。
-//
-// 这些能力由 `tools/gen_cards.py` 的标签映射表挂到生成卡上（见该脚本的
-// `SPECIAL_EFFECTS`）。设计经用户逐条确认（2026-09-26）：
-//
-//   守护  受到伤害 -N                    —— 加法减伤，是「易损」的反号
-//   流血  攻击时受到 N 点伤害，层数 ×0.7  —— 不是回合结束（那才是烧伤）
-//   烧伤  回合结束受到 N 点伤害，层数 ×0.5
-//   烟气  每层受到的伤害 +10%，上限 9 层；回合结束 -1；满 9 层时给 1 力量（本回合）
-//   混乱  层数 ≥ 目标当前血量时眩晕
-//   充能  纯计数（上限 10）—— 效果待定，用户要求先只做层数
-//   震颤  纯计数 —— 按用户要求暂时不做效果
-//   妖灵  流血+烧伤合一（造成伤害后受伤 + 回合结束受伤），层数回合结束 ×0.7
-//   腐蚀  受到伤害时额外掉 X 血并获得 X 混乱，回合结束 -1
-//
-// ⚠️ 层数**不会自动递减**：`PowerCmd.TickDownDuration` 是每个 duration 型能力自己
-// 在某个钩子里调的（本项目 `IndexFragilePower` 就是在玩家回合结束时自己清零）。
-// 所以下面凡是「回合结束」的语义，都是本类自己在对应钩子里改层数。
+// 书页通过 PageCombat 施加和消耗这些状态。状态自己的战斗钩子处理触发和衰减。
 // ════════════════════════════════════════════════════════════════════════════
 
 /// <summary>几个图书馆机制共用的小工具。</summary>
@@ -49,14 +32,8 @@ internal static class LorPowerUtil
 
 
 /// <summary>
-/// 守护 —— 每有一层，受到的伤害**减少 1 点**（加法减伤）。
-///
-/// 就是 <see cref="IndexFragilePower"/> 的反号：同一个 <c>ModifyDamageAdditive</c> 钩子，
-/// 只是返回负值。**不是格挡** —— 格挡是先扣盾，这个是直接改伤害数字，
-/// 对「无视格挡」的伤害同样有效。
-///
-/// ⚠️ 生命周期刻意选**敌方回合结束时**解除，不是玩家回合结束：
-/// 玩家的受伤发生在**敌人回合**，若照抄易损（玩家回合结束清）就会在自己挨打前先失效。
+/// 守护 —— 每层使每次受到的伤害减少 1 点，计算伤害时保留层数。
+/// 持续到持有者下回合开始，涵盖期间所有敌人的行动与每一段伤害。
 /// </summary>
 public sealed class GuardPower : T2Power
 {
@@ -65,8 +42,8 @@ public sealed class GuardPower : T2Power
 
     public override List<(string, string)> Localization => new PowerLoc(
         Title: "守护",
-        Description: "每有一层，受到的伤害减少 1 点。敌方回合结束时解除。",
-        SmartDescription: "",
+        Description: "每层使每次受到的伤害减少 1 点，持续到持有者下回合开始。",
+        SmartDescription: "每次受到的伤害减少 {Amount} 点，持续到持有者下回合开始。",
         ExtraLoc: []
     );
 
@@ -79,13 +56,11 @@ public sealed class GuardPower : T2Power
         return target == Owner ? -Amount : 0m;
     }
 
-    /// <summary>在**敌方**回合结束时解除（见类注释）。</summary>
-    public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side,
-                                               IEnumerable<Creature> participants)
+    public override Task BeforeSideTurnStart(PlayerChoiceContext choiceContext, CombatSide side,
+                                             IReadOnlyList<Creature> participants, ICombatState combatState)
     {
-        if (side != CombatSide.Enemy)
-            return;
-        await PowerCmd.ModifyAmount(choiceContext, this, -Amount, Owner, null, false);
+        // 只有持有者实际参加的回合才清除，兼容多人战斗中的单人额外回合。
+        return participants.Contains(Owner) ? PowerCmd.Remove(this) : Task.CompletedTask;
     }
 }
 
@@ -102,7 +77,7 @@ public sealed class BleedPower : T2Power
 
     public override List<(string, string)> Localization => new PowerLoc(
         Title: "流血",
-        Description: "每有一次伤害结算，自身受到 {Amount} 点伤害，然后层数减少 30%。",
+        Description: "每段对敌方的攻击结算后，自身受到 {Amount} 点无视格挡伤害。随后保留 70% 流血，向下取整且至少减少 1 层。血欲可阻止衰减。",
         SmartDescription: "",
         ExtraLoc: []
     );
@@ -118,15 +93,17 @@ public sealed class BleedPower : T2Power
                                                Creature target, CardModel? cardSource)
     {
         // dealer != Owner ⇒ 不是承载者打出的伤害，不trigger
-        if (dealer != Owner || Owner.IsDead || _resolving)
+        if (dealer != Owner || Owner.IsDead || _resolving || !props.IsPoweredAttack() || target.Side == Owner.Side)
             return;
 
         _resolving = true;
         try
         {
-            await CreatureCmd.Damage(choiceContext, new[] { Owner }, Amount,
-                                     ValueProp.Unpowered, null, null, null);
-            await LorPowerUtil.Decay(choiceContext, this, Owner, 0.7m);
+            if (!Owner.HasPower<LibraryLongArmPower>())
+                await CreatureCmd.Damage(choiceContext, new[] { Owner }, Amount,
+                                         ValueProp.Unpowered | ValueProp.Unblockable, null, null, null);
+            if (!Owner.HasPower<LibraryBleedLockPower>())
+                await LorPowerUtil.Decay(choiceContext, this, Owner, 0.7m);
         }
         finally
         {
@@ -148,7 +125,7 @@ public sealed class BurnPower : T2Power
 
     public override List<(string, string)> Localization => new PowerLoc(
         Title: "烧伤",
-        Description: "回合结束时受到 {Amount} 点伤害，然后层数减半。",
+        Description: "持有者回合结束时受到 {Amount} 点可被格挡的伤害。然后烧伤减半，向下取整。",
         SmartDescription: "",
         ExtraLoc: []
     );
@@ -166,8 +143,9 @@ public sealed class BurnPower : T2Power
         // `CreatureCmd.Damage` 里面，dealer=Owner 会让这次自伤**再触发一次流血** →
         // 无限递归。5 层流血会级联成 5+4+3+2+1 = 15 点，而且每一步都弹伤害数字。
         // 传 null 表示"不是任何生物打出的伤害"，钩子自然不会再触发。
-        await CreatureCmd.Damage(choiceContext, new[] { Owner }, Amount,
-                                 ValueProp.Unpowered, null, null, null);
+        if (!Owner.HasPower<LibraryLongArmPower>())
+            await CreatureCmd.Damage(choiceContext, new[] { Owner }, Amount,
+                                     ValueProp.Unpowered, null, null, null);
         var next = Amount / 2;
         var delta = Math.Max(1, Amount - next);
         await PowerCmd.ModifyAmount(choiceContext, this, -delta, Owner, null, false);
@@ -193,28 +171,40 @@ public sealed class SmokePower : T2Power
 
     public override List<(string, string)> Localization => new PowerLoc(
         Title: "烟气",
-        Description: "每有一层，受到的伤害提高 10%（上限 9 层）。回合结束时减少 1 层。",
+        Description: "通常每层使受到的伤害提高 10%，最多 9 层。持有者回合结束时减少 1 层。此烟气状态首次达到 9 层时，获得 1 临时力量。",
         SmartDescription: "",
         ExtraLoc: []
     );
 
     protected override string T2IconPath => "res://mod/eff_smoke.ctex";
+    private int SmokeRate => Owner.GetPower<KeyPageStatusPower>()?.SmokeRate ?? 0;
+    internal override string LiveDetails => (SmokeRate > 0
+        ? $"烟气缭绕 · 当前攻击伤害提高 {Math.Min(Amount * SmokeRate, 25)}%。"
+        : $"当前受到的伤害提高 {Math.Min(Amount, MaxStacks) * 10}%。") +
+        (_grantedStrength ? "这次烟气已给过临时力量。" : "这次烟气尚未给过临时力量。");
 
     public override decimal ModifyDamageMultiplicative(Creature? target, decimal amount, ValueProp props,
                                                        Creature? dealer, CardModel? cardSource, CardPlay? cardPlay)
     {
-        if (target != Owner)
+        if (target != Owner || SmokeRate > 0)
             return 1m;
         return 1m + 0.10m * Math.Min(Amount, MaxStacks);
     }
 
-    public override async Task AfterApplied(Creature? applier, CardModel? cardSource)
+    public override async Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power,
+                                                      decimal amount, Creature? applier, CardModel? cardSource)
     {
-        // 满 9 层时给一次本回合力量。用 _grantedStrength 防止重复给（层数在 9 附近反复时）
-        if (Amount < MaxStacks || _grantedStrength)
+        if (power != this || amount <= 0)
             return;
-        _grantedStrength = true;
-        await PowerCmd.Apply<DirectiveStrengthPower>(new ThrowingPlayerChoiceContext(), Owner, 1, Owner, null, false);
+
+        if (Amount > MaxStacks)
+            await PowerCmd.ModifyAmount(choiceContext, this, MaxStacks - Amount, Owner, null);
+
+        if (Amount >= MaxStacks && !_grantedStrength)
+        {
+            _grantedStrength = true;
+            await PowerCmd.Apply<DirectiveStrengthPower>(choiceContext, Owner, 1, Owner, null);
+        }
     }
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side,
@@ -230,8 +220,7 @@ public sealed class SmokePower : T2Power
 /// 混乱 —— 累积层数；当层数 **≥ 目标的当前血量** 时，目标**眩晕**（跳过它下个回合的攻击）
 /// 并清空层数。用来让玩家堆到「刚好打晕」再爆发。
 ///
-/// 眩晕走 <c>CreatureCmd.Stun</c> —— 原版 <c>RavenousPower</c> 就是这么做的
-/// （`Models/Powers/RavenousPower.cs:39`）。它替换怪物下一回合的行动。
+/// 叠层或伤害降低当前生命后，都会重新比较阈值。
 /// </summary>
 public sealed class StaggerPower : T2Power
 {
@@ -240,33 +229,36 @@ public sealed class StaggerPower : T2Power
 
     public override List<(string, string)> Localization => new PowerLoc(
         Title: "混乱",
-        Description: "层数达到目标当前生命值时，目标眩晕一回合并清空层数。",
+        Description: "敌人的混乱达到它当前生命值时，作废其行动并清空混乱。司书的混乱层数供书页条件计算。",
         SmartDescription: "",
         ExtraLoc: []
     );
 
     protected override string T2IconPath => "res://mod/eff_stagger.ctex";
+    internal override string LiveDetails => Owner.Monster != null
+        ? $"当前混乱 {Amount}/{Owner.CurrentHp}，还差 {Math.Max(0, Owner.CurrentHp - Amount)} 点作废行动。"
+        : $"当前混乱 {Amount}，生命 {Owner.CurrentHp}。";
 
-    public override async Task AfterApplied(Creature? applier, CardModel? cardSource)
+    public override Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power,
+                                                decimal amount, Creature? applier, CardModel? cardSource)
+        => power == this && amount > 0 ? CheckThreshold(choiceContext, applier, cardSource) : Task.CompletedTask;
+
+    public override Task AfterCurrentHpChanged(Creature creature, decimal delta)
+        => creature == Owner && delta < 0 ? CheckThreshold(new ThrowingPlayerChoiceContext(), Applier, null) : Task.CompletedTask;
+
+    private async Task CheckThreshold(PlayerChoiceContext choiceContext, Creature? applier, CardModel? source)
     {
-        if (Owner.IsDead || Owner.CurrentHp <= 0)
-            return;
-        if (Amount < Owner.CurrentHp)
+        if (Owner.IsDead || Owner.Monster == null || Amount < Owner.CurrentHp)
             return;
 
-        await PowerCmd.ModifyAmount(new ThrowingPlayerChoiceContext(), this, -Amount, Owner, null, false);
-        await CreatureCmd.Stun(Owner, NoopMove);
-    }
-
-    /// <summary>眩晕回合里目标做什么 —— 只播个动画，不产生任何效果。</summary>
-    private static async Task NoopMove(IReadOnlyList<Creature> targets)
-    {
-        await Task.CompletedTask;
+        var target = Owner;
+        await PowerCmd.Remove(this);
+        await T2Mod.Cards.LibraryPageTools.Stun(choiceContext, applier, target, source);
     }
 }
 
 /// <summary>
-/// 充能 —— **纯计数**，上限 10 层。用户明确要求先只做层数展示，效果待定。
+/// 充能 —— 由书页积攒和消耗的资源，上限 10 层。
 /// 层数做成可见的计数器（<c>Counter</c> 会把 <c>Amount</c> 显示在图标上）。
 /// </summary>
 public sealed class ChargePower : T2Power
@@ -278,18 +270,20 @@ public sealed class ChargePower : T2Power
 
     public override List<(string, string)> Localization => new PowerLoc(
         Title: "充能",
-        Description: "累积的充能层数（上限 10）。",
+        Description: "已积蓄 {Amount} 点充能。带有消耗充能说明的书页会从这里扣除，普通回合切换时保留。",
         SmartDescription: "",
         ExtraLoc: []
     );
 
     protected override string T2IconPath => "res://mod/eff_charge.ctex";
+    private int Capacity => Owner.GetPower<KeyPageStatusPower>()?.ChargeCapacity ?? MaxStacks;
+    internal override string LiveDetails => $"当前 {Amount}/{Capacity} 充能。";
 
-    public override async Task BeforeApplied(Creature target, decimal amount, Creature? applier, CardModel? cardSource)
+    public override async Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power,
+                                                      decimal amount, Creature? applier, CardModel? cardSource)
     {
-        // 夹到上限：超出部分不再累加
-        if (Amount >= MaxStacks)
-            await Task.CompletedTask;
+        if (power == this && amount > 0 && Amount > Capacity)
+            await PowerCmd.ModifyAmount(choiceContext, this, Capacity - Amount, Owner, null);
     }
 }
 
@@ -377,7 +371,7 @@ public sealed class CorrosionPower : T2Power
                                                   DamageResult result, ValueProp props,
                                                   Creature? dealer, CardModel? cardSource)
     {
-        if (target != Owner || Owner.IsDead || _resolving)
+        if (target != Owner || Owner.IsDead || _resolving || Owner.HasPower<LibraryLongArmPower>())
             return;
         if (result.WasFullyBlocked)      // 完全挡下不算"受到伤害"（与原版 HardenedShellPower 同口径）
             return;
@@ -414,7 +408,7 @@ public sealed class TremorPower : T2Power
 
     public override List<(string, string)> Localization => new PowerLoc(
         Title: "震颤",
-        Description: "累积的震颤层数。",
+        Description: "当前震颤 {Amount} 层。若至少为 2 且等于施术者的速度，相关书页会触发共振。有共振调节时，达到 4 层也可共振。",
         SmartDescription: "",
         ExtraLoc: []
     );

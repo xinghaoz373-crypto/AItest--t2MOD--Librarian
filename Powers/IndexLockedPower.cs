@@ -1,6 +1,7 @@
 using BaseLib.Abstracts;
 using BaseLib.Utils;
 using MegaCrit.Sts2.Core.Entities.Powers;
+using T2Mod.Relics;
 
 namespace T2Mod.Powers;
 
@@ -28,10 +29,12 @@ public sealed class IndexLockedPower : T2Power
 
     public override List<(string, string)> Localization => new PowerLoc(
         Title: "未解禁",
-        Description: "本场战斗尚未解禁。\n使用 6 张名称不同的卡牌即可获得「剑刃解放」。",
+        Description: "指令要求本场打出 6 张名称不同的卡牌，以开启剑刃解放。也可连续打出剑刃解放Ⅰ、Ⅱ、Ⅲ。",
         SmartDescription: "",
         ExtraLoc: []
     );
 
     protected override string T2IconPath => "res://mod/eff_locked.ctex";
+    internal override string? LiveDetails => Owner.Player?.GetRelic<IndexDirectiveRelic>() is { } directive
+        ? $"指令进度 {directive.DisplayAmount}/6 张。" : null;
 }

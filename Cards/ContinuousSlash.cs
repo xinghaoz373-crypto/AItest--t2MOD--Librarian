@@ -12,9 +12,7 @@ using MegaCrit.Sts2.Core.Models.CardPools;
 namespace T2Mod.Cards;
 
 /// <summary>
-/// 连续切割 — 造成 6 点伤害 3 次，获得格挡。
-/// 手中每有一张同名卡牌，此牌费用减 1（棘轮·只降不升，但每回合重置）。
-/// 升级：费用 4→3，格挡 5→7。
+/// 连续切割按本回合手牌中同时出现的同名牌数量减费。
 /// </summary>
 [Pool(typeof(ColorlessCardPool))]
 public class ContinuousSlashCard : ConstructedCardModel
@@ -23,14 +21,15 @@ public class ContinuousSlashCard : ConstructedCardModel
     /// 回合内棘轮计数器：以「战斗实例」为键，记录本回合中同名卡牌同时在手的最高数量。
     /// 回合号变化时清零（每回合重置）。用 ConditionalWeakTable 以战斗实例作弱键，战斗结束被 GC 后自动清除，不会内存泄漏。
     /// </summary>
-    private static readonly ConditionalWeakTable<ICombatState, TurnRatchet> MaxSeenPerTurn = new();
+    private static readonly ConditionalWeakTable<PlayerCombatState, TurnRatchet> MaxSeenPerTurn = new();
 
     public ContinuousSlashCard()
         : base(4, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy, true, false)
     {
-        WithDamage(6, 0);       // 每次打击 6 点伤害，升级不变
-        WithBlock(5, 2);        // 基础 5 点格挡，升级 +2 = 7
-        WithCostUpgradeBy(-1);  // 升级后费用 -1 (4 → 3)
+        WithTips(SlashHoverTip.For);
+        WithDamage(7, 1);
+        WithBlock(6, 2);
+        WithCostUpgradeBy(-1);
     }
 
     public override List<(string, string)> Localization => new CardLoc(
@@ -51,11 +50,11 @@ public class ContinuousSlashCard : ConstructedCardModel
         if (card != this || originalCost <= 0m)
             return false;
 
-        var combatState = CombatState;
+        var combatState = Owner.PlayerCombatState;
         if (combatState == null)
             return false;
 
-        int turn = Owner.PlayerCombatState?.TurnNumber ?? 1;
+        int turn = combatState.TurnNumber;
 
         // 当前同名牌在手总数（含自身），并把本回合最高值往上棘轮
         int totalInHand = CountOtherCopiesInHand() + 1;
@@ -94,20 +93,19 @@ public class ContinuousSlashCard : ConstructedCardModel
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        // 1. 造成 6 点伤害 × 3 次
         await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
             .FromCard(this, cardPlay)
             .Targeting(cardPlay.Target!)
             .WithHitCount(3)
             .Execute(choiceContext);
 
-        // 2. 获得格挡
         await CreatureCmd.GainBlock(
             Owner.Creature,
             DynamicVars.Block,
             cardPlay,
             fast: false
         );
+        await PageCombat.GainEmotion(choiceContext, this);
     }
 
     /// <summary>回合内棘轮计数器，只增不减；回合号变化时清零（每回合重置）。</summary>
@@ -115,5 +113,6 @@ public class ContinuousSlashCard : ConstructedCardModel
     {
         public int Turn;   // 当前回合号（PlayerCombatState.TurnNumber）
         public int Max;    // 本回合内同名牌同时在手的最高数量
+
     }
 }

@@ -24,4 +24,6 @@ public abstract class T2Power : CustomPowerModel
     public override string CustomBigIconPath => T2IconPath;
 
     public override string CustomBigBetaIconPath => T2IconPath;
+
+    internal virtual string? LiveDetails => null;
 }

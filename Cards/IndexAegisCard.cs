@@ -27,12 +27,13 @@ public sealed class IndexAegisCard : ConstructedCardModel
     public IndexAegisCard()
         : base(1, CardType.Skill, CardRarity.Common, TargetType.Self, true, false)
     {
-        WithBlock(4, 2);   // 每次命中 4 格挡，升级 +2 = 6
+        WithBlock(5, 2);
+        WithVar("Guard", 3, 1);
     }
 
     public override List<(string, string)> Localization => new CardLoc(
         Title: "指令加护",
-        Description: "#本回合中，每命中一次指令目标，获得 !B! 点格挡。"
+        Description: "#获得 {Guard} 层守护。本回合，每命中一次指令目标，获得 !B! 点格挡。"
     );
 
     /// <summary>卡面。骨架阶段复用已有 .ctex（必须给，理由见 StrikeLibrarian 的注释）。</summary>
@@ -40,6 +41,8 @@ public sealed class IndexAegisCard : ConstructedCardModel
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
+        await PowerCmd.Apply<GuardPower>(ctx, Owner.Creature, DynamicVars["Guard"].IntValue, Owner.Creature, this);
+        await PageCombat.GainEmotion(ctx, this);
         await PowerCmd.Apply<DirectiveAegisPower>(
             ctx,
             Owner.Creature,

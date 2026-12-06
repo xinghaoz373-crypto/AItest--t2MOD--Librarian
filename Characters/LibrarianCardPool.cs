@@ -77,8 +77,9 @@ public class LibrarianCardPool : CardPoolModel
     /// </summary>
     protected override CardModel[] GenerateAllCards()
     {
-        // 412 张图书馆书页卡由 tools/gen_cards.py 生成（见 LorPageRegistry）
+        // 本地原作牌与衍生书页由生成器统一登记。
         var cards = new List<CardModel>(LorPageRegistry.All());
+        cards.AddRange(LibrarianExclusiveCards.All());
 
         // 司书自己的底牌：Basic 的打击/防御，作为**全流派共享**的起始填充牌
         cards.Add(ModelDb.Card<StrikeLibrarian>());
@@ -100,46 +101,9 @@ public class LibrarianCardPool : CardPoolModel
 
         // 食指示威的专属初始牌「指令加护」（Common，所以也在奖励池里）
         cards.Add(ModelDb.Card<IndexAegisCard>());
-
-        // ⚠️ 食指示威的 17 张**手写卡**必须在这里显式列出：
-        // 它们已从生成器排除（见 tools/gen_cards.py 的 SKIP_IDS），所以不再由
-        // LorPageRegistry 带进来；但它们出现在起始牌组里 → 会进 `ModelDb.AllCards`
-        // → Preload 会对每张卡读 `.Pool`，不在任何池里就抛异常并**打断整个 Preload**（§20）。
-        cards.Add(ModelDb.Card<Page605008>());   // 剑刃解放-Ⅰ
-        cards.Add(ModelDb.Card<Page605009>());   // 剑刃解放-Ⅱ
-        cards.Add(ModelDb.Card<Page605010>());   // 剑刃解放-Ⅲ
-        cards.Add(ModelDb.Card<Page605007>());   // 乱剑劈砍
-        cards.Add(ModelDb.Card<Page505006>());   // 搜捕目标
-        cards.Add(ModelDb.Card<Page505005>());   // 狂热信仰
-        cards.Add(ModelDb.Card<Page505007>());   // 苦行之刃
-        cards.Add(ModelDb.Card<Page605004>());   // 严穆代行
-        cards.Add(ModelDb.Card<Page505002>());   // 执行指令
-        cards.Add(ModelDb.Card<Page505001>());   // 指令所向
-        cards.Add(ModelDb.Card<Page505003>());   // 残酷刑罚
-        cards.Add(ModelDb.Card<Page605006>());   // 铁索捆缚
-        cards.Add(ModelDb.Card<Page605003>());   // 一剑斩首
-        cards.Add(ModelDb.Card<Page605005>());   // 全数歼灭
-        cards.Add(ModelDb.Card<Page505004>());   // 指令之意
-        cards.Add(ModelDb.Card<Page605001>());   // 斩尽杀绝
-        cards.Add(ModelDb.Card<Page605002>());   // 激流送葬
-
-        // ⛔ **必须至少有一张 `CardType.Power` 的牌**（2026-09-26 实机踩到：**进商店黑屏**）：
-        // 商店固定有一个 Power 卡槽（`MerchantInventory._coloredCardTypes` =
-        // Attack, Attack, Skill, Skill, **Power**），池里没有 Power 时
-        // `CardFactory.CreateForMerchant` 会抛「Can't generate valid rarity for merchant card type Power」，
-        // 整个商店房间异常 → 黑屏。
-        // ⚠️ 这和 §19「池内不能全 Basic」是**同一类陷阱**：**池子必须覆盖游戏会点名的类别**
-        //    （§19 点名的是稀有度，这里点名的是卡牌类型）。
-        cards.Add(ModelDb.Card<Page701021>());   // 乾（0 费 Power）
-        cards.Add(ModelDb.Card<Page701022>());   // 坤（0 费 Power）
-
-        // ⛔ 池里**必须至少有一张非 `Basic` 的牌**：奖励抽稀有度的环绕循环是
-        // Common→Uncommon→Rare→Common，**到不了 Basic**；若池内全是 Basic，
-        // GetNextAllowedRarity 返回 None，CardFactory 直接抛 InvalidOperationException
-        // —— 第一次普通战斗的卡牌奖励就崩（DEVELOPMENT_LOG §19）。
-        // 现在池里有 395 张非 Basic 的书页卡，安全。
-        // （历史上这里曾显式列 3 张「充奖励池」的 Common 牌 PageSlash/ChainPages/BindTome，
-        //  2026-09-26 按用户要求删除。）
+        cards.Add(ModelDb.Card<KeyFairyCard>());
+        cards.Add(ModelDb.Card<KeyStanceCard>());
+        cards.Add(ModelDb.Card<KeyDirectiveCard>());
 
         return cards.ToArray();
     }

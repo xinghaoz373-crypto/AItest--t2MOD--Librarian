@@ -252,7 +252,7 @@ public sealed class IndexDirectiveRelic : CustomRelicModel
     }
 
     /// <summary>击杀指令目标 → 回复 4 点体力。</summary>
-    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature,
+    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, CardModel? source,
                                          bool wasRemovalPrevented, float deathAnimLength)
     {
         if (wasRemovalPrevented)

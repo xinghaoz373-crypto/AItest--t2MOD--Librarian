@@ -38,8 +38,8 @@ public sealed class IndexFragilePower : T2Power
 
     public override List<(string, string)> Localization => new PowerLoc(
         Title: "易损",
-        Description: "每有一层，受到的伤害提高 1 点。回合结束时解除。",
-        SmartDescription: "",
+        Description: "每层使受到的每段伤害提高 1 点。司书一方的回合结束时解除。",
+        SmartDescription: "每段受到的伤害提高 {Amount} 点。司书一方的回合结束时解除。",
         ExtraLoc: []
     );
     protected override string T2IconPath => "res://mod/eff_fragile.ctex";
@@ -84,7 +84,7 @@ public sealed class IndexStrengthLossPower : T2Power
 
     public override List<(string, string)> Localization => new PowerLoc(
         Title: "力量流失",
-        Description: "本回合力量下降 {Amount} 点（伤害降低等量）。回合结束时恢复。",
+        Description: "每段攻击的伤害少 {Amount} 点。持有者回合结束时解除。",
         SmartDescription: "",
         ExtraLoc: []
     );
@@ -94,7 +94,7 @@ public sealed class IndexStrengthLossPower : T2Power
     public override decimal ModifyDamageAdditive(Creature? target, decimal amount, ValueProp props,
                                                 Creature? dealer, CardModel? cardSource, CardPlay? cardPlay)
     {
-        return dealer == Owner ? -Amount : 0m;
+        return dealer == Owner && props.IsPoweredAttack() ? -Amount : 0m;
     }
 
     /// <summary>承载者回合结束时恢复。</summary>
@@ -123,8 +123,8 @@ public sealed class IndexBindPower : T2Power
 
     public override List<(string, string)> Localization => new PowerLoc(
         Title: "束缚",
-        Description: "回合结束时层数归零，下回合临时失去等量力量。",
-        SmartDescription: "",
+        Description: "每层降低 1 点有效速度。持有者结束回合时，转换为等层数的力量流失，作用到持有者下回合结束。",
+        SmartDescription: "有效速度降低 {Amount}。持有者结束回合时转成 {Amount} 层力量流失，使持有者下回合的每段攻击少 {Amount} 点伤害。",
         ExtraLoc: []
     );
     protected override string T2IconPath => "res://mod/eff_bind.ctex";

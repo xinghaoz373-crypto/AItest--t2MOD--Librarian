@@ -116,15 +116,7 @@ public sealed class LibrarianRewardGate : AbstractModel
     }
 
     /// <summary>
-    /// 这组奖励里是否有匹配指定流派标签的书页卡。
-    ///
-    /// 生成卡（<see cref="LorPage"/>）看 <see cref="LorPage.HasTag"/> —— 同时看机制标签与来源势力
-    /// （机制可能过于稀疏，例如「独一」全库仅 7 张 → 守门 10 次重掷仍有 51% 失败；
-    /// 改用势力「食指」（17 张）可把失败率降到约 25%）。
-    ///
-    /// ⚠️ **手写卡也要算**（2026-09-26 修）：这十七张食指示威是 <see cref="T2Mod.Cards.IndexCard"/>、
-    /// **不是 <see cref="LorPage"/>**，所以在此之前它们**从来不算作食指** ——
-    /// 玩家会觉得「指令之意明明是食指的牌，却不算食指」。
+    /// 奖励组是否包含对应流派的书页或指令加护。
     /// </summary>
     private static bool ContainsFactionCard(IEnumerable<CardCreationResult> cards, string tag)
     {
@@ -133,11 +125,7 @@ public sealed class LibrarianRewardGate : AbstractModel
             if (result?.Card is LorPage page && page.HasTag(tag))
                 return true;
 
-            // 手写卡：IndexCard 底下 19 个类，17 张食指示威算食指；
-            // 乾/坤 是图书馆的卦象页（另外一个协会的），**不能**算进来，
-            // 否则奖励守门会被两张充数用的 0 费能力牌蒙混过关。
-            if (tag == IndexTag && result?.Card is IndexCard
-                && result.Card is not Page701021 && result.Card is not Page701022)
+            if (tag == IndexTag && result?.Card is IndexAegisCard)
                 return true;
         }
         return false;

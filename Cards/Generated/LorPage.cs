@@ -1,471 +1,494 @@
 using BaseLib.Abstracts;
 using BaseLib.Utils;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
-using MegaCrit.Sts2.Core.Entities.Powers;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Logging;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.CardPools;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
 using MegaCrit.Sts2.Core.MonsterMoves.MonsterMoveStateMachine;
+using MegaCrit.Sts2.Core.ValueProps;
 using T2Mod.Powers;
 
 namespace T2Mod.Cards;
 
-/// <summary>
-/// 「书页」卡的共同基类 —— **由 <c>tools/gen_cards.py</c> 从图书馆战斗书页数据生成的卡的基类**。
-///
-/// ⚠️ 本文件是**手写**的，生成器只覆盖 <c>Cards/Generated/Pages_*.cs</c>，不会动这里。
-///
-/// <see cref="Mechanics"/> 是**流派标签**（如「流血」「充能」），由
-/// <see cref="T2Mod.Patching.LibrarianRewardGate"/> 用来判断「这组奖励里有没有本流派的牌」。
-/// 现在这些标签**同时用于生成实际效果**（见构造函数里的 effects 参数）。
-/// </summary>
+/// <summary>阵营标签用于奖励，实战效果始终来自书页和每颗骰子的结算规则。</summary>
 public abstract class LorPage : ConstructedCardModel
 {
-    private readonly TargetType _target;
-    private readonly int _damage;
-    private readonly int _hits;
-    private readonly int _block;
+    private readonly int _sourceId;
     private readonly string _title;
-    private readonly string _portrait;
+    private readonly string _art;
     private readonly string _description;
-    private readonly List<Effect> _effects;
+    private readonly PageSetting _settings;
+    private readonly PageDie[] _dice;
+    private readonly PageRule[] _rules;
+    private readonly string[] _dieVars;
+    private readonly int _trigram;
 
-    /// <summary>
-    /// 是否带**拼点**（图书馆的「交锋/清算」）：打出时比较本卡总伤害与目标本回合的意图伤害，
-    /// 高于则造成伤害并让目标的攻击作废，否则本卡不造成伤害。
-    /// </summary>
-    private readonly bool _clash;
+    private int _playCount;
+    private int _hitsTaken;
 
-    /// <summary>本卡携带的机制标签（对应数据里的 `效果分类` + `机制标签`）。</summary>
-    public IReadOnlyList<string> Mechanics { get; }
-
-    /// <summary>本卡的来源势力（数据里的 `势力` 列，如「食指」「残响乐团」；可能为空）。</summary>
-    public string SourceFaction { get; }
-
-    /// <summary>
-    /// 本卡是否匹配某个流派筛选标签 —— **同时看机制标签与来源势力**。
-    ///
-    /// 为什么要两个维度：机制往往过于稀疏。例如「独一」全库只有 7 张，
-    /// 一组奖励 3 张只有约 6% 能命中，守门重掷 10 次仍有 51% 失败；
-    /// 而「食指」这个势力有 17 张，失败率降到约 25%。
-    /// 消费方是 <see cref="T2Mod.Patching.LibrarianRewardGate"/>。
-    /// ⚠️ 别删——删了奖励守门直接编译不过。
-    /// </summary>
-    public bool HasTag(string tag)
-    {
-        if (string.IsNullOrEmpty(tag))
-            return false;
-        if (SourceFaction == tag)
-            return true;
-        foreach (var m in Mechanics)
-        {
-            if (m == tag)
-                return true;
-        }
-        return false;
-    }
-
-    /// <summary>一条效果：种类 + 数值 + 是否只在「独一」时生效。</summary>
-    private readonly record struct Effect(EffectKind Kind, string VarName, bool UniqueOnly);
-
-    /// <summary>
-    /// 效果种类。**只放"映射到已有能力"的**——项目自己的 <see cref="IndexFragilePower"/> /
-    /// <see cref="IndexBindPower"/>，以及原版的强弱状态与资源。
-    /// 图书馆特有的机制（流血/充能/混乱…）在 <c>T2Mod.Powers</c> 里各有自己的 Power。
-    /// </summary>
-    private enum EffectKind
-    {
-        // 作用于自己
-        Energy, Draw, Heal, Vigor, Strength, Dexterity, TempDexterity,
-        Guard, Charge,
-        // 作用于目标
-        Weak, Fragile, Bind, Bleed, Burn, Smoke, Stagger, Tremor, Spirit, Corrosion,
-    }
-
-    /// <summary>
-    /// 每种效果在描述里的措辞与占位符名。**占位符名不能重复**，两处同名效果会在构造时合并。
-    /// 描述用 <c>{名字}</c> 而不是写死数字 —— 这样升级后卡面数字会自动跟着变
-    /// （与手写卡的 <c>WithVar("Draw", 1, 1)</c> + <c>{Draw}</c> 写法一致）。
-    /// </summary>
-    private static readonly Dictionary<EffectKind, (string Var, Func<string> Text, int Up)> Table = new()
-    {
-        [EffectKind.Energy]        = ("EffectEnergy",        () => "获得 {EffectEnergy} 点能量。",              0),
-        [EffectKind.Draw]          = ("EffectDraw",          () => "抽 {EffectDraw} 张牌。",                    1),
-        [EffectKind.Heal]          = ("EffectHeal",          () => "回复 {EffectHeal} 点生命。",                1),
-        [EffectKind.Vigor]         = ("EffectVigor",         () => "获得 {EffectVigor} 点活力。",               1),
-        [EffectKind.Strength]      = ("EffectStrength",      () => "获得 {EffectStrength} 点力量。",            1),
-        [EffectKind.Dexterity]     = ("EffectDexterity",     () => "获得 {EffectDexterity} 点敏捷。",           1),
-        [EffectKind.TempDexterity] = ("EffectTempDexterity", () => "获得 {EffectTempDexterity} 点临时敏捷。",   1),
-        [EffectKind.Weak]          = ("EffectWeak",          () => "施加 {EffectWeak} 层虚弱。",                1),
-        [EffectKind.Fragile]       = ("EffectFragile",       () => "施加 {EffectFragile} 层易损。",             1),
-        [EffectKind.Bind]          = ("EffectBind",          () => "施加 {EffectBind} 层束缚。",                1),
-        // 图书馆机制（见 Powers/LorPowers.cs）
-        [EffectKind.Guard]         = ("EffectGuard",         () => "获得 {EffectGuard} 层守护（受到的伤害减少等量）。", 1),
-        [EffectKind.Charge]        = ("EffectCharge",        () => "获得 {EffectCharge} 层充能。",              0),
-        [EffectKind.Bleed]         = ("EffectBleed",         () => "施加 {EffectBleed} 层流血。",               1),
-        [EffectKind.Burn]          = ("EffectBurn",          () => "施加 {EffectBurn} 层烧伤。",                1),
-        [EffectKind.Smoke]         = ("EffectSmoke",         () => "施加 {EffectSmoke} 层烟气。",               0),
-        [EffectKind.Stagger]       = ("EffectStagger",       () => "施加 {EffectStagger} 层混乱。",             0),
-        [EffectKind.Tremor]        = ("EffectTremor",        () => "施加 {EffectTremor} 层震颤。",              0),
-        [EffectKind.Spirit]        = ("EffectSpirit",        () => "施加 {EffectSpirit} 层妖灵。",              1),
-        [EffectKind.Corrosion]     = ("EffectCorrosion",     () => "施加 {EffectCorrosion} 层腐蚀。",           0),
-    };
-
-    /// <summary>解析 <c>"kind=amount"</c> 形式的效果说明（生成器产出）。</summary>
-    private static readonly Dictionary<string, EffectKind> Kinds = new()
-    {
-        ["energy"] = EffectKind.Energy, ["draw"] = EffectKind.Draw, ["heal"] = EffectKind.Heal,
-        ["vigor"] = EffectKind.Vigor, ["strength"] = EffectKind.Strength,
-        ["dexterity"] = EffectKind.Dexterity, ["tempdex"] = EffectKind.TempDexterity,
-        ["weak"] = EffectKind.Weak, ["fragile"] = EffectKind.Fragile, ["bind"] = EffectKind.Bind,
-        ["guard"] = EffectKind.Guard, ["charge"] = EffectKind.Charge,
-        ["bleed"] = EffectKind.Bleed, ["burn"] = EffectKind.Burn, ["smoke"] = EffectKind.Smoke,
-        ["stagger"] = EffectKind.Stagger, ["tremor"] = EffectKind.Tremor,
-        ["spirit"] = EffectKind.Spirit, ["corrosion"] = EffectKind.Corrosion,
-    };
-
-    /// <param name="cost">费用（光芒消耗；4 以上已在生成时钳到 3）</param>
-    /// <param name="damage">每次伤害（0 = 不造成伤害）</param>
-    /// <param name="hits">伤害段数（damage &gt; 0 时生效）</param>
-    /// <param name="block">格挡（0 = 不获得格挡）</param>
-    /// <param name="faction">来源势力（数据里的 `势力`，可为空串）</param>
-    /// <param name="effects">效果声明，形如 <c>"draw=1"</c> / <c>"weak=2"</c>；
-    /// 前缀 <c>u_</c> 表示**只在「独一」时生效**，如 <c>"u_draw=1"</c>。可为空数组。</param>
-    protected LorPage(int cost, CardType type, CardRarity rarity, TargetType target,
-                      int damage, int hits, int block,
-                      string title, string portrait, string[] mechanics, string faction,
-                      string[]? effects = null)
+    protected LorPage(int sourceId, int cost, CardType type, CardRarity rarity, TargetType target,
+        string title, string art, string faction, string[] mechanics,
+        PageStyle style, PageSetting settings, PageDie[] dice, PageRule[] rules)
         : base(cost, type, rarity, target, true, false)
     {
-        _target = target;
-        _damage = damage;
-        _hits = hits < 1 ? 1 : hits;
-        _block = block;
+        _sourceId = sourceId;
         _title = title;
-        _portrait = portrait;
+        _art = art;
+        _settings = settings;
+        _dice = dice;
+        _rules = rules;
+        _trigram = rules.FirstOrDefault(r => r.Action == PageAction.Trigram).Amount;
+        _dieVars = new string[dice.Length];
+        SourceFaction = faction;
         Mechanics = mechanics;
-        SourceFaction = faction ?? string.Empty;
+        Style = style;
 
-        if (_damage > 0)
-            WithDamage(_damage, UpgradeStep(_damage));
-        if (_block > 0)
-            WithBlock(_block, UpgradeStep(_block));
+        bool haveAttack = false;
+        bool haveBlock = false;
+        for (int i = 0; i < dice.Length; i++)
+        {
+            var die = dice[i];
+            string name = $"Die{i + 1}";
+            if (die.IsAttack && !haveAttack)
+            {
+                name = DamageVar.defaultName;
+                haveAttack = true;
+            }
+            else if (!die.IsAttack && !haveBlock)
+            {
+                name = BlockVar.defaultName;
+                haveBlock = true;
+            }
+            _dieVars[i] = name;
+            if (die.IsAttack)
+                WithVar(new DamageVar(name, die.Amount, Has(PageSetting.Unmodified) ? ValueProp.Unpowered : ValueProp.Move));
+            else
+                WithVar(new BlockVar(name, die.Amount, ValueProp.Move));
+        }
+        if (_sourceId is 406007 or 406008)
+            WithVar("StarterEffect", 2, 1);
+        if (_sourceId == 607008)
+            WithVar("Manifestation", 4, 2);
 
-        _effects = ParseEffects(effects);
-        _clash = (effects ?? Array.Empty<string>())
-            .Any(e => e.TrimStart('u', '_') == "clash" || e == "clash");
-        _description = BuildDescription(target, _damage, _hits, _block, _effects, _clash);
+        if (Has(PageSetting.Exhaust))
+            WithKeyword(CardKeyword.Exhaust);
+        if (Has(PageSetting.Ethereal))
+            WithKeyword(CardKeyword.Ethereal);
+        if (dice.Length == 0 && cost > 0)
+            WithCostUpgradeBy(-1);
+        else if (dice.Length == 0)
+            WithKeyword(CardKeyword.Innate, UpgradeType.Add);
+
+        WithTips(SlashHoverTip.For);
+        _description = DescribePage();
     }
 
-    private List<Effect> ParseEffects(string[]? specs)
+    public IReadOnlyList<string> Mechanics { get; }
+    public string SourceFaction { get; }
+    internal int SourceId => _sourceId;
+    internal PageStyle Style { get; }
+    internal PageDieKind? ResolvingDie { get; private set; }
+    internal bool LastOffensiveDie { get; private set; }
+    internal int DefenseDice => _dice.Count(die => !die.IsAttack);
+    internal int ActiveAttackDice => _dice.Count(die => die.IsAttack && !die.Counter);
+    internal int DistinctActiveDice => _dice.Where(die => !die.Counter).Select(die => die.Kind).Distinct().Count();
+    internal PageDieKind? FirstActiveDie => _dice.Where(die => !die.Counter).Select(die => (PageDieKind?)die.Kind).FirstOrDefault();
+    internal bool CanApplyBurn => _rules.Concat(_dice.SelectMany(die => die.Rules))
+        .Any(rule => rule.Action is PageAction.Burn or PageAction.EmotionBurn or PageAction.Quench);
+    internal bool HasSlash => _dice.Any(d => d.Kind == PageDieKind.Slash);
+    internal bool IsAmmo => Has(PageSetting.Ammo);
+    internal bool IsRanged => Style is PageStyle.Ranged or PageStyle.Individual or PageStyle.Summation;
+    internal bool UsesMassClash => Style is PageStyle.Individual or PageStyle.Summation;
+    internal bool IsUnion => _rules.Any(rule => rule.Action == PageAction.Formation);
+    internal bool Has(PageSetting setting) => _settings.HasFlag(setting);
+    internal int FirstAttackAmount => Enumerable.Range(0, _dice.Length)
+        .Where(i => _dice[i].IsAttack && !_dice[i].Counter).Select(DieAmount).FirstOrDefault();
+
+    public bool HasTag(string tag) => SourceFaction == tag || Mechanics.Contains(tag);
+    public override string CustomPortraitPath => _art;
+    public override CardPoolModel VisualCardPool => Has(PageSetting.NeutralFrame)
+        ? ModelDb.CardPool<ColorlessCardPool>()
+        : base.VisualCardPool;
+
+    public override List<(string, string)> Localization => new CardLoc(_title, _description);
+
+    protected override bool IsPlayable
     {
-        var byVar = new Dictionary<string, int>();
-        var order = new List<string>();
-        var meta = new Dictionary<string, (EffectKind, bool)>();
-
-        foreach (var raw in specs ?? Array.Empty<string>())
+        get
         {
-            if (string.IsNullOrWhiteSpace(raw)) continue;
-            var uniqueOnly = raw.StartsWith("u_", StringComparison.Ordinal);
-            var body = uniqueOnly ? raw[2..] : raw;
-            var eq = body.IndexOf('=');
-            var name = eq < 0 ? body : body[..eq];
-            var amount = eq < 0 ? 1 : (int.TryParse(body[(eq + 1)..], out var v) ? v : 1);
-            if (amount <= 0) continue;
-            if (!Kinds.TryGetValue(name, out var kind)) continue;
-
-            var varName = Table[kind].Var;
-            if (!byVar.ContainsKey(varName)) { byVar[varName] = 0; order.Add(varName); }
-            byVar[varName] += amount;
-            // 同一 var 只可能来自同一个 kind，uniqueOnly 取「或」不会有歧义
-            meta[varName] = (kind, uniqueOnly || (meta.TryGetValue(varName, out var old) && old.Item2));
+            if (!IsMutable || CombatState == null)
+                return true;
+            if (Has(PageSetting.BladeStage) && !IndexState.HasBladeLiberation(Owner))
+                return false;
+            if (Has(PageSetting.ChargeGate) && Owner.Creature.GetPowerAmount<ChargePower>() < 8)
+                return false;
+            if (Has(PageSetting.EmotionGate) && PageCombat.EmotionLevel(Owner.Creature) < 3)
+                return false;
+            if (Has(PageSetting.TurnThree) && Owner.PlayerCombatState?.TurnNumber < 3)
+                return false;
+            return _trigram == 0 || PageTrigramPower.CanPlay(Owner, _trigram);
         }
-
-        var list = new List<Effect>();
-        foreach (var varName in order)
-        {
-            var (kind, uniqueOnly) = meta[varName];
-            var amount = byVar[varName];
-            WithVar(varName, amount, Table[kind].Up);
-            list.Add(new Effect(kind, varName, uniqueOnly));
-        }
-        return list;
     }
 
-    /// <summary>
-    /// 升级增量。数据里没有升级信息，按**用户手写卡的实测手感**估算：
-    /// 小数值给足 +3（与司书打击/司书防御的 6 → 9 一致），大数值按比例给到 +2~+6。
-    /// ⚠️ 按 BaseLib 语义，<c>WithDamage(base, upgrade)</c> 的第二个参数是**增量**，不是升级后的值。
-    /// </summary>
-    private static int UpgradeStep(int baseValue)
+    protected override void OnUpgrade()
     {
-        if (baseValue <= 6) return 3;
-        return Math.Min(6, Math.Max(2, (baseValue + 2) / 4));
+        base.OnUpgrade();
+        for (int i = 0; i < _dieVars.Length; i++)
+            DynamicVars[_dieVars[i]].UpgradeValueBy(_dice[i].Upgrade);
     }
 
-    /// <summary>
-    /// 描述文本。<c>#</c> 前缀**必需**（本项目从未调用 <c>EnableSimpleLoc</c>，只有 <c>#</c> 开头的串才会走
-    /// <c>Simplify()</c> 把 <c>!D!</c>/<c>!B!</c>/<c>{名字}</c> 替换成实际数值）；换行用真实 <c>\n</c>。
-    /// 骨架阶段**不加任何关键字**（关键字会自动往卡面追加文本，描述里不要手写）。
-    /// </summary>
-    private static string BuildDescription(TargetType target, int damage, int hits, int block,
-                                           List<Effect> effects, bool clash)
+    public override Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target,
+        DamageResult result, ValueProp props, Creature? dealer, CardModel? cardSource)
     {
-        var parts = new List<string>();
-
-        if (damage > 0)
-        {
-            var who = target == TargetType.AllEnemies ? "对所有敌人" : "";
-            parts.Add(hits > 1
-                ? $"#{who}造成 !D! 点伤害 {hits} 次。"
-                : $"#{who}造成 !D! 点伤害。");
-        }
-
-        // 拼点要写在伤害之后、其余效果之前 —— 它修饰的正是上面那句伤害
-        if (clash)
-            parts.Add("#拼点：本卡总伤害高于目标本回合的攻击时，伤害生效并使其攻击失效；否则本卡不造成伤害。");
-
-        if (block > 0)
-            parts.Add("#获得 !B! 点格挡。");
-
-        foreach (var e in effects)
-        {
-            if (e.UniqueOnly) continue;                 // 「独一」的那部分单独成句
-            parts.Add("#" + Table[e.Kind].Text());
-        }
-
-        var uniques = effects.Where(e => e.UniqueOnly).ToList();
-        if (uniques.Count > 0)
-        {
-            var inner = string.Join("", uniques.Select(e => Table[e.Kind].Text().TrimEnd('。') + "、"));
-            parts.Add($"#若处于独一状态，{inner.TrimEnd('、')}。");
-        }
-
-        return parts.Count == 0 ? "#（无效果）" : string.Join("\n", parts);
+        if (Has(PageSetting.InjuryDiscount) && Pile?.Type == PileType.Hand &&
+            target == Owner.Creature && result.UnblockedDamage > 0)
+            _hitsTaken++;
+        return Task.CompletedTask;
     }
 
-    public override List<(string, string)> Localization => new CardLoc(
-        Title: _title,
-        Description: _description
-    );
-
-    /// <summary>
-    /// 卡面。⚠️ **必须**给：留空（null）时 BaseLib 的 patch 会回落到原版路径
-    /// <c>atlases/card_atlas.sprites/&lt;池&gt;/&lt;entry&gt;.tres</c>，对自定义卡必然不存在 →
-    /// 返回 null 后被取 <c>.ResourcePath</c> → NRE 打死战斗回合循环。
-    /// </summary>
-    public override string CustomPortraitPath => _portrait;
-
-    /// <summary>
-    /// 读目标**本回合的意图伤害**（多段则取总和）。
-    ///
-    /// 用的是 <c>AttackIntent.GetTotalDamage</c> —— 这与敌人头顶那个意图图标
-    /// 显示的数字**是同一条计算路径**（UI 侧的 <c>NCreature.UpdateIntent</c> 也走它），
-    /// 所以玩家看到的数字和拼点用的数字必然一致。
-    /// </summary>
-    private static int IntentDamage(Creature foe)
+    public override bool TryModifyEnergyCostInCombat(CardModel card, decimal originalCost, out decimal modifiedCost)
     {
-        var monster = foe.Monster;
-        if (monster == null)
-            return 0;
+        modifiedCost = originalCost;
+        if (card != this || CombatState == null)
+            return false;
 
-        var players = new List<Creature>();
-        if (foe.CombatState != null)
-            foreach (var p in foe.CombatState.Players)
-                players.Add(p.Creature);
-
-        var total = 0;
-        foreach (var intent in monster.NextMove.Intents)
+        if (Has(PageSetting.FixedCost))
+            modifiedCost = EnergyCost.GetWithModifiers(CostModifiers.None);
+        if (Has(PageSetting.EnergyMaxCost))
+            modifiedCost = Owner.PlayerCombatState?.MaxEnergy ?? originalCost;
+        if (Has(PageSetting.CombatDiscount))
+            modifiedCost -= Math.Min(2, _playCount);
+        if (Has(PageSetting.InjuryDiscount))
+            modifiedCost -= Math.Min(3, _hitsTaken);
+        if (Has(PageSetting.EmotionDiscount) && PageCombat.EmotionLevel(Owner.Creature) >= 3)
+            modifiedCost--;
+        if (Has(PageSetting.CopyDiscount))
+            modifiedCost -= Owner.PlayerCombatState!.Hand.Cards.Count(c => c != this && c.Id == Id);
+        if (Has(PageSetting.Furioso))
         {
-            if (intent is AttackIntent attack)
-                total += attack.GetTotalDamage(players, foe);
+            var (attacks, workshops) = FuriosoProgress(Owner);
+            modifiedCost = workshops >= 9
+                ? 0
+                : modifiedCost - Math.Min(2, attacks / 2);
         }
-        return total;
+        modifiedCost = Math.Max(0, modifiedCost);
+        return originalCost != modifiedCost;
     }
 
-    /// <summary>
-    /// 让目标本回合的攻击作废：把它的下一个招式换成「什么也不做」的眩晕态。
-    ///
-    /// ⚠️ **必须传 <c>forceTransition: true</c>**。原版 <c>CreatureCmd.Stun</c> 与
-    /// <c>IllusionPower</c> 都没传，于是撞上「本回合必须执行完才能换招」
-    /// （<c>MustPerformOnceBeforeTransitioning</c>）的怪时会**静默失效** ——
-    /// 而且眩晕特效照播，看上去像生效了其实没有。全库有 6 只怪踩这条。
-    /// 代价是拿不到 <c>CreatureCmd.Stun</c> 内置的那层特效，换来确定性。
-    /// </summary>
-    private static void CancelMove(Creature foe)
+    public override async Task AfterCardDiscarded(PlayerChoiceContext choiceContext, CardModel card)
     {
-        var monster = foe.Monster;
-        if (monster?.MoveStateMachine == null || foe.IsDead)
+        if (card != this || (!Has(PageSetting.Ammo) && !Has(PageSetting.ExhaustOnDiscard) &&
+                             !_rules.Any(r => r.Timing == PageTiming.Discard)))
             return;
 
-        var state = new MoveState("STUNNED_BY_CLASH", _ => Task.CompletedTask, new StunIntent())
-        {
-            FollowUpStateId = monster.MoveStateMachine.StateLog.Last().Id,
-            MustPerformOnceBeforeTransitioning = true,
-        };
-        monster.SetMoveImmediate(state, forceTransition: true);
+        var state = new PagePlay(this, choiceContext, null, null);
+        await PageCombat.ApplyRules(state, _rules, PageTiming.Discard);
+        if ((Has(PageSetting.Ammo) || Has(PageSetting.ExhaustOnDiscard)) && Pile?.Type == PileType.Discard)
+            await CardCmd.Exhaust(choiceContext, this);
     }
 
     protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
     {
-        var self = Owner.Creature;
-        var foe = play.Target;
-        var isUnique = IndexState.IsUnique(Owner);
+        _playCount++;
+        if (CombatState == null)
+            return;
 
-        // ── 顺序有讲究：**先自身增益、再敌方减益、最后才结算伤害** ──
-        // 这样「本卡自带的力量/易损」能吃到本卡的攻击上。用户手写的
-        // 指令所向（先上易损再打）与苦行之刃（先扣自己力量再打）都是这个模式。
-
-        // 自身增益
-        foreach (var e in _effects)
+        var chosen = TargetType == TargetType.AnyEnemy ? LibraryBookPower.OverrideTarget(play) ?? play.Target : play.Target;
+        var state = new PagePlay(this, ctx, play, chosen);
+        if (Has(PageSetting.ChargeGate))
+            await PageCombat.ApplyRules(state, [new(PageTiming.Use, PageAction.SpendCharge, 8)], PageTiming.Use);
+        await PageCombat.ApplyRules(state, _rules, PageTiming.Start);
+        await PageCombat.ApplyRules(state, _rules, PageTiming.Use);
+        if (Style == PageStyle.Summation)
         {
-            if (e.UniqueOnly && !isUnique) continue;
-            var amount = DynamicVars[e.VarName].IntValue;
-            switch (e.Kind)
+            int activeDice = _dice.Count(die => die.IsAttack && !die.Counter);
+            int startingPower = _dice.Select((die, i) => (die, i))
+                .Where(item => item.die.IsAttack && !item.die.Counter).Sum(item => DieAmount(item.i));
+            foreach (var enemy in state.Enemies.OfType<Creature>())
             {
-                case EffectKind.Vigor:
-                    await PowerCmd.Apply<VigorPower>(ctx, self, amount, self, this, false);
-                    break;
-                case EffectKind.Strength:
-                    await PowerCmd.Apply<StrengthPower>(ctx, self, amount, self, this, false);
-                    break;
-                case EffectKind.Dexterity:
-                    await PowerCmd.Apply<DexterityPower>(ctx, self, amount, self, this, false);
-                    break;
-                case EffectKind.TempDexterity:
-                    await PowerCmd.Apply<DirectiveDexterityPower>(ctx, self, amount, self, this, false);
-                    break;
-                case EffectKind.Guard:
-                    await PowerCmd.Apply<GuardPower>(ctx, self, amount, self, this, false);
-                    break;
-                case EffectKind.Charge:
-                    await PowerCmd.Apply<ChargePower>(ctx, self, amount, self, this, false);
-                    break;
+                int score = startingPower + (state.PageBonus + PageCombat.Speed(state.Self) - 3) * activeDice +
+                    KeyPageStatusPower.MassBoost(state.Self, enemy, this);
+                state.SetSummation(enemy, score);
+                bool won = state.SummationWon(enemy);
+                bool interrupted = won && await LibraryPageTools.Stun(ctx, state.Self, enemy, this);
+                string outcome = won ? (interrupted ? "拼赢，行动已作废" : "拼赢，行动未中断") : "未超过，攻击不结算";
+                PageResolutionPower.AddLine(state, $"清算 · {enemy.Name} · {score} 对 {state.Intent(enemy).Total}" +
+                    $"，{outcome}");
             }
         }
 
-        // 敌方减益（单体目标才有效；群体攻击的减益略过，避免一张卡对全场生效）
-        if (foe != null)
+        try
         {
-            foreach (var e in _effects)
+            int last = Array.FindLastIndex(_dice, die => die.IsAttack && !die.Counter);
+            for (int i = 0; i < _dice.Length && Owner.Creature.IsAlive; i++)
             {
-                if (e.UniqueOnly && !isUnique) continue;
-                var amount = DynamicVars[e.VarName].IntValue;
-                switch (e.Kind)
+                var die = _dice[i];
+                if (state.SkipDice > 0)
                 {
-                    case EffectKind.Weak:
-                        await PowerCmd.Apply<WeakPower>(ctx, foe, amount, self, this, false);
-                        break;
-                    case EffectKind.Fragile:
-                        await PowerCmd.Apply<IndexFragilePower>(ctx, foe, amount, self, this, false);
-                        break;
-                    case EffectKind.Bind:
-                        await PowerCmd.Apply<IndexBindPower>(ctx, foe, amount, self, this, false);
-                        break;
-                    case EffectKind.Bleed:
-                        await PowerCmd.Apply<BleedPower>(ctx, foe, amount, self, this, false);
-                        break;
-                    case EffectKind.Burn:
-                        await PowerCmd.Apply<BurnPower>(ctx, foe, amount, self, this, false);
-                        break;
-                    case EffectKind.Smoke:
-                        await PowerCmd.Apply<SmokePower>(ctx, foe, amount, self, this, false);
-                        break;
-                    case EffectKind.Stagger:
-                        await PowerCmd.Apply<StaggerPower>(ctx, foe, amount, self, this, false);
-                        break;
-                    case EffectKind.Tremor:
-                        await PowerCmd.Apply<TremorPower>(ctx, foe, amount, self, this, false);
-                        break;
-                    case EffectKind.Spirit:
-                        await PowerCmd.Apply<SpiritPower>(ctx, foe, amount, self, this, false);
-                        break;
-                    case EffectKind.Corrosion:
-                        await PowerCmd.Apply<CorrosionPower>(ctx, foe, amount, self, this, false);
-                        break;
+                    state.SkipDice--;
+                    continue;
+                }
+                if (die.Counter)
+                {
+                    await PageCounterPower.Arm(state, die, DieAmount(i));
+                    continue;
+                }
+
+                state.Foe = state.Focus;
+                state.Die = die;
+                state.DieBonus = state.NextBonus;
+                state.NextBonus = 0;
+                if (i == _dice.Length - 1)
+                    state.DieBonus += state.LastBonus;
+                state.DieBonus += PageCombat.KindBonus(state.Self, die.Kind);
+
+                ResolvingDie = die.Kind;
+                LastOffensiveDie = i == last;
+                if (die.IsAttack)
+                {
+                    var targets = TargetType == TargetType.AllEnemies ? state.Enemies : [state.Focus];
+                    foreach (var enemy in targets.OfType<Creature>().Where(enemy => enemy.IsAlive && enemy.IsHittable))
+                        await ResolveAttack(state, die, DieAmount(i), enemy);
+                }
+                else
+                    await ResolveDefense(state, die, DieAmount(i));
+            }
+            if (state.CopyFirstDie && state.Focus is { IsAlive: true } copyTarget)
+            {
+                int index = Array.FindIndex(_dice, die => die.IsAttack && !die.Counter);
+                if (index >= 0)
+                    await Strike(state, copyTarget, _dice[index].Kind, DieAmount(index));
+            }
+            state.Foe = state.Focus;
+            await PageCombat.ApplyRules(state, _rules, PageTiming.End);
+            await PageCombat.GainEmotion(state, state.EarnedExtraEmotion ? 2 : 1);
+            if (Has(PageSetting.EgoRecharge)) await LibraryEgoRechargePower.Register(ctx, this);
+            await PageResolutionPower.Publish(state);
+        }
+        finally
+        {
+            ResolvingDie = null;
+            LastOffensiveDie = false;
+        }
+    }
+
+    private async Task ResolveAttack(PagePlay state, PageDie die, int basis, Creature enemy)
+    {
+        if (state.Self.IsDead || CombatManager.Instance.IsOverOrEnding)
+            return;
+
+        state.Foe = enemy;
+        state.Die = die;
+        int baseline = state.DieBonus;
+        state.PressureBonus = 0;
+        state.DamagePercent = 0;
+        state.Repeats = 0;
+        state.LastDamage = 0;
+        state.BankRolls = 0;
+        await PageCombat.ApplyRules(state, die.Rules, PageTiming.Roll);
+        var bookSignal = new BookSignal(enemy, this, 0, ValueProp.Move, die.Kind, LastOffensiveDie);
+        state.DieBonus += LibraryBookPower.Dice(state.Self, BookMoment.Offense, bookSignal);
+        int value = Math.Max(0, basis + state.PageBonus + state.DieBonus);
+        bool won = true;
+        if (Style == PageStyle.Summation)
+            won = state.SummationWon(enemy);
+        else if (Style == PageStyle.Individual)
+        {
+            int threat = state.Intent(enemy).Single;
+            int score = value + state.PressureBonus + PageCombat.Speed(state.Self) - 3 +
+                LibraryBookPower.Dice(state.Self, BookMoment.ClashScore, bookSignal) +
+                KeyPageStatusPower.MassBoost(state.Self, enemy, this);
+            if (!Has(PageSetting.Unmodified))
+                score += state.Self.GetPowerAmount<StrengthPower>();
+            won = score > threat;
+            PageResolutionPower.AddLine(state, $"交锋 · {enemy.Name} · {score} 对 {threat}" +
+                (won ? "，拼赢" : "，未超过，此段无伤害"));
+        }
+        if (state.BankRolls > 0)
+        {
+            if (won)
+                state.BankedPower += value * state.BankRolls;
+            PageResolutionPower.AddLine(state, $"储存 {value * state.BankRolls} 点威力供最后一段使用");
+        }
+        if (UsesMassClash)
+        {
+            state.EarnedExtraEmotion |= won;
+            await PageCombat.ApplyRules(state, die.Rules, won ? PageTiming.Win : PageTiming.Lose);
+        }
+
+        if (state.BankRolls == 0 && won && value > 0 && enemy.IsAlive)
+        {
+            bool connected = false;
+            int damage = Math.Max(1, value * (100 + state.DamagePercent) / 100);
+            for (int repeat = 0; repeat <= state.Repeats && enemy.IsAlive && state.Self.IsAlive; repeat++)
+            {
+                bool wasAlive = enemy.IsAlive;
+                int dealt = await Strike(state, enemy, die.Kind, damage);
+                state.LastDamage = dealt;
+                state.TotalDamage += dealt;
+                state.SetPrevious(enemy, dealt > 0);
+                connected |= dealt > 0;
+                PageResolutionPower.AddLine(state, $"{PageRuleText.DieName(die.Kind)} · {enemy.Name} · " +
+                    (dealt > 0 ? $"实际造成 {dealt} 点伤害" : "未造成生命伤害"));
+                if (dealt > 0)
+                {
+                    state.EarnedExtraEmotion = true;
+                    await PageCombat.ApplyRules(state, die.Rules, PageTiming.Hit);
+                }
+                if (wasAlive && enemy.IsDead)
+                {
+                    await PageCombat.ApplyRules(state, die.Rules, PageTiming.Kill);
+                    await PageCombat.ApplyRules(state, _rules, PageTiming.Kill);
                 }
             }
+            if (!UsesMassClash)
+                await PageCombat.ApplyRules(state, die.Rules, connected ? PageTiming.Win : PageTiming.Lose);
         }
+        else
+            state.SetPrevious(enemy, false);
 
-        // 拼点：先比大小再决定打不打。**只门控伤害** —— 格挡/抽牌等其余效果照常结算，
-        // 因为用户的原话是「小于等于不造成伤害（惩罚）」，惩罚只在伤害这一项上。
-        //
-        // ⚠️ 群体攻击**对每个单位独立判定**（用户 2026-09-26 确认）：逐个敌人比大小，
-        // 赢哪个就打哪个、作废哪个，没赢的完全不受影响。
-        // 另外群体攻击时 `play.Target` 是 **null**，必须走 `HittableEnemies`——
-        // 照单体的写法走 `foe == null` 会让机制静默失效（生成出来的拼点卡恰好全是群体攻击）。
-        var winners = new List<Creature>();
-        if (_clash)
+        state.DieBonus = baseline;
+    }
+
+    private static async Task ResolveDefense(PagePlay state, PageDie die, int basis)
+    {
+        await PageCombat.ApplyRules(state, die.Rules, PageTiming.Roll);
+        var signal = new BookSignal(state.Foe, state.Card, 0, ValueProp.Move, die.Kind);
+        int value = Math.Max(0, basis + state.PageBonus + state.DieBonus +
+            LibraryBookPower.Dice(state.Self, BookMoment.Defense, signal));
+        int gained = (int)await CreatureCmd.GainBlock(state.Self, value, ValueProp.Move, state.Play, fast: true);
+        PageResolutionPower.AddLine(state, $"{PageRuleText.DieName(die.Kind)} · 获得 {gained} 点格挡");
+        if (gained > 0)
         {
-            var myDamage = (int)DynamicVars.Damage.BaseValue * Math.Max(1, _hits);
-            var candidates = _target == TargetType.AllEnemies
-                ? (CombatState?.HittableEnemies ?? (IReadOnlyList<Creature>)Array.Empty<Creature>())
-                : (foe != null ? new[] { foe } : Array.Empty<Creature>());
-
-            var detail = new List<string>();
-            foreach (var e in candidates)
-            {
-                var enemyDamage = IntentDamage(e);
-                var won = myDamage > enemyDamage;
-                if (won) winners.Add(e);
-                detail.Add($"{e.Name} {enemyDamage}→{(won ? "胜" : "负")}");
-            }
-            Log.Info($"[T2Mod/Clash] {_title}：本卡 {myDamage}　{string.Join("　", detail)}");
+            state.EarnedExtraEmotion = true;
+            state.WonDefense = true;
+            PageContractPower.RecordDefense(state.Self);
+            if (die.Kind == PageDieKind.Evade)
+                await PowerCmd.Apply<PageEvasionPower>(state.Choice, state.Self, Math.Max(1, gained / 2),
+                                                        state.Self, state.Card);
+            await LibraryBookPower.Defended(state, gained);
+            await PageCombat.ApplyRules(state, die.Rules, PageTiming.Win);
+            await PageCombat.ApplyRules(state, die.Rules, PageTiming.Defend);
         }
+        else
+            await PageCombat.ApplyRules(state, die.Rules, PageTiming.Lose);
+    }
 
-        if (_damage > 0)
+    internal async Task<int> Strike(PagePlay state, Creature target, PageDieKind kind, int amount)
+    {
+        if (amount <= 0 || !target.IsAlive || !state.Self.IsAlive || CombatManager.Instance.IsOverOrEnding)
+            return 0;
+
+        var previous = ResolvingDie;
+        ResolvingDie = kind;
+        try
         {
-            if (!_clash)
-            {
-                // 非拼点卡：维持原行为 —— 群体一次打全体，单体打目标
-                var attack = DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play);
-                attack = _target == TargetType.AllEnemies
-                    ? attack.TargetingAllOpponents(CombatState!)
-                    : attack.Targeting(play.Target!);
-                await attack.WithHitCount(_hits).Execute(ctx);
-            }
-            else
-            {
-                // 拼点卡：**只打拼赢的目标**，逐个结算（所以群体攻击是 N 次单体攻击，
-                // 不是一次全体攻击 —— 因为胜负是逐个判定的）
-                foreach (var w in winners)
-                {
-                    await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play)
-                        .Targeting(w).WithHitCount(_hits).Execute(ctx);
-                }
-            }
+            var attack = DamageCmd.Attack(amount).FromCard(this, state.Play).Targeting(target);
+            if (state.AttackAnimated)
+                attack.WithNoAttackerAnim();
+            state.AttackAnimated = true;
+            if (Has(PageSetting.Unmodified))
+                attack.Unpowered();
+            var outcome = await attack.Execute(state.Choice);
+            int actual = outcome.Results.SelectMany(r => r).Where(r => r.Receiver == target).Sum(r => r.UnblockedDamage);
+            if (actual > 0 && target.IsAlive)
+                await PageCombat.OnDiceHit(state, target, kind);
+            return actual;
         }
-
-        // 拼点赢了才作废敌人的攻击（输了就纯亏，这是设计意图）
-        foreach (var winner in winners)
-            CancelMove(winner);
-
-        if (_block > 0)
+        finally
         {
-            // 格挡必须用 CreatureCmd.GainBlock（BlockCmd 在 sts2.dll 里根本不存在）
-            await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play, fast: false);
+            ResolvingDie = previous;
         }
+    }
 
-        // 资源类放在最后：先结算伤害再抽牌/回能，避免抽到的新牌影响本次结算的观感
-        foreach (var e in _effects)
+    internal static (int Attacks, int Workshops) FuriosoProgress(Player player)
+    {
+        var attacks = CombatManager.Instance.History.CardPlaysFinished
+            .Select(entry => entry.CardPlay.Card)
+            .Where(c => c.Owner == player && c.Type == CardType.Attack && c is not LorPage { SourceId: 702010 })
+            .DistinctBy(c => c.Id).ToArray();
+        return (attacks.Length, attacks.Count(c => c is LorPage { SourceId: >= 702001 and <= 702009 }));
+    }
+
+    private int DieAmount(int index) => DynamicVars[_dieVars[index]].IntValue;
+
+    internal string? VariableFor(PageRule rule)
+    {
+        if ((_sourceId == 406007 && rule.Action == PageAction.Draw) ||
+            (_sourceId == 406008 && rule.Action == PageAction.Bleed))
+            return "StarterEffect";
+        return _sourceId == 607008 && rule.Action == PageAction.RedMist ? "Manifestation" : null;
+    }
+
+    private string DescribePage()
+    {
+        var lines = new List<string>();
+        if (Style == PageStyle.Summation) lines.Add("清算逐敌比较。把各攻击段的面板值相加，再给每段加上整页威力修正和「速度减 3」。总威力高于敌人意图总伤才结算伤害并作废行动。防御意图的门槛至少为 9，其余至少为 4。");
+        if (Style == PageStyle.Individual) lines.Add("交锋逐敌、逐段比较。该段面板威力加上其修正、力量和「速度减 3」，高于敌人最高单段意图伤害才结算。防御意图的门槛至少为 6，其余至少为 3。");
+        if (Style == PageStyle.Ranged) lines.Add("远程攻击命中可消耗已装填的子弹。");
+        if (Has(PageSetting.CounterOnly)) lines.Add("此页的骰子只用于反击。");
+        if (Has(PageSetting.Ammo)) lines.Add("子弹被弃置时也会消耗。");
+        if (Has(PageSetting.ChargeGate)) lines.Add("需要并消耗 8 充能。");
+        if (Has(PageSetting.EmotionGate)) lines.Add("需要情感达到 3 级。");
+        if (Has(PageSetting.TurnThree)) lines.Add("第 3 回合起可用。");
+        if (Has(PageSetting.BladeStage)) lines.Add("需要剑刃解放。");
+        if (Has(PageSetting.Furioso)) lines.Add("本场每打出 2 种不同的其他攻击牌，本牌减 1 费，最多减 2。打齐 9 种工坊武器后变为 0 费。");
+        if (Has(PageSetting.EnergyMaxCost)) lines.Add("费用等于能量上限。");
+        if (Has(PageSetting.FixedCost)) lines.Add("费用固定。");
+        if (Has(PageSetting.EmotionDiscount)) lines.Add("情感达到 3 级时减 1 费。");
+        if (Has(PageSetting.CombatDiscount)) lines.Add("每次用后减 1 费，最多减 2。");
+        if (Has(PageSetting.InjuryDiscount)) lines.Add("在手中时，每次受伤减 1 费，最多减 3。");
+        if (Has(PageSetting.CopyDiscount)) lines.Add("手中每有一张其他同名牌减 1 费。");
+        if (Has(PageSetting.Unmodified)) lines.Add("进攻骰无视威力增减。");
+        if (Has(PageSetting.EgoRecharge))
+            lines.Add($"消耗后收集 {LibraryEgoRechargePower.NeededCoins} 枚新的情感硬币，这张牌回到弃牌堆。");
+        if (_trigram != 0) lines.Add("每回合限一种卦象，轮遍其他三种后才能再次使用同一卦象。");
+
+        foreach (var rule in _rules)
+            lines.Add(RuleText(rule) + "。");
+        for (int i = 0; i < _dice.Length; i++)
         {
-            if (e.UniqueOnly && !isUnique) continue;
-            var amount = DynamicVars[e.VarName].IntValue;
-            switch (e.Kind)
-            {
-                case EffectKind.Energy:
-                    await PlayerCmd.GainEnergy(amount, Owner);
-                    break;
-                case EffectKind.Draw:
-                    await CardPileCmd.Draw(ctx, amount, Owner);
-                    break;
-                case EffectKind.Heal:
-                    await CreatureCmd.Heal(self, amount, true);
-                    break;
-            }
+            var die = _dice[i];
+            string face = (die.Counter ? "反击" : "") + PageRuleText.DieName(die.Kind) + " {" + _dieVars[i] + "}";
+            if (die.Kind == PageDieKind.Evade && !die.Counter)
+                face += "，额外获得此次实际格挡一半的闪避";
+            if (die.Rules.Length > 0)
+                face += "，" + string.Join("，", die.Rules.Select(rule => RuleText(rule, die)));
+            lines.Add(face + "。");
         }
+        return "#" + string.Join("\n", lines);
+
+        string RuleText(PageRule rule, PageDie? die = null) => PageRuleText.Describe(rule,
+            VariableFor(rule) is { } name ? "{" + name + "}" : null,
+            style: ContextFor(die));
+    }
+
+    internal PageResultContext ContextFor(PageDie? die)
+        => die is { IsAttack: false } ? (die.Value.Counter ? PageResultContext.CounterDefense : PageResultContext.Defense)
+            : die is { Counter: true } ? PageResultContext.Attack
+            : UsesMassClash ? PageResultContext.Mass : PageResultContext.Attack;
+
+    internal static void CancelMove(Creature foe)
+    {
+        if (!foe.IsAlive || foe.Monster?.MoveStateMachine is not { } machine ||
+            foe.Monster.NextMove?.Intents.Any(intent => intent is StunIntent) == true)
+            return;
+
+        var previous = machine.StateLog.LastOrDefault()?.Id;
+        if (previous == null)
+            return;
+        var state = new MoveState("STUNNED_BY_CLASH", _ => Task.CompletedTask, new StunIntent())
+        {
+            FollowUpStateId = previous,
+            MustPerformOnceBeforeTransitioning = true,
+        };
+        foe.Monster.SetMoveImmediate(state, forceTransition: true);
     }
 }

@@ -27,6 +27,10 @@ CARD_SIZE = (500, 380)  # 横版卡面（游戏 250×190 的 2 倍）
 
 # (源图前缀, 输出前缀, 模式)
 JOBS = [
+    ("abno_judgement_source", "abno_judgement_card", "card"),
+    ("abno_obsession_source", "abno_obsession_card", "card"),
+    ("abno_seventh_bullet_source", "abno_seventh_bullet_card", "card"),
+    ("kurokumo_clan", "sayo_key_page", "icon"),  # 紗世之页使用黑云会徽记
     ("continuous_slash", "continuous_slash",      "icon"),  # 连续切割遗物图标（竖版原样）
     ("continuous_slash", "continuous_slash_card", "card"),  # 连续切割卡面
     ("ominous_force",    "ominous_force_power",   "icon"),  # 不祥之力能力图标（竖版原样）
@@ -63,6 +67,7 @@ LOR_OUT = os.path.join(ASSETS, "lor")
 # 图标多为 128×128 正方形，正是能力图标要的尺寸，所以用 "icon" 模式**原样打包不缩放**。
 EFF_DIR = MATERIALS + "/战斗书页图片/效果图标"
 PAGE_DIR = MATERIALS + "/战斗书页图片/友方书页"
+ENEMY_PAGE_DIR = MATERIALS + "/战斗书页图片/敌方书页"
 SD_DIR = MATERIALS + "/食指苦行者SD"     # 食指苦行者姿态图（+ Spine 骨架见 spine/）
 
 # ── Spine 骨架（食指苦行者 SD）──────────────────────────────────────────
@@ -110,6 +115,12 @@ def spine_files() -> list[tuple[str, bytes]]:
     return out
 
 ICON_JOBS = [
+    (f"{EFF_DIR}/罪孽.png", "eff_sin", "icon"),
+    (f"{ENEMY_PAGE_DIR}/终末之光.png", "ego_910001_card", "card_native"),
+    (f"{ENEMY_PAGE_DIR}/翠枝.png", "ego_910005_card", "card_native"),
+    (f"{ENEMY_PAGE_DIR}/赤瞳.png", "ego_910018_card", "card_native"),
+    (f"{ENEMY_PAGE_DIR}/忏悔.png", "ego_910049_card", "card_native"),
+    (f"{ENEMY_PAGE_DIR}/血雾弥漫.png", "ego_607022_card", "card_native"),
     # (源文件名（绝对路径）, 输出前缀, 模式)
     (f"{SD_DIR}/指令目标.png",      "eff_target",           "icon"),  # 指令目标（能力）—— 用户提供的更合适版本
     (f"{EFF_DIR}/剑刃解放.png",     "eff_blade_liberation", "icon"),  # 剑刃解放（能力）
@@ -142,8 +153,7 @@ ICON_JOBS = [
     # 卡面用 card_fit：徽记近正方形（720×706），cover_crop 会切掉约 22% 高度
     # （把顶部的花或底部的月牙切没），改成就地缩进去、两侧补透明。
     (f"{EFF_DIR}/指令遗物.png",     "aegis_card",           "card_fit_alpha"),
-    # 卦象页（乾/坤）—— 它们是「无骰子」的装备页，不在 lor_jobs() 的范围内（那里会跳过无骰子行），
-    # 但已实现成 CardType.Power 的卡（也是修商店黑屏所必需），所以单独列出来要卡面。
+    # 沿用已入库的乾、坤纹理。其他装备页使用索引卡面。
     (f"{PAGE_DIR}/乾.png",         "page_701021_card",     "card_native"),
     (f"{PAGE_DIR}/坤.png",         "page_701022_card",     "card_native"),
 ]
@@ -152,19 +162,12 @@ ICON_JOBS = [
 def lor_jobs():
     """从抓取数据生成卡面任务：`(<绝对源路径>, page_<ID>_card, "card_raw")`。
 
-    只包含**真正会生成卡**的行 —— 规则与 `tools/gen_cards.py` 保持一致：
-      * `骰子与效果` 里能解析出骰子（无骰子的 12 张装备/被动页不生成卡，也就不需要卡面）；
-      * ID 是纯数字且图片文件存在。
-
-    ⚠️ 手写的那 17 张虽然不由生成器产出，但**仍然需要卡面**，所以这里不套用 SKIP_IDS。
+    所有索引内的书页都有卡面，包括从装备栏移植的卦象和合同。
     """
     import csv
-    import re
-
-    dice = re.compile(r"(斩击|打击|突刺|招架|闪避|反击)\s*[0-9]")
     jobs = []
     if not os.path.exists(LOR_CSV):
-        print(f"!! 找不到图书馆数据 {LOR_CSV}，跳过 412 张卡面")
+        print(f"!! 找不到图书馆数据 {LOR_CSV}，跳过书页卡面")
         return jobs
 
     with open(LOR_CSV, encoding="utf-8-sig") as f:
@@ -173,14 +176,29 @@ def lor_jobs():
             file_name = (row.get("文件名") or "").strip()
             if not page_id.isdigit() or not file_name:
                 continue
-            if not dice.search(row.get("骰子与效果") or ""):
-                continue
+            if page_id in {"701021", "701022"}:
+                continue  # 乾、坤的同一资源已由 ICON_JOBS 加入。
             src = os.path.join(LOR_DIR, file_name)
             if not os.path.exists(src):
                 print(f"!! 缺图，跳过: {file_name}")
                 continue
             jobs.append((src, f"page_{page_id}_card", "card_raw"))
     return jobs
+
+
+def library_book_jobs():
+    import re
+    from pathlib import Path
+
+    generated = Path(ASSETS).parent / "Cards/Generated"
+    files = (generated / "LibraryEgoPages.cs", generated / "LibraryAbnormalities.cs")
+    by_name = {name for file in files for name in
+               re.findall(r'\b(library_(?:ego|abno)_[a-z0-9_]+)\b', file.read_text(encoding="utf-8"))}
+    art = Path(ASSETS) / "ruina_library"
+    missing = sorted(name for name in by_name if not (art / (name + ".png")).is_file())
+    if missing:
+        raise FileNotFoundError(f"请先运行 tools/gen_library_books.py --art-only 补齐卡图：{missing}")
+    return [(str(art / (name + ".png")), name, "card_library") for name in sorted(by_name)]
 
 
 def cover_crop(img: Image.Image, tw: int, th: int) -> Image.Image:
@@ -336,13 +354,15 @@ def main():
     #   JOBS       —— 手写美术（源图在 assets/）
     #   ICON_JOBS  —— 精挑的少量状态图标 / 通用卡面（源图在项目外，输出进 assets/ 并入库）
     #   lor_jobs() —— 412 张批量卡面（源图在项目外，输出进 assets/lor/ 不入库）
-    for src_name, out_name, mode in JOBS + ICON_JOBS + lor_jobs():
+    for src_name, out_name, mode in JOBS + ICON_JOBS + lor_jobs() + library_book_jobs():
         # 图书馆那批任务给的是**绝对路径**（源图不在 assets/ 下，也不进版本库）
         src_path = src_name if os.path.isabs(src_name) else os.path.join(ASSETS, src_name + ".png")
         img = Image.open(src_path).convert("RGBA")
 
         if mode == "card":
             img = cover_crop(img, *CARD_SIZE)
+        elif mode == "card_library":
+            img.thumbnail(CARD_SIZE, Image.LANCZOS)
         elif mode == "card_fit":
             # 方形徽记当卡面：整体缩进去补透明，不裁掉徽记的任何一个角
             img = contain(img, *CARD_SIZE)
@@ -354,8 +374,8 @@ def main():
         # mode "card_raw"：原样不缩放。图书馆源图 410×310，而游戏卡面窗口只有 250×190，
         # 已经够 1.6 倍；放大到 500×380 只会让 ctex 从 125KB 涨到 175KB，又大又糊。
 
-        is_bulk = (mode == "card_raw")
-        out_dir = LOR_OUT if is_bulk else ASSETS
+        is_bulk = mode in {"card_raw", "card_library"}
+        out_dir = os.path.dirname(src_path) if mode == "card_library" else LOR_OUT if is_bulk else ASSETS
         os.makedirs(out_dir, exist_ok=True)
 
         ctex = build_ctex(img)

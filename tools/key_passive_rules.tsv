@@ -1,0 +1,186 @@
+# 原作被动 ID	尖塔效果	时机 效果 数值 [条件与次数]
+10001	有效速度 +1。速战速决系列取最高加值。	Speed Value 1
+10004	有效速度 +2。速战速决系列取最高加值。	Speed Value 2
+10005	首次到达情感 3 级后的回合开始时，获得「E.G.O 展现」。	Turn Create 607008 when=EmotionThree battle=1
+10008	有效速度 +1。情感达到 3 级时改为 +2。速战速决系列取最高加值。	Speed Value 1;Speed Value 2 when=EmotionThree
+10010	首回合获得一张临时「妖精」，沿用其原费用。	Opening Create 706001
+10011	每回合起手牌抽完后，将手牌补至 4 张。	Turn Restore 4
+10012	首回合获得一张临时「阿拉斯工坊」，沿用其原费用。	Opening Create 702001
+10013	首回合额外抽 1 张。本场每打出的第 3、6、9……张牌，攻击每段伤害 +2，格挡 +2。	Opening Draw 1;Damage Value 2 when=ThirdCard;Block Value 2 when=ThirdCard
+200004	其他友方倒下时，下回合获得 1 临时力量。	AllyDeath NextStrength 1
+200005	用牌获得格挡时有 25% 概率追加 2 格挡。每回合最多触发两次。	Guarded Block 2 limit=2 chance=25
+200006	闪避实际获得格挡时有 50% 概率追加 2 格挡，每回合至多触发一次。	Guarded Block 2 when=Evade limit=1 chance=50
+200007	攻击打穿格挡时，25% 概率施加 1 麻痹。每名敌人每回合至多一次。	Hit Paralyze 1 target=Foe limit=1 chance=25 perTarget=true
+200010	击杀敌人后，下回合获得 1 临时力量。	Kill NextStrength 1
+201001	斩击每段打穿格挡时，50% 概率追加 1 点无视格挡伤害。	Hit Damage 1 when=Slash target=Foe chance=50
+201002	突刺每段打穿格挡时，50% 概率追加 1 点无视格挡伤害。	Hit Damage 1 when=Pierce target=Foe chance=50
+201003	打击每段打穿格挡时，50% 概率追加 1 点无视格挡伤害。	Hit Damage 1 when=Blunt target=Foe chance=50
+210001	前四个回合开始时各回复 1 生命。	Turn Heal 1 battle=4
+210002	击杀敌人时回复最大生命的 6%，至少 1 点，至多 6 点。	Kill HealPct 6
+210003	攻击打穿速度低于你的敌人的格挡时，施加 1 混乱。	Hit Stagger 1 when=Faster target=Foe
+210006	攻击每段打穿格挡时有 50% 概率施加 1 烧伤。	Hit Burn 1 target=Foe chance=50
+211003	攻击流血的敌人时，每段伤害 +1。	Damage Value 1 when=FoeBleed
+211005	突刺打穿格挡时有 50% 概率追加 1 点无视格挡伤害。	Hit Damage 1 when=Pierce target=Foe chance=50
+211007	斩击打穿格挡时有 50% 概率追加 1 点无视格挡伤害。	Hit Damage 1 when=Slash target=Foe chance=50
+220001	每回合首次攻击打穿格挡后，下次攻击的首段伤害 +2。	Hit Dash 2 limit=1
+220002	斩击每段伤害 +1。	Damage Value 1 when=Slash
+220003	斩击打穿格挡时施加 1 混乱。	Hit Stagger 1 when=Slash target=Foe
+220004	每张牌的首段格挡 +1。	Block Value 1 when=FirstDie
+220005	每回合首次主动弃牌时回复 2 生命。整场最多三次。	Discard Heal 2 limit=1 battle=3
+220006	回合结束时若手牌为空，下回合获得 1 能量并额外抽 1 张。	End NextEnergy 1 when=EmptyHand;End NextDraw 1 when=EmptyHand
+220007	回合结束时若手牌不超过 2 张，下回合获得 1 临时力量。	End NextStrength 1 when=FewCards
+220008	回合结束时若这轮未打牌，下回合获得 1 能量。	End NextEnergy 1 when=NoPlay
+220009	每回合首次攻击打穿格挡时，追加 2 点无视格挡伤害。	Hit Damage 2 target=Foe limit=1
+220010	每回合开始时有 25% 概率获得 1 能量。	Turn Energy 1 chance=25
+221001	每回合首次攻击打穿格挡时回复 1 生命。整场最多四次。	Hit Heal 1 limit=1 battle=4
+221005	每回合第一次打击打穿格挡时，追加 2 点无视格挡伤害。	Hit Damage 2 when=Blunt target=Foe limit=1
+221007	斩击打穿格挡时施加 1 混乱。	Hit Stagger 1 when=Slash target=Foe
+221009	突刺打穿格挡时施加 1 混乱。	Hit Stagger 1 when=Pierce target=Foe
+221010	斩击打穿格挡时施加 2 混乱。	Hit Stagger 2 when=Slash target=Foe
+221012	突刺打穿格挡时施加 2 混乱。	Hit Stagger 2 when=Pierce target=Foe
+221013	打击打穿格挡时施加 1 混乱。	Hit Stagger 1 when=Blunt target=Foe
+221014	斩击每段伤害 +2，突刺每段伤害 −1。	Damage Value 2 when=Slash;Damage Value -1 when=Pierce
+230001	有其他友方倒下后，本场之后每回合开始时获得 1 临时力量。	Turn Strength 1 when=AllyLost
+230004	首回合每段攻击伤害 +1，并在回合开始时额外获得 1 格挡。	Damage Value 1 when=FirstTurn;Opening Block 1
+230005	首回合每段攻击伤害 +2。首回合获得 2 格挡。	Damage Value 2 when=FirstTurn;Opening Block 2
+230006	首回合的远程攻击每段伤害 +2。	Damage Value 2 when=RangedFirst
+230007	首回合所有友方获得 2 守护。	Opening Guard 2 target=Team
+230008	回合结束时若没有其他在场友方，下回合获得 1 临时力量。	End NextStrength 1 when=Solo
+230010	首回合对所有敌人施加 1 麻痹。	Opening Paralyze 1 target=Enemies
+230011	攻击已麻痹敌人时，每段伤害 +1。	Damage Value 1 when=FoeParalyzed
+230012	每回合结束时，50% 概率在下回合获得 1 临时力量。	End NextStrength 1 chance=50
+230018	首回合额外抽 1 张牌。	Opening Draw 1
+230019	用牌施加流血时额外施加 1 层。	GiveBleed Value 1
+230020	每回合前两段攻击打穿格挡时，目标下回合获得 1 流血。	Hit BleedNext 1 target=Foe limit=2
+230021	首回合所有友方获得 1 临时力量。	Opening Strength 1 target=Team
+230022	打击每段伤害 +1。	Damage Value 1 when=Blunt
+230023	首回合使至多两名随机敌人各获得 1 虚弱。	Opening Weak 1 target=TwoFoes
+230024	本场首次受到致命伤害时，回复到 1 生命并获得 12 守护。	Revive RiskGuard 12 battle=1
+230025	突刺每段伤害 +1。	Damage Value 1 when=Pierce
+230026	突刺打穿格挡时施加 1 混乱。	Hit Stagger 1 when=Pierce target=Foe
+230107	攻击烧伤敌人并打穿格挡时，施加 2 混乱。	Hit Stagger 2 target=Foe when=FoeBurn
+230118	斩击每段伤害 +1。	Damage Value 1 when=Slash
+230121	每回合第一次打击打穿格挡时，随机敌人获得 1 易损。	Hit Fragile 1 when=Blunt target=RandomFoe limit=1
+230124	突刺每段伤害 +1。	Damage Value 1 when=Pierce
+230207	用牌施加烧伤时额外施加 1 层。	GiveBurn Value 1
+231001	每回合前两段斩击打穿格挡时，目标下回合获得 1 流血。	Hit BleedNext 1 when=Slash target=Foe limit=2
+232001	自身每有 3 层流血，攻击每段伤害 +1，最多 +2。	Damage Breath 2 when=BleedingSelf
+232002	打穿流血敌人的格挡时，施加 1 混乱。	Hit Stagger 1 when=FoeBleed target=Foe
+233001	回合结束时有其他友方且全员存活，下回合获得 1 临时力量。如果开战时有其他友方且都已倒下，自身获得 1 虚弱。	End NextStrength 1 when=TeamAlive;End Weak 1 when=TeamDead
+234001	上一轮主动弃过牌时，回合开始额外抽 1 张。	Turn Draw 1 when=DiscardedLast
+234002	回合结束时若本轮主动弃过牌，下回合获得 1 能量。	End NextEnergy 1 when=DidDiscard
+240001	首回合失去 2 格挡，最低为 0。每回合第一次打出原费至少 3 的牌，返还 1 能量。	Opening LowStart -2;Play Energy 1 when=HighCost limit=1
+240002	只有一段进攻骰的攻击每段伤害 +2。	Damage Value 2 when=SingleDie
+240003	回合结束时若能量已用完，下回合额外获得 1 格挡。	End NextBlock 1 when=EmptyEnergy
+240004	有效速度至少 5 时，攻击打穿格挡施加 1 混乱。	Hit Stagger 1 when=SpeedFive target=Foe
+240005	打击打穿格挡时施加 2 混乱。	Hit Stagger 2 when=Blunt target=Foe
+240006	打击每段伤害 +1。	Damage Value 1 when=Blunt
+240010	远程攻击每段伤害 +1。	Damage Value 1 when=Ranged
+240015	每回合第一次攻击打穿格挡时，清除自己 3 混乱。	Hit CleanStagger 3 limit=1
+240016	攻击每打穿格挡两段，回复 1 生命。整场最多回复 5 点。	Hit Heal 1 every=2 battle=5
+240018	每回合随机选定斩击、打击或突刺之一，使该类型每段伤害 +1。	Turn PickDie 1
+240019	自身速度至少 4 时，每段攻击穿透格挡有 10% 概率追加 6 点无视格挡伤害。	Hit Damage 6 when=SpeedFour target=Foe chance=10
+240020	攻击每段打穿格挡时，10% 概率追加 6 混乱。	Hit Stagger 6 target=Foe chance=10
+240021	若整轮未打牌，下回合获得 1 临时力量和 1 临时敏捷。	End NextStrength 1 when=NoPlay;End NextDexterity 1 when=NoPlay
+240022	攻击每段打穿格挡时，10% 概率追加 5 点无视格挡伤害。	Hit Damage 5 target=Foe chance=10
+240023	自身每有 3 烟气，攻击打穿格挡时额外施加 1 混乱，最多 3 层。	Hit ResolveHeat 3 target=Foe when=SmokeSelf
+240024	打穿拥有至少 5 烟气的敌人时施加 2 麻痹。每名敌人每回合至多一次。	Hit Paralyze 2 when=FoeSmoke target=Foe limit=1 perTarget=true
+240025	有烟气时，每回合首次承受攻击的生命伤害减少 2 点。	Reduce Value 2 when=SmokeSelf limit=1
+240026	自身烟气改为强化攻击。每层提高 5% 攻击伤害，至多 25%。	Trait SmokeSkin 5
+240027	攻击打穿格挡时施加 1 烧伤，每回合最多两段。	Hit Burn 1 target=Foe limit=2
+240101	每回合首次承受攻击的生命伤害减少 2 点。	Reduce Value 2 limit=1
+240118	首回合额外抽 1 张牌。	Opening Draw 1
+240127	每回合首次受到敌人的攻击生命伤害时，攻击者获得 2 烧伤。	Hurt Burn 2 target=Foe limit=1
+240227	攻击已有烧伤的敌人，每段伤害 +1。	Damage Value 1 when=FoeBurn
+240301	前两回合每段攻击伤害 +1。第一回合额外获得 2 格挡。第三回合起每段攻击伤害 −1。	Damage Value 1 when=EarlyTurns;Damage Value -1 when=LaterTurn;Opening Block 2
+240308	打出原费至少 3 的攻击牌，每段伤害 +1。原费至少 3 的牌每段格挡 +1。	Damage Value 1 when=HighCost;Block Value 1 when=HighCost
+240408	打击每段伤害 +1。	Damage Value 1 when=Blunt
+241001	首回合失去 6 生命，最低保留 1。其他友方倒下后，每回合根据倒下人数获得等量临时力量和敏捷，各至多 2。	Opening LowStart 6;Turn WoundStats 2 when=AllyLost
+241002	每张牌的首段格挡 +1。	Block Value 1 when=FirstDie
+241102	每有角色倒下，回复最大生命的 3%，至少 1，至多 3。每场最多两次。	Kill HealPct 3 battle=2;AllyDeath HealPct 3 battle=2
+241301	首回合失去 3 生命，最低保留 1。其他友方倒下后，每回合根据倒下人数获得等量临时力量和敏捷，各至多 2。	Opening LowStart 3;Turn WoundStats 2 when=AllyLost
+243001	攻击已有易伤、易损或破绽的敌人时每段伤害 +1，打穿格挡再施加 1 混乱。	Damage Value 1 when=Weakness;Hit Stagger 1 when=Weakness target=Foe
+243003	斩击每段伤害 +2。	Damage Value 2 when=Slash
+243005	每回合第一张攻击牌打穿格挡时，使目标下回合获得 2 流血，每个目标至多一次。	Hit BleedNext 2 when=FirstAttack target=Foe limit=1 perTarget=true
+243101	每回合结束时，随机使一名敌人获得 1 破绽。	End Brittle 1 target=RandomFoe
+243105	情感达到 1、3、5 级后，每回合开始时获得 1、2、3 守护和相同层数的振奋。	Turn AshGuard 1 when=EmotionOne;Turn AshGuard 1 when=EmotionThree;Turn AshGuard 1 when=EmotionFive
+243201	每回合第一次打穿至少有 3 层易损的敌人格挡时，额外施加 2 易损。	Hit Fragile 2 when=FoeVulnerable target=Foe limit=1
+243205	攻击有流血的敌人时，每段伤害 +2。	Damage Value 2 when=FoeBleed
+250001	情感达到 3 级后，每段攻击伤害 +1。	Damage Value 1 when=EmotionThree
+250002	情感每升一级，立即获得 1 临时力量和 1 临时敏捷。	Emotion Strength 1;Emotion Dexterity 1
+250003	情感每升一级，回复最大生命的 5%，至少 1，至多 5。每场最多三次。	Emotion HealPct 5 battle=3
+250004	情感每升一级，清除 5 混乱。	Emotion CleanStagger 5
+250005	近战攻击每打穿格挡三段，装填一张随机弹药。每轮最多装填一张。	Hit Ammo 1 when=Melee every=3 limit=1
+250006	每回合开始时，使至多两名随机友方各获得 1 守护。	Turn Guard 1 target=TwoAllies
+250007	每回合前三次承受攻击的生命伤害各少 1 点。	Reduce Value 1 limit=3
+250008	每回合第一张远程攻击的首段伤害 +2。	Damage Value 2 when=RangedFirstDie
+250009	每消耗三张弹药牌，回合结束时装填一张随机弹药。	Exhaust Recycle 1 when=AmmoCard every=3
+250010	拥有充能时，本场首次受到致命伤害可消耗全部充能，从 1 生命开始每层回复 2 点，最多回复 18。	Revive RecoverCharge 2 when=ChargeAny battle=1
+250011	每回合第一次消耗充能时，下回合获得 2 守护。	ChargeSpend NextGuard 2 limit=1
+250012	每回合前两次攻击打穿格挡时，多施加 2 混乱。	Hit Stagger 2 target=Foe limit=2
+250014	用牌给自己获得烟气时，额外获得 1 层。	GiveSmoke Value 1
+250015	本场每打出 4 种不同的牌，抽 1 张。	Play Draw 1 when=NewCard every=4
+250016	攻击有格挡的敌人时首段伤害 +2。对有防御意图的敌人，群攻拼点值 +1。	Damage Value 2 when=BlockedFirst;MassScore Value 1 when=FoeDefends
+250017	情感达到 2 级后，每回合随机使一张正费手牌本回合降 1 费。	Turn Discount 1 when=EmotionTwo
+250018	每回合标记当前手牌中至多两张可施加烧伤的书页。它们本回合每次施加烧伤时额外施加 1 层。	Turn BurnMark 2;GiveBurn Value 1 when=MarkedBurnCard
+250020	每回合首次近战攻击打穿格挡时施加 1 烧伤。随后若此目标行动中断，将它最多 3 层烧伤扩散至其他敌人。	Hit BurnSpread 1 when=Melee target=Foe limit=1
+250021	每回合首次近战攻击打穿格挡时，对已烧伤的目标施加等于其烧伤一半的混乱，最多 6。	Hit ResolveHeat 6 when=BurningMelee target=Foe limit=1
+250023	回合开始时若至少有 6 充能，所有友方获得 1 临时力量与 1 临时敏捷。	Turn Strength 1 when=ChargeSix target=Team;Turn Dexterity 1 when=ChargeSix target=Team
+250024	攻击速度比你低的敌人时，每领先 2 点速度，每段伤害 +1，最多 +3。	Damage Dash 3 when=Faster
+250025	至少拥有 10 充能时，每段攻击伤害 +2，每回合首次受到攻击的生命伤害减少 3 点。	Damage Value 2 when=ChargeTen;Reduce Value 3 when=ChargeTen limit=1
+250026	每当自身混乱被完全清除，积 1 次。之后每回合获得等量临时力量与敏捷，各至多 2。	Turn StaggerStats 2 when=RecoveredStagger
+250027	每回合第一次攻击被格挡完全抵挡时，下次攻击首段伤害 +2。	Miss Dash 2 limit=1
+250036	情感 2 级起每段攻击伤害 +1。情感 4 级起每回合对所有敌人施加 2 烧伤并清除自身烧伤。	Damage Value 1 when=EmotionTwo;Turn Burn 2 when=EmotionFour target=Enemies;Turn CleanBurn 1 when=EmotionFour
+250051	场上的异想体崩坏书页多于觉醒书页时，每段攻击伤害 +1。多至少三张时，再 +1 并在每段命中施加 1 混乱。	Damage Value 1 when=Breakdown;Damage Value 1 when=BreakdownThree;Hit Stagger 1 when=BreakdownThree target=Foe
+250106	前三回合每回合第三张攻击牌的首段伤害 +2。第四回合起改为所有进攻每段 +1。	Damage Value 2 when=ThirdAttackEarly;Damage Value 1 when=FourthTurn
+250110	情感至少 2 级且上一轮曾获得充能时，回合开始获得 1 临时敏捷。	Turn Dexterity 1 when=ChargeLast
+250113	每回合首次受到远程书页或敌人多段攻击的生命伤害减少 4 点。	Reduce Value 4 when=Ranged limit=1
+250114	每张攻击牌首段伤害 +2。	Damage Value 2 when=FirstDie
+250115	本战斗打出 6 种不同的牌时，获得剑刃解放，能量上限 +1，之后每段攻击伤害 +1。	Play Blade 1 when=NewCard every=6 battle=1;Damage Value 1 when=Unsealed
+250122	情感到 4 级后，首次在回合开始时获得「E.G.O 展现」。首回合获得一张临时「血雾弥漫」。	Turn Create 607008 when=EmotionFour battle=1;Opening Create 607022
+250123	充能上限变为 20。	Trait ChargeCap 20
+250127	开战随机进入斩击、突刺、打击或防御架势。攻击架势的对应每段伤害 +1，防御架势使每段格挡 +1。可花 1 能量打出「切换架势」，切换后间隔两个回合。	Opening Stance 1
+250151	每回合获得一张临时「传令员的指令」。情感到 3 级起额外获得一张，每回合可使用其中一张。	Turn Create 611042;Turn Create 611042 when=EmotionThree
+250210	情感至少 2 级且上一轮消耗了充能时，回合开始获得 1 临时力量。	Turn Strength 1 when=SpentLast
+250214	用闪避骰获得的格挡 +2。	Block Value 2 when=Evade
+250222	每回合第一次承受敌方攻击的生命伤害时，反击攻击者 4 点无视格挡伤害。	Hurt Damage 4 target=Foe limit=1
+250223	每回合结束时对最后打穿格挡的敌人施加 1 集火。集火使它受到的每段攻击伤害 +2，标记会从此前目标移除。	End Redirect 1 when=LastTarget
+250322	有效速度 +2。群攻拼点和检查速度的效果都使用该加值。	Speed Dash 2
+251001	每当累计损失生命达到生命上限的 30%，之后每回合开始获得 1 迅捷，最多 3。	Turn WoundedTempo 3
+251002	每当累计损失生命达到生命上限的 30%，之后每回合开始获得 1 临时敏捷，最多 2。	Turn WoundedDexterity 2
+251003	每当累计损失生命达到生命上限的 30%，之后每回合开始获得 1 临时力量，最多 2。	Turn WoundedStrength 2
+251101	回合开始时若至少有 6 充能，获得 1 迅捷。	Turn Tempo 1 when=ChargeSix
+251102	回合开始时若至少有 6 充能，获得 2 守护。	Turn Guard 2 when=ChargeSix
+251103	至少有 6 充能时，攻击打穿格挡额外施加 2 混乱。	Hit Stagger 2 when=ChargeSix target=Foe
+251201	每场第一次打出可消耗的远程牌时，将这张牌的临时副本加入弃牌堆。	Play Recycle 2 when=RangedExhaust battle=1
+252001	攻击生命不高于 15% 的敌人时每段伤害 +2。	Damage Value 2 when=LowFoe
+252002	突刺每段伤害 +2，斩击和打击每段伤害 −1。	Damage Value 2 when=Pierce;Damage Value -1 when=Slash;Damage Value -1 when=Blunt
+252003	打出目标比你慢至少 3 点的近战攻击后，移除目标至多 5 格挡。每回合至多一次。	Play BlockBreak 5 when=FasterThree target=Foe limit=1
+253001	每回合结束时若本轮受过生命伤害，清除自身当前混乱的一半，至少清除 1 层。	End CleanStagger -2 when=TookDamage
+253002	回合开始时，上一轮生命伤害最高的友方获得 2 守护。	Turn Guard 2 target=MostHurtAlly
+253003	若本轮发生无格挡承伤，下回合获得 2 守护和 1 振奋。	End NextGuard 2 when=NoBlock;End NextSpirit 1 when=NoBlock
+254001	若本轮发生无格挡承伤，下回合获得 1 能量。	End NextEnergy 1 when=NoBlock
+254002	回合开始时，随机清除自身的虚弱、破绽、束缚之一，有什么清什么。	Turn CleanOne 1
+254003	回合结束时，若生命不高于 30%，下回合获得一张「人寿保险」。每场至多一次。	End SafetyNet 1 when=LowHp battle=1
+255001	回合结束时若至少有 6 烟气，下回合获得 1 临时力量。	End NextStrength 1 when=SmokeEight
+255002	至少拥有 8 烟气时攻击每段伤害 +2。	Damage Value 2 when=SmokeTen
+255003	本场第一次累积到混乱阈值前，清除全部混乱。	StaggerClear CleanOnStun 1 battle=1
+255004	每回合随机获得 1 临时力量、1 临时敏捷、2 迅捷或 1 易损，各 25% 概率。	Turn RandomBooster 1
+256001	每回合开始时获得 1 易损和 1 临时力量。	Turn Fragile 1;Turn Strength 1
+256002	若本轮没打出牌，下回合获得 1 能量并额外抽 1 张。	End NextDraw 1 when=NoPlay;End NextEnergy 1 when=NoPlay
+256003	上一轮混乱曾达到当时生命的一半时，回合开始获得 1 临时力量、2 守护和 1 振奋。	Turn Strength 1 when=AfterStun;Turn Guard 2 when=AfterStun;Turn Spirit 1 when=AfterStun
+260001	每回合获得一张临时卦象，依次循环乾、坤、坎、离。卦象沿用牌上的同回合使用限制。	Turn Trigrams 1
+260002	每回合第一次通过牌获得临时力量、临时敏捷、守护或振奋时，随机一名其他友方也获得 1 层相同效果。	BuffGiven Mirror 1 limit=1
+260003	若上一轮曾承受伤害，本轮第一次承受攻击的生命伤害减少 2 点。	Reduce Value 2 when=PreviousHurt limit=1
+260004	攻击每段伤害 +1，首段格挡 +1。情感达到 3 级后，每段攻击再 +1。	Damage Value 1;Block Value 1 when=FirstDie;Damage Value 1 when=EmotionThree
+260005	首回合抽 1 张。近战攻击目标时，若有效速度与它的震颤只差 1 或相等且其至少有 2 震颤，每段伤害 +2。	Opening Draw 1;Damage Value 2 when=Resonating
+260006	自身有烧伤时，每段攻击伤害 +1。	Damage Value 1 when=BurningSelf
+260007	使用带烟气机制的书页时，每段攻击伤害和每段格挡 +1。	Damage Value 1 when=SmokeCard;Block Value 1 when=SmokeCard
+260008	近战攻击有流血的敌人时，每段伤害 +1。	Damage Value 1 when=BleedingMelee
+260009	每回合前两次近战攻击打穿格挡时，独立随机触发虚弱 1、麻痹 1、目标混乱 2 或清除自身混乱 2，概率各 25%。	Hit Breath 1 when=Melee target=Foe limit=2
+260010	有至少 3 种普通骰的书页每段攻击伤害 +2、每段格挡 +1。反击骰不计。	Damage Value 2 when=DifferentThreeDice;Block Value 1 when=DifferentThreeDice
+260011	本局首次受致命伤害时回复至 20 生命，并清除自身混乱。	Revive SafetyNet 20
+260012	首回合为生命最低的友方系上傀儡线。其下一次受致命伤害时保留 1 生命，之后线断开。线存续时每回合随机获得 1 临时力量或敏捷。	Opening Puppet 1 target=WeakestAlly
+260013	每回合前两次攻击打穿格挡时各回复 1 生命。该被动在一轮中实际回复 2 生命后，下回合获得 1 临时力量。	Hit TrackHealing 1 limit=2
+260014	首回合为每位友方随机签一份未署名合同，达成条件后结算牌面所列报酬。	Opening Contract 1 target=Team
+1300001	每回合前两次承受攻击的生命伤害各少 1 点。	Reduce Value 1 limit=2

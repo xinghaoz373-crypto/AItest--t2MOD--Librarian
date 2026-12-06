@@ -33,6 +33,7 @@ public abstract class IndexBasicCard : ConstructedCardModel
                             int damage, int block, string title, string portrait)
         : base(cost, type, CardRarity.Basic, target, true, false)
     {
+        WithTips(SlashHoverTip.For);
         _target = target;
         _damage = damage;
         _block = block;
@@ -44,7 +45,7 @@ public abstract class IndexBasicCard : ConstructedCardModel
         if (block > 0)
             WithBlock(block, 3);     // 升级 +3（增量，与 DefendLibrarian 一致）
 
-        _description = damage > 0 ? "#造成 !D! 点伤害。" : "#获得 !B! 点格挡。";
+        _description = damage > 0 ? "#造成 !D! 点斩击伤害。获得 1 枚情感硬币。" : "#获得 !B! 点格挡和 1 枚情感硬币。";
 
         // ⛔ 类别标签**必须给**：原版会拿它反查「玩家的打击/防御牌」。
         // 例：原版遗物「巨大扭蛋」`LargeCapsule.AfterObtained` 里的
@@ -79,55 +80,57 @@ public abstract class IndexBasicCard : ConstructedCardModel
         {
             await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play, fast: false);
         }
+
+        await PageCombat.GainEmotion(ctx, this);
     }
 }
 
 // ── 4 张打击（1 费，造成 6 点伤害） ──────────────────────────────
 public sealed class IndexStrike1 : IndexBasicCard
 {
-    public IndexStrike1() : base(1, CardType.Attack, TargetType.AnyEnemy, 6, 0,
+    public IndexStrike1() : base(1, CardType.Attack, TargetType.AnyEnemy, 7, 0,
         "指令打击1", "res://mod/card_generic_attack.ctex") { }
 }
 
 public sealed class IndexStrike2 : IndexBasicCard
 {
-    public IndexStrike2() : base(1, CardType.Attack, TargetType.AnyEnemy, 6, 0,
+    public IndexStrike2() : base(1, CardType.Attack, TargetType.AnyEnemy, 7, 0,
         "指令打击2", "res://mod/card_generic_attack.ctex") { }
 }
 
 public sealed class IndexStrike3 : IndexBasicCard
 {
-    public IndexStrike3() : base(1, CardType.Attack, TargetType.AnyEnemy, 6, 0,
+    public IndexStrike3() : base(1, CardType.Attack, TargetType.AnyEnemy, 7, 0,
         "指令打击3", "res://mod/card_generic_attack.ctex") { }
 }
 
 public sealed class IndexStrike4 : IndexBasicCard
 {
-    public IndexStrike4() : base(1, CardType.Attack, TargetType.AnyEnemy, 6, 0,
+    public IndexStrike4() : base(1, CardType.Attack, TargetType.AnyEnemy, 7, 0,
         "指令打击4", "res://mod/card_generic_attack.ctex") { }
 }
 
 // ── 4 张防御（1 费，获得 5 点格挡） ─────────────────────────────
 public sealed class IndexDefend1 : IndexBasicCard
 {
-    public IndexDefend1() : base(1, CardType.Skill, TargetType.Self, 0, 5,
+    public IndexDefend1() : base(1, CardType.Skill, TargetType.Self, 0, 6,
         "指令防御1", "res://mod/card_generic_defend.ctex") { }
 }
 
 public sealed class IndexDefend2 : IndexBasicCard
 {
-    public IndexDefend2() : base(1, CardType.Skill, TargetType.Self, 0, 5,
+    public IndexDefend2() : base(1, CardType.Skill, TargetType.Self, 0, 6,
         "指令防御2", "res://mod/card_generic_defend.ctex") { }
 }
 
 public sealed class IndexDefend3 : IndexBasicCard
 {
-    public IndexDefend3() : base(1, CardType.Skill, TargetType.Self, 0, 5,
+    public IndexDefend3() : base(1, CardType.Skill, TargetType.Self, 0, 6,
         "指令防御3", "res://mod/card_generic_defend.ctex") { }
 }
 
 public sealed class IndexDefend4 : IndexBasicCard
 {
-    public IndexDefend4() : base(1, CardType.Skill, TargetType.Self, 0, 5,
+    public IndexDefend4() : base(1, CardType.Skill, TargetType.Self, 0, 6,
         "指令防御4", "res://mod/card_generic_defend.ctex") { }
 }
