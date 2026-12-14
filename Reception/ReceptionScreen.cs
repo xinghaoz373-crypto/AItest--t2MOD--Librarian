@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Nodes.Screens.ScreenContext;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
 using T2Mod.Characters.Factions;
+using T2Mod.Powers;
 using static T2Mod.Reception.ReceptionStyle;
 
 namespace T2Mod.Reception;
@@ -211,7 +212,7 @@ internal sealed partial class ReceptionScreen : Control, IOverlayScreen
         string title = ego ? "楼层 E.G.O" : _state.Next > 5 ? "已借满" :
             $"第 {level} 级   /   负面 {_state.Reds(level)} 枚 · 正面 {_state.Earned(level) - _state.Reds(level)} 枚";
         Caption(_body, $"{_floor.Name}   ·   {title}", 302, 175, 628, 48, 26, Accent);
-        string hint = ego ? (_state.Ego is { } loan ? $"本场已借「{loan.Card.Title}」。消耗后收集 10 枚新硬币回充。" :
+        string hint = ego ? (_state.Ego is { } loan ? $"本场已借「{loan.Card.Title}」。消耗后收集 {LibraryEgoRechargePower.NeededCoins} 枚新硬币回充。" :
             _state.Trials.For(_floor).Complete ? "情感 3 级起，五张任选一张。" : "3 级起每场借一张，4、5 级各多展示一张。") :
             _state.Next > 5 ? "本场已借满 5 张。可在藏书检索中查看已借书页。" :
             level == 5 ? "最终阶位。全部Ⅲ阶书页均可选。" :
@@ -251,8 +252,12 @@ internal sealed partial class ReceptionScreen : Control, IOverlayScreen
         bool bookmark = catalog && !page.Ego && !_state.Offer(_floor, level).Contains(page);
         bool allowed = _state.CanBorrow(_floor, page, level, bookmark);
         bool full = _state.Player.PlayerCombatState?.Hand.Cards.Count >= CardPile.MaxCardsInHand;
-        string destination = full ? "手牌已满，放在抽牌堆顶" : "加入手牌";
-        Caption(card, (allowed ? destination : "借阅后须打出才生效") + "   ·   仅本场", 15, 377, 365, 33, 16, Muted, HorizontalAlignment.Center);
+        string destination = full ? "手牌满，放抽牌堆顶" : "加入手牌";
+        string note = page.Ego
+            ? (allowed ? destination : "仅本场") +
+                $"  ·  消耗后集 {LibraryEgoRechargePower.NeededCoins} 枚硬币回充"
+            : (allowed ? destination : "借阅后须打出才生效") + "   ·   仅本场";
+        Caption(card, note, 15, 377, 365, 33, 16, Muted, HorizontalAlignment.Center);
         string label = allowed ? bookmark ? "使用书签指定借阅" : "借阅这张书页" :
             Locked ? "本场已选其他楼层" : _state.Has(page) ? "本场已借" :
             page.Ego ? _state.Ego != null ? "本场已借 E.G.O" : _state.Level < 3 ? "情感 3 级解锁" : "尚未展示" :

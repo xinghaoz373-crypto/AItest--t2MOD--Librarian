@@ -26,7 +26,8 @@ internal sealed record ShelfPage(string Key, int Tier, bool Breakdown, CardModel
             string[] lines = text.Split('\n');
             string prefix = text.StartsWith("清算逐敌") ? "清算  /  " : text.StartsWith("交锋逐敌") ? "交锋  /  " :
                 text.StartsWith("远程攻击命中") ? "远程  /  " : "";
-            var effects = lines.Skip(prefix.Length > 0 ? 1 : 0).Where(line => !line.StartsWith("消耗后收集"));
+            var effects = lines.Skip(prefix.Length > 0 ? 1 : 0)
+                .Where(line => line.Trim() != "消耗。" && !line.StartsWith("消耗后收集"));
             string result = string.Join("\n", effects);
             return result.Length == 0 ? text : prefix + result;
         }
