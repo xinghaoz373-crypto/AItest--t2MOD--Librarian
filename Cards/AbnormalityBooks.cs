@@ -37,6 +37,7 @@ public sealed class JudgementBook : AbnormalityBook
     {
         await PowerCmd.Apply<JudgementBookPower>(ctx, Owner.Creature, DynamicVars["Sin"].IntValue,
             Owner.Creature, this);
+        await PageCombat.GainEmotion(ctx, this);
     }
 }
 
@@ -59,6 +60,7 @@ public sealed class BloodObsessionBook : AbnormalityBook
     {
         await PowerCmd.Apply<BloodObsessionBookPower>(ctx, Owner.Creature, DynamicVars["Bleed"].IntValue,
             Owner.Creature, this);
+        await PageCombat.GainEmotion(ctx, this);
     }
 }
 
@@ -82,5 +84,6 @@ public sealed class SeventhBulletBook : AbnormalityBook
     {
         await PowerCmd.Apply<SeventhBulletBookPower>(ctx, Owner.Creature, DynamicVars["Shot"].IntValue,
             Owner.Creature, this);
+        await PageCombat.GainEmotion(ctx, this);
     }
 }

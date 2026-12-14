@@ -18,7 +18,7 @@ using T2Mod.Powers;
 namespace T2Mod.Cards;
 
 /// <summary>阵营标签用于奖励，实战效果始终来自书页和每颗骰子的结算规则。</summary>
-public abstract class LorPage : ConstructedCardModel
+public abstract partial class LorPage : ConstructedCardModel
 {
     private readonly int _sourceId;
     private readonly string _title;
@@ -208,13 +208,9 @@ public abstract class LorPage : ConstructedCardModel
         await PageCombat.ApplyRules(state, _rules, PageTiming.Use);
         if (Style == PageStyle.Summation)
         {
-            int activeDice = _dice.Count(die => die.IsAttack && !die.Counter);
-            int startingPower = _dice.Select((die, i) => (die, i))
-                .Where(item => item.die.IsAttack && !item.die.Counter).Sum(item => DieAmount(item.i));
             foreach (var enemy in state.Enemies.OfType<Creature>())
             {
-                int score = startingPower + (state.PageBonus + PageCombat.Speed(state.Self) - 3) * activeDice +
-                    KeyPageStatusPower.MassBoost(state.Self, enemy, this);
+                int score = SummationScore(state.Self, enemy, state.PageBonus);
                 state.SetSummation(enemy, score);
                 bool won = state.SummationWon(enemy);
                 bool interrupted = won && await LibraryPageTools.Stun(ctx, state.Self, enemy, this);
@@ -302,11 +298,7 @@ public abstract class LorPage : ConstructedCardModel
         else if (Style == PageStyle.Individual)
         {
             int threat = state.Intent(enemy).Single;
-            int score = value + state.PressureBonus + PageCombat.Speed(state.Self) - 3 +
-                LibraryBookPower.Dice(state.Self, BookMoment.ClashScore, bookSignal) +
-                KeyPageStatusPower.MassBoost(state.Self, enemy, this);
-            if (!Has(PageSetting.Unmodified))
-                score += state.Self.GetPowerAmount<StrengthPower>();
+            int score = IndividualScore(state.Self, enemy, bookSignal, value, state.PressureBonus);
             won = score > threat;
             PageResolutionPower.AddLine(state, $"交锋 · {enemy.Name} · {score} 对 {threat}" +
                 (won ? "，拼赢" : "，未超过，此段无伤害"));

@@ -44,7 +44,10 @@ public sealed class PageEmotionPower : PageStatusPower
     protected override string T2IconPath => "res://mod/eff_aegis.ctex";
     public override int DisplayAmount => Math.Min(5, Amount / 4);
     internal override string LiveDetails => $"当前情感 {DisplayAmount} 级，硬币 {Amount}/20。" +
-        (Amount < 20 ? $"再收集 {4 - Amount % 4} 枚升一级。" : "继续获得的硬币仍会为 E.G.O 充能。");
+        (Amount < 20 ? $"再收集 {4 - Amount % 4} 枚升一级。" : "继续获得的硬币仍会为 E.G.O 充能。") +
+        (Owner.GetPower<LibrarianCombatRulesPower>() is { } rules
+            ? "\n" + rules.Reception.EmotionText + "\n每段敌方攻击扣血后，接下来 2 枚转为负面，最多积存 4 枚。一组内至少 2 枚负面时，Ⅰ、Ⅱ阶优先出现崩坏页。"
+            : "");
 }
 
 public sealed class PageTempoPower : PageTurnPower

@@ -42,11 +42,12 @@ public abstract class ColorlessEgoAttack : ConstructedCardModel
         {
             var intent = PageCombat.ReadIntent(Owner.Creature, enemy);
             return (enemy, summation ? intent.Total : intent.Single,
-                ContestPower + KeyPageStatusPower.MassBoost(Owner.Creature, enemy, this));
+                ContestScore(Owner.Creature, enemy));
         }).ToArray();
 
-    protected int ContestPower => DynamicVars.Damage.IntValue + Owner.Creature.GetPowerAmount<StrengthPower>()
-        + PageCombat.Speed(Owner.Creature) - 3;
+    internal int ContestScore(Creature self, Creature enemy) =>
+        DynamicVars.Damage.IntValue + self.GetPowerAmount<StrengthPower>() +
+        PageCombat.Speed(self) - 3 + KeyPageStatusPower.MassBoost(self, enemy, this);
 
     protected async Task<AttackCommand> StrikeEnemy(PlayerChoiceContext ctx, CardPlay play, Creature enemy,
                                                    int hits = 1, bool animate = true)

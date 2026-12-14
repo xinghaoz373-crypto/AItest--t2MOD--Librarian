@@ -30,6 +30,7 @@ public sealed class SayoKeyPage : CustomRelicModel
         $"#锋利一击：你的斩击每次造成未被格挡的伤害，立即对敌人施加 {BleedStacks} 层流血。\n" +
         $"黑云道：你的斩击对已有流血的敌人每段伤害提高 {DamageBonus} 点。",
         "黑云会成员紗世的核心书页。",
+        ("mass.title", "群攻预判"),
         ("slash.title", "斩击"),
         ("slash.description", "这张牌能触发紗世之页的锋利一击与黑云道。")
     );

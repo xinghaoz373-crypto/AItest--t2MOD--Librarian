@@ -382,19 +382,20 @@ public sealed class KeyPageStatusPower : PageStatusPower
         return Bonuses(KeyTrigger.Block, new KeySignal(Card: cardSource)).Sum(use => use.Rule.Amount) + (_stance == 3 ? 1 : 0);
     }
 
-    public override decimal ModifyHpLostBeforeOsty(Creature target, decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource)
+    public override decimal ModifyHpLostBeforeOsty(Creature target, decimal amount, ValueProp props, Creature? dealer,
+        CardModel? cardSource, DamagePreviewTiming timing)
     {
         if (target != Owner || dealer == null || dealer.Side == Owner.Side || amount <= 0 || !props.IsCardOrMonsterMove()) return amount;
         if (!_coreProtectionUsed && Page is { Protection: > 0 } page)
         {
-            _coreProtectionUsed = true;
+            if (timing == DamagePreviewTiming.None) _coreProtectionUsed = true;
             amount = Math.Max(0, amount - page.Protection);
         }
         foreach (var use in Bonuses(KeyTrigger.Reduce, new KeySignal(dealer, cardSource)))
         {
             if (amount <= 0) break;
             if (!use.CanUse(dealer)) continue;
-            use.Commit(dealer);
+            if (timing == DamagePreviewTiming.None) use.Commit(dealer);
             amount = Math.Max(0, amount - use.Rule.Amount);
         }
         return amount;
