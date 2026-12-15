@@ -120,7 +120,7 @@ internal static class LibraryPageTools
             case 1100019:
             case 1100020:
                 bool blessed = id == 1100020 || LibraryBookPower.Has(owner, "WhiteNight_Red");
-                var weakest = allies.MinBy(ally => (double)ally.CurrentHp / ally.MaxHp) ?? owner;
+                var weakest = allies.Where(ally => ally.Player != null).MinBy(ally => (double)ally.CurrentHp / ally.MaxHp) ?? owner;
                 await CreatureCmd.Heal(weakest, blessed ? 12 : 6);
                 await PageCombat.Apply<DirectiveDexterityPower>(play, weakest, blessed ? 3 : 2);
                 break;

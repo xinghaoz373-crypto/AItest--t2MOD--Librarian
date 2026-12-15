@@ -41,7 +41,9 @@ internal static class LibraryBookEffects
         var target = frame.Target;
         var self = frame.Self;
         var signal = frame.Signal;
-        if (!target.IsAlive && effect is not BookEffect.Heal and not BookEffect.Energy and not BookEffect.Gold)
+        // 致死一击也要标记、推进路线和结算持有者的收益。状态与伤害各自跳过倒下的目标。
+        if (!target.IsAlive && effect is not (BookEffect.Focus or BookEffect.FollowRoute or BookEffect.Greedy
+            or BookEffect.LastFlame or BookEffect.Lantern or BookEffect.Spring or BookEffect.Harvest))
             return;
         switch (effect)
         {
@@ -63,7 +65,14 @@ internal static class LibraryBookEffects
             case BookEffect.Mark: await frame.Apply<PageFocusPower>(target, amount); break;
             case BookEffect.Seal: await frame.Apply<PageSealPower>(target, amount); break;
             case BookEffect.Stagger: await frame.Apply<StaggerPower>(target, amount); break;
-            case BookEffect.StatusImmunity: await frame.Apply<LibraryLongArmPower>(target, amount); break;
+            case BookEffect.StatusImmunity:
+                await frame.Apply<LibraryLongArmPower>(target, amount);
+                foreach (var affliction in target.Powers.Where(LibraryLongArmPower.Affliction).ToArray())
+                    await PowerCmd.Remove(affliction);
+                break;
+            case BookEffect.ClawEdge: await frame.Apply<LibraryClawEdgePower>(target, amount); break;
+            case BookEffect.Frail: await frame.Apply<FrailPower>(target, amount); break;
+            case BookEffect.Vulnerable: await frame.Apply<VulnerablePower>(target, amount); break;
             case BookEffect.Tempo: await frame.Apply<PageTempoPower>(target, amount); break;
             case BookEffect.Weak: await frame.Apply<WeakPower>(target, amount); break;
             case BookEffect.Immortal: await frame.Apply<LibraryImmortalPower>(target, amount); break;
@@ -194,6 +203,7 @@ internal static class LibraryBookEffects
             case BookEffect.Malice:
                 await frame.Damage(target, Math.Max(5, amount - self.CurrentHp * amount / self.MaxHp));
                 break;
+            case BookEffect.AlternateNail:
             case BookEffect.Hammer:
                 if (target.GetPower<LibraryNailPower>() is { } nails)
                 {
@@ -201,6 +211,8 @@ internal static class LibraryBookEffects
                     await PowerCmd.Remove(nails);
                     await frame.Damage(target, damage);
                 }
+                else if (effect == BookEffect.AlternateNail)
+                    await frame.Apply<LibraryNailPower>(target, 1);
                 break;
             case BookEffect.Frost:
                 if (await frame.Apply<LibraryFrostPower>(target, amount) is { Amount: >= 3 } frost)
@@ -380,7 +392,7 @@ internal static class LibraryBookEffects
             case BookEffect.Betray:
                 await LibraryPageTools.Stun(frame.Choice, self, target, frame.Source);
                 var other = frame.Aura.Pick(frame.Aura.Enemies.Where(enemy => enemy != target)).FirstOrDefault();
-                if (other != null) await frame.Damage(other, amount);
+                await frame.Damage(other ?? target, amount);
                 break;
             case BookEffect.Despair:
                 foreach (var ally in frame.Aura.Team.ToArray())
@@ -398,7 +410,12 @@ internal static class LibraryBookEffects
                 if (!frame.Aura.HasNihil) await frame.Damage(self, amount);
                 break;
             case BookEffect.Wrath:
-                if (signal.Card?.TargetType == TargetType.AnyEnemy)
+                if (BookSignal.IsOrdinary(signal.Card))
+                {
+                    if (frame.Aura.Pick(frame.Aura.Enemies).FirstOrDefault() is { } randomFoe)
+                        await frame.Damage(randomFoe, amount);
+                }
+                else if (signal.Card?.TargetType == TargetType.AnyEnemy)
                     book.OverrideTarget = frame.Aura.Pick(frame.Aura.Enemies).FirstOrDefault();
                 await frame.Damage(self, amount);
                 break;
@@ -411,7 +428,7 @@ internal static class LibraryBookEffects
             case BookEffect.WolfClaw:
                 await LibraryBookQueuePower.Queue(frame, BookEffect.Evade, amount);
                 await LibraryBookQueuePower.Queue(frame, BookEffect.Strength, 3);
-                await frame.Apply<PageSlashBleedPower>(self, 2);
+                await LibraryBookQueuePower.Queue(frame, BookEffect.ClawEdge, 2);
                 break;
             case BookEffect.Corpse:
                 book.Count++;
@@ -439,7 +456,8 @@ internal static class LibraryBookEffects
                 }
                 break;
             case BookEffect.Harvest:
-                if (target.CurrentHp - target.GetPowerAmount<StaggerPower>() > self.CurrentHp - self.GetPowerAmount<StaggerPower>())
+                if (target.CurrentHp - target.GetPowerAmount<StaggerPower>() > self.CurrentHp - self.GetPowerAmount<StaggerPower>()
+                    || (BookSignal.IsOrdinary(signal.Card) && self.Block > 0))
                 {
                     await frame.Apply<StaggerPower>(target, amount);
                     await ReduceStagger(frame, self, 10);
@@ -454,7 +472,7 @@ internal static class LibraryBookEffects
                 if (team == 0)
                 {
                     await frame.Apply<DirectiveStrengthPower>(self, 1);
-                    await frame.Apply<WeakPower>(self, 1);
+                    await frame.Apply<GuardPower>(self, 1);
                 }
                 else
                 {
@@ -470,6 +488,13 @@ internal static class LibraryBookEffects
             case BookEffect.FollowRoute:
                 if (book.Route.Count > book.RouteIndex && book.Route[book.RouteIndex] == target)
                     book.RouteIndex = (book.RouteIndex + 1) % book.Route.Count;
+                if (book.Route.Count > 0)
+                {
+                    var next = book.Route.Skip(book.RouteIndex).Concat(book.Route.Take(book.RouteIndex))
+                        .FirstOrDefault(c => c.IsAlive && c.IsHittable);
+                    book.Route.RemoveAll(c => c.IsDead || !c.IsHittable);
+                    book.RouteIndex = next == null ? 0 : book.Route.IndexOf(next);
+                }
                 break;
             case BookEffect.Watching:
                 await PlayerCmd.GainEnergy(amount, frame.Player);
@@ -483,7 +508,7 @@ internal static class LibraryBookEffects
             case BookEffect.UnhurtGain: book.Count += amount; break;
             case BookEffect.UnhurtReset: book.Count = 0; break;
             case BookEffect.Atonement:
-                var staggered = frame.Aura.Enemies.Where(PageCombat.IsStaggered).ToArray();
+                var staggered = frame.Aura.Enemies.Where(LibraryBookPower.Impaired).ToArray();
                 if (staggered.Length == 0) break;
                 foreach (var enemy in staggered) await frame.Damage(enemy, amount);
                 foreach (var ally in frame.Aura.Team.ToArray()) await frame.Apply<DirectiveStrengthPower>(ally, 2);
@@ -500,5 +525,7 @@ internal static class LibraryBookEffects
             : Task.CompletedTask;
 
     private static IEnumerable<CardModel> Highest(IEnumerable<CardModel> hand, int count)
-        => hand.Where(card => !card.EnergyCost.CostsX).OrderByDescending(card => card.EnergyCost.Canonical).Take(count).ToArray();
+        => hand.Where(card => !card.EnergyCost.CostsX && card.EnergyCost.Canonical >= 0 &&
+                card.Type is CardType.Attack or CardType.Skill or CardType.Power)
+            .OrderByDescending(card => card.EnergyCost.Canonical).Take(count).ToArray();
 }

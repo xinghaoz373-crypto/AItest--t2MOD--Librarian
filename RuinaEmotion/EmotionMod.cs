@@ -18,7 +18,7 @@ namespace T2Mod.Reception;
 public static class EmotionMod
 {
     internal const string Rules = "每段直接攻击结算 1 枚情感硬币。打伤敌人或完全挡住攻击获得正面，被敌人打伤或攻击被完全挡住获得负面。每级依次需要 2、2、2、3、3 枚。";
-    internal const string Adaptation = "普通攻击按基础费用判定。0 费为突刺，1 费为斩击，其余为打击。普通牌提供的格挡，0 费为闪避，其余为招架。";
+    internal const string Adaptation = "普通牌指原版及其他模组的牌。按基础费用，0 费攻击为突刺，1 费为斩击，其余为打击。0 费格挡为闪避，其余为招架。写明基础攻击牌时，初始打击也能触发。";
 
     public static void Initialize()
     {

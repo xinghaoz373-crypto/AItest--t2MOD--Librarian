@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -49,6 +50,7 @@ internal sealed class OpenBook(LibraryAbnormalityBook source, LibraryBookBadgePo
     internal LibraryBookBadgePower Badge { get; } = badge;
     internal int[] Progress { get; } = new int[source.Rules.Count];
     internal int[] TurnUses { get; } = new int[source.Rules.Count];
+    internal int[] Attempts { get; } = new int[source.Rules.Count];
     internal int[] TotalUses { get; } = new int[source.Rules.Count];
     internal Dictionary<Creature, int> Threats { get; } = [];
     internal List<Creature> Route { get; } = [];
@@ -71,6 +73,8 @@ internal sealed class OpenBook(LibraryAbnormalityBook source, LibraryBookBadgePo
 public sealed class LibraryBookPower : PageStatusPower
 {
     private List<OpenBook> _books = [];
+    // 原版攻击牌没有“最后一骰”。只在实际结算后标记每个目标，悬停预览不消耗加成。
+    private HashSet<(CardModel Card, Creature Victim)> _resolved = [];
     private bool _hitThisTurn;
     private bool _hurtThisTurn;
     private int _attacksThisTurn;
@@ -87,6 +91,7 @@ public sealed class LibraryBookPower : PageStatusPower
         base.DeepCloneFields();
         _books = [];
         _hits = [];
+        _resolved = [];
     }
 
     internal static async Task Open(PlayerChoiceContext ctx, LibraryAbnormalityBook card)
@@ -156,14 +161,19 @@ public sealed class LibraryBookPower : PageStatusPower
             _hitThisTurn = false;
             _hurtThisTurn = false;
             _attacksThisTurn = 0;
+            _resolved.Clear();
+            _hits.Clear();
             foreach (var book in _books)
             {
                 Array.Clear(book.TurnUses);
+                Array.Clear(book.Attempts);
+                if (book.Source.Rules.Any(r => r.Effect == BookEffect.Intruder)) book.Focus = null;
                 for (int i = 0; i < book.Source.Rules.Count; i++)
                 {
                     var rule = book.Source.Rules[i];
                     if ((rule.Condition == BookCondition.Focus && rule.Moment == BookMoment.Hit) ||
-                        (rule.Moment == BookMoment.Miss && rule.Every > 1 && rule.Limit > 0))
+                        rule.Effect == BookEffect.TimberHeart ||
+                        (rule.Moment == BookMoment.Setback && rule.Every > 1 && rule.Limit > 0))
                         book.Progress[i] = 0;
                 }
             }
@@ -171,7 +181,10 @@ public sealed class LibraryBookPower : PageStatusPower
         else if (side != Owner.Side)
         {
             foreach (var book in _books)
+            {
                 book.Threats.Clear();
+                if (book.Source.Rules.Any(r => r.Effect == BookEffect.Threat)) book.Focus = null;
+            }
         }
         return Task.CompletedTask;
     }
@@ -192,6 +205,7 @@ public sealed class LibraryBookPower : PageStatusPower
             return;
         _attacksThisTurn++;
         _hits[play.Card] = [];
+        _resolved.RemoveWhere(x => x.Card == play.Card);
         foreach (var book in _books)
         {
             book.OverrideTarget = null;
@@ -216,6 +230,13 @@ public sealed class LibraryBookPower : PageStatusPower
                     if (target.IsAlive)
                         await Resolve(ctx, BookMoment.AfterHits, new BookSignal(target, play.Card, count));
             await Resolve(ctx, BookMoment.Attack, signal);
+            _resolved.RemoveWhere(x => x.Card == play.Card);
+            foreach (var book in _books.Where(b => b.ExpressionCard == play.Card))
+            {
+                book.ExpressionCard = null;
+                book.Expression = 0;
+                book.OverrideTarget = null;
+            }
         }
         await Resolve(ctx, BookMoment.Play, signal);
     }
@@ -236,7 +257,13 @@ public sealed class LibraryBookPower : PageStatusPower
                 await Resolve(ctx, BookMoment.Hit, BookSignal.ForCard(cardSource, victim, props, result.UnblockedDamage));
             }
             else if (result.BlockedDamage > 0)
-                await Resolve(ctx, BookMoment.Miss, BookSignal.ForCard(cardSource, victim, props, result.BlockedDamage));
+            {
+                var miss = BookSignal.ForCard(cardSource, victim, props, result.BlockedDamage);
+                await Resolve(ctx, BookMoment.Miss, miss);
+                await Resolve(ctx, BookMoment.Setback, miss);
+            }
+            if (cardSource != null && _hits.ContainsKey(cardSource))
+                _resolved.Add((cardSource, victim));
         }
         if (result.WasTargetKilled && victim.IsDead)
             await Resolve(ctx, BookMoment.Kill, BookSignal.ForCard(cardSource, victim, props, result.UnblockedDamage));
@@ -253,6 +280,8 @@ public sealed class LibraryBookPower : PageStatusPower
         {
             _hurtThisTurn = true;
             await Resolve(ctx, BookMoment.Hurt, signal);
+            if (props.IsPoweredAttack() && dealer != null && dealer.Side != Owner.Side)
+                await Resolve(ctx, BookMoment.Setback, signal);
         }
         else if (result.UnblockedDamage > 0 && props.IsPoweredAttack())
             await Resolve(ctx, BookMoment.AllyHurt, signal);
@@ -270,7 +299,8 @@ public sealed class LibraryBookPower : PageStatusPower
         => prevented || dead.Side != Owner.Side ? Task.CompletedTask : Resolve(ctx,
             dead == Owner ? BookMoment.Death : BookMoment.AllyDeath, new BookSignal(dead, source));
 
-    public override Task AfterCombatVictory(CombatRoom room)
+    // 玩家在 AfterCombatVictory 之前就会失去所有能力。胜利时先在 AfterCombatEnd 结算。
+    public override Task AfterCombatEnd(CombatRoom room)
         => Resolve(new ThrowingPlayerChoiceContext(), BookMoment.Victory, default);
 
     public override decimal ModifyDamageAdditive(Creature? target, decimal amount, ValueProp props,
@@ -329,7 +359,7 @@ public sealed class LibraryBookPower : PageStatusPower
     }
 
     internal IEnumerable<Creature> Enemies => Owner.CombatState?.GetOpponentsOf(Owner).Where(e => e.IsAlive && e.IsHittable) ?? [];
-    internal IEnumerable<Creature> Team => Owner.CombatState?.GetTeammatesOf(Owner).Where(e => e.IsAlive) ?? [Owner];
+    internal IEnumerable<Creature> Team => Owner.CombatState?.GetTeammatesOf(Owner).Where(e => e.IsAlive && e.Player != null) ?? [Owner];
 
     private IEnumerable<(OpenBook Book, BookRule Rule, int Index)> Rules(BookMoment moment, BookSignal signal)
     {
@@ -351,7 +381,9 @@ public sealed class LibraryBookPower : PageStatusPower
     {
         BookEffect.Expression => pair.Book.ExpressionCard == null || pair.Book.ExpressionCard == signal.Card ? pair.Book.Expression : 0,
         BookEffect.Defenders => pair.Rule.Amount * (signal.Card is LorPage page ? page.DefenseDice : 1),
-        BookEffect.SpeedDelta => signal.Foe == null ? 0 : Math.Clamp(PageCombat.Speed(Owner) - PageCombat.Speed(signal.Foe), 0, pair.Rule.Amount),
+        BookEffect.SpeedDelta => signal.Foe == null ? 0 : Math.Clamp(Math.Max(
+            PageCombat.Speed(Owner) - PageCombat.Speed(signal.Foe),
+            BookSignal.IsOrdinary(signal.Card) ? Owner.Player?.PlayerCombatState?.Energy ?? 0 : 0), 0, pair.Rule.Amount),
         BookEffect.Streak => Math.Min(pair.Rule.Amount, pair.Book.Count),
         BookEffect.MatchPower => signal.Card != null && pair.Book.Marks.Contains(signal.Card.Id) ? pair.Book.Count : 0,
         _ => pair.Rule.Amount,
@@ -360,28 +392,54 @@ public sealed class LibraryBookPower : PageStatusPower
     private decimal Multiplier(BookMoment moment, BookSignal signal)
         => Rules(moment, signal).Aggregate(1m, (value, pair) => value * pair.Rule.Amount / 100m);
 
+    internal static bool Impaired(Creature foe) => PageCombat.IsStaggered(foe) ||
+        foe.HasPower<WeakPower>() || foe.HasPower<VulnerablePower>() || foe.HasPower<PoisonPower>();
+
     private bool Matches(OpenBook entry, BookRule rule, BookSignal signal)
     {
         var foe = signal.Foe;
         bool single = signal.Card?.TargetType != TargetType.AllEnemies;
         bool focused = foe != null && foe == entry.Focus;
-        bool bleeding = foe?.HasPower<BleedPower>() == true;
-        bool staggered = foe != null && PageCombat.IsStaggered(foe);
+        bool ordinary = BookSignal.IsOrdinary(signal.Card);
+        bool basic = ordinary && signal.Card is { Rarity: CardRarity.Basic, Type: CardType.Attack };
+        bool bleeding = foe != null && (foe.HasPower<BleedPower>() || foe.HasPower<PoisonPower>() ||
+            foe.HasPower<WeakPower>() || foe.HasPower<VulnerablePower>());
+        bool finishing = ordinary ? signal.Card!.Type == CardType.Attack &&
+            (foe == null || !_resolved.Contains((signal.Card, foe))) : signal.Last;
+        int attackIndex = _attacksThisTurn + (signal.Card != null && !_hits.ContainsKey(signal.Card) ? 1 : 0);
         var energy = Owner.Player?.PlayerCombatState;
         return rule.Condition switch
         {
             BookCondition.Always => true,
+            BookCondition.Ordinary => ordinary,
+            BookCondition.Heavy => basic || signal.Kind == PageDieKind.Blunt,
+            BookCondition.OrdinarySlash => ordinary && single && signal.Kind == PageDieKind.Slash,
+            BookCondition.OrdinaryPressure => ordinary && foe != null && Impaired(foe),
+            BookCondition.OrdinaryIncoming => ordinary && foe?.Monster?.NextMove?.Intents.Any(i => i is AttackIntent) == true,
+            BookCondition.OrdinaryAoe => ordinary && !single,
+            BookCondition.Evasive => signal.Kind == PageDieKind.Evade || ordinary,
+            BookCondition.NativeHurt => Owner.Player is { } hero && PageRuntime.IsLibrarian?.Invoke(hero) != true &&
+                signal.Props.IsPoweredAttack() && foe != null && foe.Side != Owner.Side,
+            BookCondition.SameFoe => foe != null,
+            BookCondition.AwakenedHit => entry.Awakened && signal.Props.IsPoweredAttack() &&
+                foe != null && foe.Side != Owner.Side,
+            BookCondition.NeedsMeal => entry.Count == 0,
+            BookCondition.NeedsMemory => entry.Memory == null,
+            BookCondition.SkillBlock => signal.Card?.Type == CardType.Skill,
+            BookCondition.OpenHand => energy?.Hand.Cards.Count > 0,
             BookCondition.AttackOrSkill => signal.Card?.Type is CardType.Attack or CardType.Skill,
             BookCondition.Awakened => entry.Awakened,
-            BookCondition.BaptismCard => signal.Card is LorPage baptism && baptism.SourceId is 1100019 or 1100020,
+            BookCondition.BaptismCard => (signal.Card is LorPage baptism && baptism.SourceId is 1100019 or 1100020)
+                || (ordinary && signal.Card!.Type == CardType.Skill),
             BookCondition.BirdComplete => Includes("ApocalypseBird_BigEye", "ApocalypseBird_SmallPeak", "ApocalypseBird_LongArm"),
-            BookCondition.Bleeding => bleeding,
-            BookCondition.Blunt => signal.Kind == PageDieKind.Blunt,
-            BookCondition.Bound => foe?.HasPower<IndexBindPower>() == true,
+            BookCondition.Bleeding => bleeding || signal.Card?.Type == CardType.Attack,
+            BookCondition.Blunt => !ordinary && signal.Kind == PageDieKind.Blunt,
+            BookCondition.Bound => foe != null && (foe.HasPower<IndexBindPower>() || foe.HasPower<IndexStrengthLossPower>()
+                || foe.HasPower<WeakPower>() || foe.HasPower<VulnerablePower>()),
             BookCondition.Burning => foe?.HasPower<BurnPower>() == true,
             BookCondition.EnemyAttacks => foe?.Monster?.NextMove?.Intents.Any(i => i is AttackIntent) == true,
             BookCondition.EnemyIdle => foe?.Monster?.NextMove?.Intents.All(i => i is not AttackIntent) == true,
-            BookCondition.EnemyDebuffed => foe?.Powers.Any(p => p.Type == PowerType.Debuff) == true,
+            BookCondition.EnemyDebuffed => foe?.Powers.Any(p => p.TypeForCurrentAmount == PowerType.Debuff) == true,
             BookCondition.EnemyInjured => foe != null && foe.CurrentHp < foe.MaxHp,
             BookCondition.EnemyHalf => IsBelow(foe, 50),
             BookCondition.EnemyLow => IsBelow(foe, rule.Threshold),
@@ -389,39 +447,39 @@ public sealed class LibraryBookPower : PageStatusPower
             BookCondition.FullEnergy => energy != null && energy.Energy >= energy.MaxEnergy,
             BookCondition.Evade => signal.Kind == PageDieKind.Evade,
             BookCondition.Guard => signal.Kind == PageDieKind.Guard,
-            BookCondition.FirstLast => _attacksThisTurn == 1 && signal.Last,
+            BookCondition.FirstLast => attackIndex == 1 && finishing,
             BookCondition.Focus => focused,
-            BookCondition.FocusedPierce => focused && signal.Kind == PageDieKind.Pierce,
+            BookCondition.FocusedPierce => focused && (ordinary || signal.Kind == PageDieKind.Pierce),
             BookCondition.HasBaptism => Has(Owner, "WhiteNight_Bless"),
-            BookCondition.HasDebuff => Owner.Powers.Any(p => p.Type == PowerType.Debuff),
-            BookCondition.LastDie => signal.Last,
+            BookCondition.HasDebuff => Owner.Powers.Any(p => p.TypeForCurrentAmount == PowerType.Debuff),
+            BookCondition.LastDie => finishing,
             BookCondition.Lowest => foe != null && Enemies.All(e => e.CurrentHp >= foe.CurrentHp),
             BookCondition.LowHp => IsBelow(Owner, rule.Threshold),
             BookCondition.OutcomeAtLeast => signal.Value >= rule.Threshold,
             BookCondition.NoHit => !_hitThisTurn,
             BookCondition.NoHurt => !_hurtThisTurn,
             BookCondition.NihilComplete => HasNihil,
-            BookCondition.Pierce => signal.Kind == PageDieKind.Pierce,
-            BookCondition.PlainBlock => !BookSignal.IsOrdinary(signal.Card) && signal.Card is not LorPage { ResolvingDie: PageDieKind.Guard or PageDieKind.Evade },
+            BookCondition.Pierce => !ordinary && signal.Kind == PageDieKind.Pierce,
+            BookCondition.PlainBlock => signal.Card != null && signal.Card is not LorPage { ResolvingDie: PageDieKind.Guard or PageDieKind.Evade },
             BookCondition.Powered => signal.Props.IsPoweredAttack() && foe != null && foe.Side != Owner.Side,
             BookCondition.RicherFoe => foe?.Monster?.NextMove?.Intents.OfType<AttackIntent>()
                 .Any(i => (i.DamageCalc?.Invoke() ?? 0m) > (energy?.Energy ?? 0) * 3) == true,
             BookCondition.Route => entry.Route.Count > entry.RouteIndex && foe == entry.Route[entry.RouteIndex],
             BookCondition.SameTarget => single && foe != null,
             BookCondition.Single => single,
-            BookCondition.SingleBleeding => single && bleeding,
-            BookCondition.SingleBlunt => single && signal.Kind == PageDieKind.Blunt,
+            BookCondition.SingleBleeding => single && (bleeding || IsBelow(foe, 50)),
+            BookCondition.SingleBlunt => single && (basic || signal.Kind == PageDieKind.Blunt),
             BookCondition.SingleHighest => single && foe != null && Enemies.All(e => e.CurrentHp <= foe.CurrentHp),
-            BookCondition.SinglePierce => single && signal.Kind == PageDieKind.Pierce,
+            BookCondition.SinglePierce => single && (basic || signal.Kind == PageDieKind.Pierce),
             BookCondition.SingleSlash => single && signal.Kind == PageDieKind.Slash,
-            BookCondition.SingleStaggered => single && staggered,
+            BookCondition.SingleStaggered => single && foe != null && Impaired(foe),
             BookCondition.Slash => signal.Kind == PageDieKind.Slash,
             BookCondition.Slower => foe != null && PageCombat.Speed(Owner) < PageCombat.Speed(foe),
             BookCondition.Solo => Team.Count() == 1,
             BookCondition.TeamBooks => Team.All(e => e.HasPower<LibraryBookPower>() || e.HasPower<JudgementBookPower>()
                 || e.HasPower<BloodObsessionBookPower>() || e.HasPower<SeventhBulletBookPower>()),
             BookCondition.Unfused => !HasNihil,
-            BookCondition.WhiteNight => Owner.GetPower<LibrarySynchronizationPower>()?.Form == 3,
+            BookCondition.WhiteNight => Owner.GetPower<LibrarySynchronizationPower>()?.Form == 3 || IsBelow(Owner, 50),
             _ => false,
         };
     }
@@ -433,22 +491,29 @@ public sealed class LibraryBookPower : PageStatusPower
     {
         if (Owner.IsDead && moment is not BookMoment.Death)
             return;
+        if (moment == BookMoment.Guarded && (signal.Foe is not { IsAlive: true, IsHittable: true } || signal.Foe.Side == Owner.Side))
+            signal = signal with { Foe = Enemies.FirstOrDefault() };
         foreach (var (book, rule, index) in Rules(moment, signal))
         {
             if (only != null && book != only)
                 continue;
-            if ((rule.Limit > 0 && book.TurnUses[index] >= rule.Limit) ||
+            if (rule.Target == BookTarget.Foe && signal.Foe == null)
+                continue;
+            if ((rule.Limit > 0 && book.Attempts[index] >= rule.Limit) ||
                 (rule.Limit < 0 && book.TotalUses[index] >= -rule.Limit))
                 continue;
-            if (rule.Condition == BookCondition.SameTarget && book.ChainTarget != signal.Foe)
+            if (rule.Condition is BookCondition.SameTarget or BookCondition.SameFoe && book.ChainTarget != signal.Foe)
             {
                 book.ChainTarget = signal.Foe;
-                book.Progress[index] = 0;
+                for (int i = 0; i < book.Source.Rules.Count; i++)
+                    if (book.Source.Rules[i].Condition == rule.Condition) book.Progress[i] = 0;
             }
             int times = CountTriggers(book, rule, index, signal.Value);
             if (rule.Limit > 0)
                 times = Math.Min(times, rule.Limit - book.TurnUses[index]);
-            if (times == 0 || rule.Chance < 100 && Owner.Player!.RunState.Rng.CombatCardGeneration.NextInt(100) >= rule.Chance)
+            if (times == 0) continue;
+            book.Attempts[index] += times;
+            if (rule.Chance < 100 && Owner.Player!.RunState.Rng.CombatCardGeneration.NextInt(100) >= rule.Chance)
                 continue;
 
             book.TotalUses[index] += times;
@@ -457,11 +522,11 @@ public sealed class LibraryBookPower : PageStatusPower
             foreach (var target in targets)
             {
                 var frame = new BookFrame(this, book, ctx, signal, target);
-                int amount = rule.Amount * times;
                 if (rule.Delay > 0)
-                    await LibraryBookQueuePower.Queue(frame, rule.Effect, amount);
+                    await LibraryBookQueuePower.Queue(frame, rule.Effect, rule.Amount * times);
                 else
-                    await LibraryBookEffects.Execute(frame, rule.Effect, amount);
+                    for (int n = 0; n < times; n++)
+                        await LibraryBookEffects.Execute(frame, rule.Effect, rule.Amount);
             }
             if (book.Finished && _books.Remove(book) && Owner.Powers.Contains(book.Badge))
                 await PowerCmd.Decrement(book.Badge);

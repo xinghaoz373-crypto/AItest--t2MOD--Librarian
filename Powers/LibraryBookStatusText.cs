@@ -12,13 +12,15 @@ internal static class LibraryBookStatusText
         for (int i = 0; i < rules.Count; i++)
         {
             var rule = rules[i];
-            var action = Effect(rule.Effect, rule.Amount);
+            var action = rule.Condition == BookCondition.BaptismCard ? "普通技能、洗礼或圣洗" : Effect(rule.Effect, rule.Amount);
             if (rule.Every > 1 && !(rule.Limit < 0 && entry.TotalUses[i] >= -rule.Limit))
                 details.Add($"{action} · {Moment(rule.Moment)} {entry.Progress[i] % rule.Every}/{rule.Every}");
             if (rule.Effect is BookEffect.WoundRally or BookEffect.Petal or BookEffect.WolfClaw or BookEffect.TimberHeart)
                 details.Add($"{action} · 累计生命伤害 {entry.Progress[i]}/{rule.Threshold}");
             if (rule.Limit > 0)
-                details.Add($"{action} · 本幕已触发 {entry.TurnUses[i]}/{rule.Limit} 次");
+                details.Add(rule.Chance == 100
+                    ? $"{action} · 本回合已触发 {entry.TurnUses[i]}/{rule.Limit} 次"
+                    : $"{action} · 本回合已判定 {entry.Attempts[i]}/{rule.Limit} 次，成功 {entry.TurnUses[i]} 次");
             if (rule.Limit < 0)
                 details.Add($"{action} · 本场已触发 {entry.TotalUses[i]}/{-rule.Limit} 次");
         }
@@ -63,9 +65,13 @@ internal static class LibraryBookStatusText
     {
         string? line = entry.Source.Key switch
         {
+            "ApocalypseBird_LongArm" => $"本场已阻止 {entry.Source.Owner.Creature.GetPower<LibraryLongArmPower>()?.Prevented ?? 0} 次原版减益。人工制品不会因此消耗。",
+            "Mountain_Vomit" when entry.Count == 0 => "尚未吞食，下一回合抽牌后再尝试。",
+            "HappyTeddyBear_Memory" when entry.Memory == null => "尚未标记，下一回合抽牌后再尝试。",
+            "BigBadWolf_Eat" => "普通攻击分目标记录第一段。被完全挡住也会用掉该段加成。",
             "ScorchedGirl_Ashes" => $"火苗 {entry.Count} 点，当前标记牌每段伤害 +{entry.Count}。",
             "HappyTeddyBear_Hug" => $"下次继续命中当前目标时，施加 10 混乱的概率为 {Math.Min(95, 25 + entry.Count * 10)}%。",
-            "BlackSwan_Family" => $"下幕开始获得 {Math.Max(0, entry.Source.Rules.First(r => r.Effect == BookEffect.Nettle).Amount - entry.Count)} 守护。",
+            "BlackSwan_Family" => $"下回合开始获得 {Math.Max(0, entry.Source.Rules.First(r => r.Effect == BookEffect.Nettle).Amount - entry.Count)} 守护。",
             "SmallBird_Beak" => $"当前无伤加成：每段攻击伤害 +{Math.Min(10, entry.Count)}。",
             "Mountain_Eat" => $"已击杀 {entry.Count} 名敌人。每幕开始获得 {Math.Min(4, entry.Count)} 临时力量。",
             "Mountain_Vomit" => $"已吞食 {entry.Count} 张牌。每幕开始获得 {entry.Count} 守护与 {(entry.Count >= 3 ? 1 : 0)} 额外能量。",
@@ -89,6 +95,8 @@ internal static class LibraryBookStatusText
 
     internal static string Moment(BookMoment moment) => moment switch
     {
+        BookMoment.Setback => "攻击被完全挡住或被敌人打伤",
+        BookMoment.Attack => "打出攻击牌",
         BookMoment.Hit => "打穿格挡", BookMoment.Miss => "被格挡完全挡住",
         BookMoment.AfterHits => "同一张牌对该敌人打穿格挡的段数",
         BookMoment.Start => "回合开始", BookMoment.EnemyStart => "敌方回合开始",
@@ -101,6 +109,11 @@ internal static class LibraryBookStatusText
 
     internal static string Effect(BookEffect effect, int amount) => effect switch
     {
+        BookEffect.ClawEdge => $"本回合普通攻击或斩击骰每段命中施加 {amount} 流血",
+        BookEffect.Frail => $"获得 {amount} 脆弱",
+        BookEffect.Vulnerable => $"施加 {amount} 易伤",
+        BookEffect.CopyIntent => $"获得 {amount} 张免费模仿学习",
+        BookEffect.Damage => $"造成 {amount} 点无视格挡伤害",
         BookEffect.AttackEdge => $"本回合每段攻击伤害 +{amount}",
         BookEffect.Awaken => "觉醒",
         BookEffect.Betray => $"作废一名敌人的行动，并向另一名敌人造成 {amount} 点无视格挡伤害",
@@ -113,13 +126,13 @@ internal static class LibraryBookStatusText
         BookEffect.Cocoon => $"各获得 {amount} 束缚、麻痹和易损",
         BookEffect.Corrosion => $"获得 {amount} 腐蚀",
         BookEffect.Create => $"将「{PageRuleText.ReferenceName(amount)}」加入手牌",
-        BookEffect.Despair => $"全队下幕获得 {amount} 临时力量和 2 迅捷，所有敌人立即获得 2 易损",
+        BookEffect.Despair => $"全队下回合获得 {amount} 临时力量和 2 迅捷，所有敌人立即获得 2 易损",
         BookEffect.Dexterity => $"获得 {amount} 本回合敏捷",
         BookEffect.DiscountHigh => $"最贵的非 X 费手牌本回合降 {amount} 费",
         BookEffect.Draw => $"抽 {amount} 张",
-        BookEffect.EndTurn => "结束本幕",
+        BookEffect.EndTurn => "结束本回合",
         BookEffect.Energy => $"获得 {amount} 能量",
-        BookEffect.Evade => $"下一段攻击伤害减少 {amount}",
+        BookEffect.Evade => $"下一段敌方攻击伤害减少 {amount}",
         BookEffect.FairyBite => $"呵护结束，失去 {amount} 生命",
         BookEffect.FairyCare => $"回复 {amount} 生命",
         BookEffect.Fatal => "失去全部生命",
@@ -146,13 +159,13 @@ internal static class LibraryBookStatusText
         BookEffect.Steady => $"清除 {amount * 3} 混乱并获得 {amount} 格挡",
         BookEffect.Strength or BookEffect.WoundRally => $"获得 {amount} 本回合力量",
         BookEffect.Stun => "作废目标的当前行动",
-        BookEffect.Tempo => $"获得 {amount} 迅捷",
+        BookEffect.Tempo => $"获得 {amount} 迅捷（每 2 层普通攻击每段伤害 +1，至多 +2）",
         BookEffect.Weak => $"获得 {amount} 虚弱",
         BookEffect.Petal => $"回复 {amount} 生命，所有敌人获得 9 混乱",
         BookEffect.Umbrella => $"回复此次所受生命伤害的一半（向上取整），对攻击者施加该伤害 × {amount} 的混乱",
         BookEffect.Wisdom => $"随机弃置 1 张手牌并获得 {amount} 能量",
-        BookEffect.WolfClaw => $"下回合获得 {amount} 闪避和 3 临时力量，本回合斩击命中还会预约 2 流血",
-        BookEffect.Wrath => $"随机选择攻击目标，自身失去 {amount} 生命",
+        BookEffect.WolfClaw => $"下回合获得 {amount} 闪避和 3 临时力量，普通攻击或斩击骰命中施加 2 流血",
+        BookEffect.Wrath => $"失去 {amount} 生命，普通牌随机造成等量伤害，单体战斗书页随机改目标",
         BookEffect.TimberHeart => $"最贵两张手牌降 {amount} 费",
         _ => "该书页效果",
     };

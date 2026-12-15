@@ -82,6 +82,9 @@ def read_overrides():
                                                           not line.startswith("#")), delimiter="\t"):
             if key in rows or not description or not rules:
                 raise ValueError(f"重复或空的异想体规则：{key}")
+            # BaseLib 的 CardLoc 会把成对的半角加号之间的文字当作升级标记。
+            if description.count("+") >= 2:
+                raise ValueError(f"{key} 的多个半角加号会截断牌文，请改用“提高”或“额外”等表述")
             rows[key] = (int(cost), description, rules)
     return rows
 

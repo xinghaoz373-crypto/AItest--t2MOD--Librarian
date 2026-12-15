@@ -19,7 +19,7 @@ public sealed class JudgementBookPower : T2Power
 
     public override List<(string, string)> Localization => new PowerLoc(
         "审判", "攻击牌每段打穿敌人的格挡时为其叠加罪孽。",
-        "攻击牌每段打穿敌人的格挡时，对其施加 {Amount} 层罪孽。");
+        "攻击牌每段打穿敌人的格挡时，对其施加 {Amount} 层罪孽。目标回合开始时若有至少 5 层，清空并造成其最大生命 20% 的无视格挡伤害，至少 12 点。");
 
     public override async Task AfterDamageGiven(PlayerChoiceContext choiceContext, Creature? dealer,
         DamageResult result, ValueProp props, Creature target, CardModel? cardSource)
@@ -79,8 +79,8 @@ public sealed class BloodObsessionBookPower : T2Power
     protected override string T2IconPath => BloodObsessionBook.PortraitAsset;
 
     public override List<(string, string)> Localization => new PowerLoc(
-        "血之渴望", "攻击牌打穿格挡时施加流血。施加给敌人的流血和你受到的流血都翻倍。",
-        "攻击牌每段打穿格挡时施加 {Amount} 层流血。施加给敌人的流血和你受到的流血都翻倍。");
+        "血之渴望", "攻击牌打穿格挡时施加流血。施加给敌人的流血和你受到的流血都翻倍，包含本页施加的流血。",
+        "攻击牌每段打穿格挡时施加 {Amount} 层流血。施加给敌人的流血和你受到的流血都翻倍，包含本页施加的流血。");
 
     public override decimal ModifyPowerAmountGivenMultiplicative(PowerModel power, Creature giver, decimal amount,
         Creature? target, CardModel? cardSource)

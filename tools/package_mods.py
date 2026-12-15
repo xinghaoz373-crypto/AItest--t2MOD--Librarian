@@ -31,6 +31,8 @@ def build_archive(mod, project, out):
                 archive.write(item, f"{mod}/{item.name}")
             if mod == "T2Mod":
                 archive.write(ROOT / "RuinaEmotion/README.md", f"{mod}/RuinaEmotion/README.md")
+            guide = "T2Mod/RuinaEmotion/PAGES.md" if mod == "T2Mod" else "RuinaEmotion/PAGES.md"
+            archive.write(ROOT / "RuinaEmotion/PAGES.md", guide)
         with ZipFile(path) as archive:
             if archive.testzip() is not None:
                 raise ValueError("压缩包校验失败")

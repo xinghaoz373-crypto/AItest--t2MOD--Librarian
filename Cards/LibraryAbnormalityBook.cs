@@ -11,7 +11,7 @@ public enum BookMoment
     Apply, Start, EnemyStart, End, BeforeAttack, Play, Attack, Hit, Miss, Hurt, AllyHurt,
     Blocked, BlockParty, AfterHits, Guarded, CounterConnected, Kill, Death,
     AllyDeath, Staggered, Victory, Offense, Defense, ClashScore, CounterPower, DamageMod,
-    DamageScale, HurtMod, HurtScale, BlockMod, BlockScale, Cost,
+    DamageScale, HurtMod, HurtScale, BlockMod, BlockScale, Cost, Setback,
 }
 
 public enum BookEffect
@@ -29,6 +29,7 @@ public enum BookEffect
     Route, Scale, Seal, SelfPercent, SpeedDelta, Spring, Stagger, StaggerEdge, StaggerPercent,
     StatusImmunity, Steady, Streak, Strength, Stun, Tear, Tempo, Threat, TimberHeart, Umbrella, UnhurtGain,
     UnhurtReset, Watching, Weak, Wisdom, WolfClaw, WoundRally, Wrath,
+    AlternateNail, ClawEdge, Frail, Vulnerable,
 }
 
 public enum BookTarget { Self, Foe, Foes, RandomFoe, Team, WeakAlly, Others }
@@ -41,6 +42,8 @@ public enum BookCondition
     LowHp, OutcomeAtLeast, NihilComplete, NoHit, NoHurt, Pierce, PlainBlock, Powered, RicherFoe, Route,
     SameTarget, Single, SingleBleeding, SingleBlunt, SingleHighest, SinglePierce, SingleSlash,
     SingleStaggered, Slash, Slower, Solo, TeamBooks, Unfused, WhiteNight,
+    Ordinary, Heavy, OrdinarySlash, OrdinaryPressure, OrdinaryIncoming, OrdinaryAoe,
+    Evasive, NativeHurt, NeedsMeal, NeedsMemory, SkillBlock, OpenHand, SameFoe, AwakenedHit,
 }
 
 public readonly record struct BookRule(BookMoment Moment, BookEffect Effect, int Amount,

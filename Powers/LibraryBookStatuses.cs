@@ -1,3 +1,6 @@
+using HarmonyLib;
+using MegaCrit.Sts2.Core.Hooks;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -77,7 +80,7 @@ public sealed class LibraryBookQueuePower : PageStatusPower
 public sealed class LibraryNailPower : PageStatusPower
 {
     protected override string TitleText => "钉";
-    protected override string DescriptionText => "「钉与锤」的持有者用打击打穿格挡时，拔掉所有钉子，每根造成 6 点无视格挡伤害。";
+    protected override string DescriptionText => "「钉与锤」的持有者用普通攻击或打击骰命中时拔掉所有钉子，每根造成 5 点无视格挡伤害。";
     internal override string LiveDetails => $"当前 {Amount} 根钉，拔除会造成 {Amount * 6} 点额外伤害。";
     protected override string T2IconPath => "res://mod/eff_stagger.ctex";
     public override PowerType Type => PowerType.Debuff;
@@ -200,8 +203,49 @@ public sealed class LibraryImmortalPower : PageStatusPower
 public sealed class LibraryLongArmPower : PageStatusPower
 {
     protected override string TitleText => "长臂";
-    protected override string DescriptionText => "免疫流血、烧伤、腐蚀和罪孽的伤害。";
+    protected override string DescriptionText => Abnormality_ApocalypseBird_LongArm.EffectText;
     protected override string T2IconPath => "res://mod/eff_guard.ctex";
+    protected override bool IsVisibleInternal => false; // 由书页自身的图标显示说明和拦截次数。
+    internal int Prevented { get; private set; }
+    internal void Record() => Prevented++;
+
+    // 只净化战斗减益。保留包围等遭遇机制、角色能力的代价以及临时属性到期时的扣回。
+    internal static bool Affliction(PowerModel power) => power is WeakPower or FrailPower or
+        VulnerablePower or PoisonPower or DoomPower or ConstrictPower or ConfusedPower or
+        HexPower or NoBlockPower or NoDrawPower or NoEnergyGainPower or TangledPower;
+}
+
+// 在人工制品消耗层数之前拦截。修改已有层数和首次施加都走这个入口。
+[HarmonyPatch(typeof(Hook), nameof(Hook.ModifyPowerAmountReceived))]
+internal static class LongArmProtection
+{
+    private static bool Prefix(PowerModel canonicalPower, Creature target, decimal amount,
+        ref decimal __result, ref IEnumerable<AbstractModel> modifiers)
+    {
+        if (amount <= 0 || !LibraryLongArmPower.Affliction(canonicalPower) ||
+            target.GetPower<LibraryLongArmPower>() is not { } arm) return true;
+        modifiers = Array.Empty<AbstractModel>();
+        __result = 0;
+        arm.Record();
+        return false;
+    }
+}
+
+public sealed class LibraryClawEdgePower : PageTurnPower
+{
+    protected override string TitleText => "凶残利爪";
+    protected override string DescriptionText => "本回合普通攻击和斩击骰每段命中，立即施加 {Amount} 流血。";
+    protected override string T2IconPath => "res://mod/eff_bleed.ctex";
+
+    public override async Task AfterDamageGiven(PlayerChoiceContext ctx, Creature? dealer, DamageResult result,
+        ValueProp props, Creature target, CardModel? source)
+    {
+        var victim = result.Receiver;
+        if (dealer == Owner && victim.IsAlive && victim.Side != Owner.Side && props.IsPoweredAttack() &&
+            result.UnblockedDamage > 0 && source?.Type == CardType.Attack &&
+            (BookSignal.IsOrdinary(source) || BookSignal.ForCard(source, victim).Kind == PageDieKind.Slash))
+            await PowerCmd.Apply<BleedPower>(ctx, victim, Amount, Owner, source);
+    }
 }
 
 public sealed class LibraryVitalityPower : PageStatusPower

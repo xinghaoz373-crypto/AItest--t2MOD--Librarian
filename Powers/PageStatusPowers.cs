@@ -53,9 +53,14 @@ public sealed class PageEmotionPower : PageStatusPower
 public sealed class PageTempoPower : PageTurnPower
 {
     protected override string TitleText => "迅捷";
-    protected override string DescriptionText => "本回合速度提高 {Amount} 点，群攻拼点与检查速度的书页会使用该数值。基础速度为 3，束缚会扣减速度。持有者回合结束时清除。";
+    protected override string DescriptionText => "本回合速度提高 {Amount} 点，用于群攻拼点与速度判定。每 2 层使普通攻击牌每段伤害 +1，至多 +2。基础速度为 3，束缚会扣减速度。";
     protected override string T2IconPath => "res://mod/eff_endurance.ctex";
-    internal override string LiveDetails => $"当前有效速度 {PageCombat.Speed(Owner)}。";
+    private int AttackBonus => Math.Clamp(Amount / 2, 0, 2);
+    internal override string LiveDetails => $"当前速度 {PageCombat.Speed(Owner)}，普通攻击每段伤害 +{AttackBonus}。";
+    public override decimal ModifyDamageAdditive(Creature? target, decimal amount, ValueProp props,
+        Creature? dealer, CardModel? source, CardPlay? play)
+        => dealer == Owner && props.IsPoweredAttack() && source?.Type == CardType.Attack &&
+            BookSignal.IsOrdinary(source) ? AttackBonus : 0;
 }
 
 public sealed class PageResonancePower : PageTurnPower

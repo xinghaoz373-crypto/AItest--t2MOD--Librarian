@@ -1,161 +1,161 @@
 # 原作资源名	费用	尖塔牌文	触发 效果 数值与参数
 # 综合层
-Bloodbath_Blood	1	招架与闪避额外提供 3 格挡。每回合第一次被打穿格挡时，自身获得 5 混乱。	Defense Die 3;Hurt Stagger 5 Limit=1
+Bloodbath_Blood	1	打出普通牌获得格挡或用招架、闪避骰时，额外获得 3 格挡。每回合首次被敌人打伤时获得 5 混乱。非司书还获得 1 脆弱。	Defense Die 3;Hurt Stagger 5 Condition=Powered Limit=1;Hurt Frail 1 Condition=NativeHurt Limit=1
 Bloodbath_Scar	1	每回合开始时获得 2 守护和 3 闪避。	Start Guard 2;Start Evade 3
-Bloodbath_Hands	1	单体攻击每连续三段命中同一敌人，额外施加 9 混乱。换目标重计。	Hit Stagger 9 Target=Foe Condition=SameTarget Every=3
+Bloodbath_Hands	1	单体攻击连续 3 次打伤同一敌人，施加 9 混乱和 1 易伤。可跨牌、跨回合，换目标重计。	Hit Stagger 9 Target=Foe Condition=SameTarget Every=3;Hit Vulnerable 1 Target=Foe Condition=SameTarget Every=3
 HeartofAspiration_Heart	1	回合结束后，下一回合获得 2 临时力量。若这回合没打穿敌人的格挡，失去当前生命的 20%。	End Strength 2 Delay=1;End SelfPercent 20 Condition=NoHit
-HeartofAspiration_Doki	1	本场战斗生命上限提高 12%，回复等量生命。每回合开始时获得 2 迅捷。	Apply BattleMaxHp 12;Start Tempo 2
+HeartofAspiration_Doki	1	本场生命上限提高 12% 并回复等量生命。每回合开始获得 2 迅捷，普通攻击每段伤害因此 +1。	Apply BattleMaxHp 12;Start Tempo 2
 HeartofAspiration_Atk	0	立即获得 4 力量和敏捷，立即和之后每回合获得 3 守护与迅捷。第三次结束回合时失去全部生命。	Apply Permanent 4;Apply Guard 3;Apply Tempo 3;Start Guard 3;Start Tempo 3;End Fatal 1 Every=3
-Pinocchio_Learn	1	立即和此后每回合开始时，将一张「模仿学习」加入手牌。	Apply Create 1100001;Start Create 1100001
-Pinocchio_Lie	1	每回合起手牌抽完后，将其中原费 0 至 3 的牌随机改为 0 至 3 费，持续到回合结束。	Start RandomCost 3
+Pinocchio_Learn	1	立即及每回合开始时获得「模仿学习」。打出后按目标单段攻击意图提高该牌威力，最多 +10。	Apply Create 1100001;Start Create 1100001
+Pinocchio_Lie	1	起手牌抽完后，把原费 0 至 3 的非 X 费手牌各随机改为 0 至 3 费，直到打出或本回合结束。	Start RandomCost 3
 Pinocchio_Curious	1	每回合起手牌抽完后，把手牌洗回抽牌堆，再抽 5 张。	Start ReshuffleHand 5
-TheSnowQueen_Sord	1	每段攻击打穿格挡时，有 50% 概率让目标下回合获得 2 层束缚。打穿已经束缚的敌人的格挡时，额外施加 4 混乱。	Hit Bind 2 Target=Foe Chance=50 Delay=1;Hit Stagger 4 Target=Foe Condition=Bound
-TheSnowQueen_Chu	2	一张攻击牌有至少两段打穿同一目标的格挡时，对该目标施加 1 霜凌。达到 3 层后，作废目标行动并清除霜凌。	AfterHits Frost 1 Target=Foe Threshold=2
+TheSnowQueen_Sord	1	每段攻击打伤敌人时有 50% 概率使其下回合获得 2 束缚。若其有束缚、力量流失、虚弱或易伤，另施加 4 混乱。	Hit Bind 2 Target=Foe Chance=50 Delay=1;Hit Stagger 4 Target=Foe Condition=Bound
+TheSnowQueen_Chu	2	每累计两段攻击打伤同一个敌人，施加 1 霜凌。霜凌达到 3 层时清空并作废该敌人的行动。换目标重计。	Hit Frost 1 Target=Foe Condition=SameFoe Every=2
 TheSnowQueen_Snow	2	展开时作废所有敌人的行动，并让它们下回合获得 4 层束缚。此后每回合首次打穿格挡时，对目标施加 1 霜凌。	Apply Stun 1 Target=Foes;Apply Bind 4 Target=Foes Delay=1;Hit Frost 1 Target=Foe Limit=1
-QuietKid_Hammer	1	突刺命中会钉下 1 根钉子。打击命中会拔掉所有钉子，每根造成 5 点无视格挡的伤害。	Hit Nail 1 Target=Foe Condition=Pierce;Hit Hammer 5 Target=Foe Condition=Blunt
+QuietKid_Hammer	1	普通攻击每段打伤目标时，若无钉就钉 1 根，否则拔出所有钉子。司书突刺骰上钉、打击骰拔钉。每拔 1 根造成 5 点无视格挡伤害。	Hit AlternateNail 5 Target=Foe Condition=Ordinary;Hit Nail 1 Target=Foe Condition=Pierce;Hit Hammer 5 Target=Foe Condition=Blunt
 QuietKid_Eyeshine	2	你的攻击伤害提高 75%，受到的敌方攻击伤害翻倍。	DamageScale Scale 175;HurtScale Scale 200 Condition=Powered
-QuietKid_Guilty	1	被敌方打穿格挡时，每失去 1 生命便对攻击者施加 1 混乱。每回合开始时清除自身混乱。	Hurt Retort 1 Target=Foe Condition=Powered;Start RecoverStagger 999
+QuietKid_Guilty	1	被敌人打伤时，每失去 1 生命就对攻击者施加 1 混乱。每回合开始清除自身混乱并获得 3 格挡。	Hurt Retort 1 Target=Foe Condition=Powered;Start RecoverStagger 999;Start Block 3
 # 历史层
 ScorchedGirl_Atk	1	被敌方打穿格挡时施加 2 烧伤。每回合首次反烧成功后，你下回合的攻击命中还会施加 1 烧伤。	Hurt Burn 2 Target=Foe Condition=Powered;Hurt BurnEdge 1 Condition=Powered Limit=1 Delay=1
-ScorchedGirl_Walk	0	生命不高于 20% 时，你的下一次攻击打穿格挡会立刻追加 26 点无视格挡伤害和 6 烧伤，并让你失去 10 生命。整场一次。	Hit LastFlame 26 Target=Foe Condition=LowHp Threshold=20 Limit=-1
-ScorchedGirl_Ashes	1	标记接下来打出的两种攻击牌与其同名牌。每次使用标记牌，标记攻击的每段伤害再提高 1。第 4 次起有 25% 概率反噬 5 伤。	Attack Matches 2;DamageMod MatchPower 1
+ScorchedGirl_Walk	0	生命不高于 20% 时，你的下一次攻击打伤敌人会立刻追加 26 点无视格挡伤害和 6 烧伤，并让你失去 10 生命。整场一次。	Hit LastFlame 26 Target=Foe Condition=LowHp Threshold=20 Limit=-1
+ScorchedGirl_Ashes	1	标记先打出的两种攻击牌。每打出一张同名牌，所有标记牌此后每段伤害 +1。从第 4 次起，每次有 25% 概率失去 5 生命。	Attack Matches 2;DamageMod MatchPower 1
 HappyTeddyBear_Hug	1	每次打穿同一敌人的格挡时，从 25% 的概率开始尝试施加 10 混乱。每多一次命中，下一次概率提高 10 个百分点，最高 95%。打穿其他敌人的格挡后从 25% 重新计算。	Hit Hug 10 Target=Foe
-HappyTeddyBear_Memory	1	标记展开时手中费用最高的牌。每使用这张牌，所有同名牌本场费用再降 1。	Apply Memory 1;Play MemoryDiscount 1
+HappyTeddyBear_Memory	1	标记手中原费最高的非 X 费攻击、技能或能力牌。没有则下回合再选。每打出一张同名牌，所有已有同名牌本场费用降 1。	Apply Memory 1;Start Memory 1 Condition=NeedsMemory;Play MemoryDiscount 1
 HappyTeddyBear_Lonely	0	对有攻击意图的敌人，攻击每段伤害 +3。对其余敌人每段伤害 −2。	DamageMod Delta 3 Condition=EnemyAttacks;DamageMod Delta -2 Condition=EnemyIdle
-FairyCarnival_Care	1	从展开起，接下来三次结束回合时各回复 9 生命。如果期间第三次被打穿格挡，你失去 18 生命并结束呵护。	End FairyCare 9 Limit=-3;Hurt FairyBite 18 Every=3 Limit=-1
-FairyCarnival_Gluttony	1	命中生命低于上限的敌人时伤害 +2。每回合前两次这样的命中还回复 3 生命。	DamageMod Delta 2 Condition=EnemyInjured;Hit Heal 3 Condition=EnemyInjured Limit=2
-FairyCarnival_QueenAtk	1	展开时对其他友方各造成 8 点伤害。有队友时回复等量生命，独行时回复 8。此后每回合开始时获得 2 临时力量和迅捷。	Apply HuntAllies 8;Start Strength 2;Start Tempo 2
+FairyCarnival_Care	1	从展开起，接下来三次结束回合时各回复 9 生命。如果期间第 3 次失去生命，你失去 18 生命并结束呵护。	End FairyCare 9 Limit=-3;Hurt FairyBite 18 Every=3 Limit=-1
+FairyCarnival_Gluttony	1	对已受伤的敌人每段攻击伤害 +2。每回合前两次打伤敌人各回复 3 生命。	DamageMod Delta 2 Condition=EnemyInjured;Hit Heal 3 Limit=2
+FairyCarnival_QueenAtk	1	展开时对其他玩家各造成 8 点无视格挡伤害。有队友时回复等量生命，独行时回复 8。此后每回合开始时获得 2 临时力量和迅捷。	Apply HuntAllies 8;Start Strength 2;Start Tempo 2
 QueenBee_Funga	1	被敌方打穿格挡时，对攻击者施加 2 烧伤和 2 延后流血。	Hurt Burn 2 Target=Foe Condition=Powered;Hurt Bleed 2 Target=Foe Condition=Powered Delay=1
-QueenBee_Bee	1	标记这一幕对你累计造成最多生命伤害的敌人。攻击标记目标时，每段多造成 4 点伤害。	Hurt Threat 1 Target=Foe Condition=Powered;DamageMod Delta 4 Condition=Focus
-QueenBee_Loyalty	2	每累计实际失去 5 生命，所有司书下一回合获得 1 临时力量。每回合最多三次。	Hurt WoundRally 1 Target=Team Threshold=5 Limit=3 Delay=1
-SnowWhite_Vine	1	每回合束缚一名随机敌人 5 层。突刺那个敌人的每段伤害 +3。	Start Plant 5 Target=RandomFoe;DamageMod Delta 3 Condition=FocusedPierce
+QueenBee_Bee	1	标记上个敌方回合累计打伤你最多的敌人。对它每段攻击伤害 +4。下个敌方回合重新计数。	Hurt Threat 1 Target=Foe Condition=Powered;DamageMod Delta 4 Condition=Focus
+QueenBee_Loyalty	2	每累计失去 5 生命，所有玩家下一回合获得 1 临时力量。每回合最多三次。	Hurt WoundRally 1 Target=Team Threshold=5 Limit=3 Delay=1
+SnowWhite_Vine	1	每回合随机标记一名敌人并施加 5 束缚。对它的普通攻击与突刺骰每段伤害 +3。	Start Plant 5 Target=RandomFoe;DamageMod Delta 3 Condition=FocusedPierce
 SnowWhite_Thorn	2	被敌方打穿格挡时，反弹 4 点伤害并施加 3 束缚。每回合前两次触发还回复 4 生命。	Hurt CounterThorn 4 Target=Foe Condition=Powered;Hurt Heal 4 Condition=Powered Limit=2
 SnowWhite_malice	2	展开时对所有敌人造成无视格挡伤害，等于自身已损失生命比例乘 30，至少 5 点。首次受伤后生命不高于一半时再触发一次。	Apply Malice 30 Target=Foes;Hurt Malice 30 Target=Foes Condition=LowHp Threshold=50 Limit=-1
 # 科技层
-ForsakenMurderer_Metal	1	每段单体打击命中都使敌人下回合获得 1 束缚及 1 麻痹。	Hit Bind 1 Target=Foe Condition=SingleBlunt Delay=1;Hit Paralyze 1 Target=Foe Condition=SingleBlunt Delay=1
-ForsakenMurderer_Tie	1	打击每段伤害 +4。每回合开始时自身获得 2 束缚。	DamageMod Delta 4 Condition=Blunt;Start Bind 2
-ForsakenMurderer_Violence	0	每张攻击牌的骰值独立从 −2 至 +5 取一个修正，这张牌的所有攻击段共用修正。	BeforeAttack Expression 5;DamageMod Expression 1
+ForsakenMurderer_Metal	1	单体基础攻击牌或单体打击每段打伤敌人时，使其下回合获得 1 束缚和 1 麻痹。	Hit Bind 1 Target=Foe Condition=SingleBlunt Delay=1;Hit Paralyze 1 Target=Foe Condition=SingleBlunt Delay=1
+ForsakenMurderer_Tie	1	普通基础攻击牌和打击每段伤害 +4。每回合开始自身获得 2 束缚。	DamageMod Delta 4 Condition=Heavy;Start Bind 2
+ForsakenMurderer_Violence	0	每打出一张攻击牌，随机决定该牌每段伤害修正，范围为 −2 至 +5。同一张牌各段使用同一个结果。	BeforeAttack Expression 5;DamageMod Expression 1
 LittleHelper_Rest	1	抽完起手牌若能量已满，获得 2 迅捷，本回合每段攻击伤害 +2。	Start Tempo 2 Condition=FullEnergy;Start AttackEdge 2 Condition=FullEnergy
 LittleHelper_Pattern	1	每累计四段攻击打穿敌人格挡，立即获得 1 能量，下一回合获得 2 迅捷。进度跨回合累计。	Hit Energy 1 Every=4;Hit Tempo 2 Every=4 Delay=1
-LittleHelper_Clean	1	你比目标每快一点，攻击每段伤害 +1，上限 +4。	DamageMod SpeedDelta 4
-SingingMachine_Music	2	你与敌人的每段攻击都额外造成 5 伤害。你击杀敌人时回复 10 生命。	DamageMod Delta 5;HurtMod Delta 5 Condition=Powered;Kill Heal 10
+LittleHelper_Clean	1	每比目标快 1 点，每段攻击多造成 1 点伤害。普通攻击取速度差与结算时剩余能量中较高者。额外伤害上限为 4 点。	DamageMod SpeedDelta 4
+SingingMachine_Music	2	你造成和受到的攻击伤害每段 +5。你击杀敌人时回复 10 生命。	DamageMod Delta 5;HurtMod Delta 5 Condition=Powered;Kill Heal 10
 SingingMachine_Rhythm	1	每回合获得 2 临时力量。每回合首次打穿格挡时，敌方额外承受 5 混乱并获得 1 临时力量。	Start Strength 2;Hit Rhythm 5 Target=Foe Limit=1
-SingingMachine_Atk	1	所有攻击每段伤害 +4，你从招架、闪避以外的卡牌得到的格挡减半。	DamageMod Delta 4;BlockScale Scale 50 Condition=PlainBlock
+SingingMachine_Atk	1	你的攻击每段伤害 +4。普通牌提供的格挡减半，司书的招架和闪避骰不受影响。	DamageMod Delta 4;BlockScale Scale 50 Condition=PlainBlock
 Butterfly_White	1	攻击当前生命最低的敌人时，每段伤害 +3，命中再施加 4 混乱。	DamageMod Delta 3 Condition=Lowest;Hit Stagger 4 Target=Foe Condition=Lowest
-Butterfly_Fly	1	攻击带减益的敌人时每段伤害 +3。若你起手时也有减益，获得 2 临时力量。	DamageMod Delta 3 Condition=EnemyDebuffed;Start Strength 2 Condition=HasDebuff
+Butterfly_Fly	1	对带有减益的敌人每段伤害 +3。回合开始时若你也有减益，获得 2 临时力量。每回合首次打伤敌人施加 1 虚弱。	DamageMod Delta 3 Condition=EnemyDebuffed;Start Strength 2 Condition=HasDebuff;Hit Weak 1 Target=Foe Limit=1
 Butterfly_Casket	2	命中半血以下的敌人时，使其下回合受到 3 封印。每个回合最多触发两次。	Hit Seal 3 Target=Foe Condition=EnemyHalf Limit=2 Delay=1
 Matan_Request	1	标记你最先命中的敌人，对它的攻击每段伤害 +4。击杀此目标后获得 8 金币并可重新标记。	Hit Focus 1 Target=Foe;DamageMod Delta 4 Condition=Focus;Kill Gold 8 Condition=Focus
 Matan_Flame	2	每回合获得 3 临时力量和 3 迅捷。你打出的攻击及你受到的敌方攻击，伤害各提高 25%。	Start Strength 3;Start Tempo 3;DamageScale Scale 125;HurtScale Scale 125 Condition=Powered
 # 文学层
 ShyLookToday_Face	0	每回合随机决定表情，使本回合所有攻击的每段伤害在 −2 至 +4 之间浮动。	Apply Expression 4;Start Expression 4;DamageMod Expression 1
-ShyLookToday_Shy	1	每段招架额外提供 2 格挡。每段招架实际获得格挡时，对书页指定的敌人造成 3 点无视格挡伤害。未指定时选择第一个可攻击的敌人。	Defense Die 2 Condition=Guard;Guarded Damage 3 Target=Foe Condition=Guard
-ShyLookToday_Normalface	1	每张书页的防御骰越多，其招架越强。每颗防御骰再为招架提供 2 格挡。	Defense Defenders 2 Condition=Guard
-RedShoes_Kirakira	1	每回合随机魅惑一名敌人，使其受到 2 集火。对它的攻击每段 +4，但它命中你时也额外造成 3 伤害。	Start Charm 2 Target=RandomFoe;DamageMod Delta 4 Condition=Focus;HurtMod Delta 3 Condition=Focus
-RedShoes_Cut	1	斩击每段伤害 +4。单体斩击若没有打穿格挡，自己承受 3 混乱。	DamageMod Delta 4 Condition=Slash;Miss Stagger 3 Condition=SingleSlash
+ShyLookToday_Shy	1	基础费用非零的普通牌和招架骰额外提供 2 格挡。获得这些格挡时对指定目标造成 3 点无视格挡伤害，未指定则攻击首个敌人。	Defense Die 2 Condition=Guard;Guarded Damage 3 Target=Foe Condition=Guard
+ShyLookToday_Normalface	1	基础费用非零的普通牌额外提供 2 格挡。司书的招架骰按本页防御骰数获得格挡，每颗 +2。	Defense Defenders 2 Condition=Guard
+RedShoes_Kirakira	1	每回合随机魅惑一名敌人，施加 2 集火。除集火加成外，你对它的每段攻击额外造成 4 点伤害。它对你的每段伤害也提高 3 点。	Start Charm 2 Target=RandomFoe;DamageMod Delta 4 Condition=Focus;HurtMod Delta 3 Condition=Focus
+RedShoes_Cut	1	斩击每段伤害 +4。单体斩击被完全挡住时，自己获得 3 混乱。普通牌还会使你获得 1 虚弱。	DamageMod Delta 4 Condition=Slash;Miss Stagger 3 Condition=SingleSlash;Miss Weak 1 Condition=OrdinarySlash
 SpiderBud_Cocoon	1	每回合第一次单体攻击命中时，使目标下回合分别获得 2 束缚、麻痹和易损。	Hit Cocoon 2 Target=Foe Condition=Single Limit=1 Delay=1
-SpiderBud_BabyAtk	1	单体攻击命中混乱或眩晕的敌人时，全体司书回复 3 生命。每回合最多两次。	Hit Heal 3 Target=Team Condition=SingleStaggered Limit=2
-SpiderBud_Dinner	1	群攻交锋时，每段的拼点值 +2。每段攻击打穿格挡后分别判定，有 50% 概率施加 2 束缚，另有 50% 概率施加 2 易损。两者均在目标下回合开始时获得。	ClashScore Die 2;Hit Bind 2 Target=Foe Chance=50 Delay=1;Hit Fragile 2 Target=Foe Chance=50 Delay=1
+SpiderBud_BabyAtk	1	单体攻击打伤有虚弱、易伤、中毒、眩晕或混乱达到当前生命一半的敌人时，全队回复 3 生命，每回合最多两次。每回合首次打伤敌人施加 1 虚弱。	Hit Heal 3 Target=Team Condition=SingleStaggered Limit=2;Hit Weak 1 Target=Foe Limit=1
+SpiderBud_Dinner	1	普通群攻每段多造成 2 点伤害，群攻拼点提高 2。每段打伤敌人时，分别有 50% 概率使其下回合获得 2 束缚、2 易损。	DamageMod Delta 2 Condition=OrdinaryAoe;ClashScore Die 2;Hit Bind 2 Target=Foe Chance=50 Delay=1;Hit Fragile 2 Target=Foe Chance=50 Delay=1
 Laetitia_Present	1	给你首个打穿格挡的敌人一份礼物。该敌人第二次结束回合时受到 12 点无视格挡伤害并获得 5 流血。敌人死亡后可重新送礼。	Hit Present 2 Target=Foe
-Laetitia_Friend	1	每回合随机给一张手牌藏个小伙伴。打出它时获得 1 能量和 8 格挡。两回合内未打出，它会耗尽并反噬 5 生命。	Start Friend 2;Play FriendReward 1
+Laetitia_Friend	1	回合开始时若没有小伙伴，随机标记一张手牌。打出它获得 1 能量和 8 格挡。两回合内没打出则消耗该牌并失去 5 生命。	Start Friend 2;Play FriendReward 1
 Laetitia_HeartGift	0	每回合第一张攻击牌有 50% 概率每段伤害 +6，否则每段伤害 −2 并使你失去 4 生命。	BeforeAttack Prank 6 Limit=1;DamageMod Expression 1
-BlackSwan_Feather	2	每回合前两段打穿格挡的攻击，使所有敌人在各自下回合开始时各获得 1 层束缚、易损、流血和麻痹。	Hit Filth 1 Target=Foes Limit=2 Delay=1
+BlackSwan_Feather	2	每回合前两段打伤敌人的攻击，使所有敌人在各自下回合开始时各获得 1 层束缚、易损、流血和麻痹。	Hit Filth 1 Target=Foes Limit=2 Delay=1
 BlackSwan_Umbrella	1	每回合开始时获得 3 迅捷。每回合第一次被敌人打穿格挡时，回复此次所受生命伤害的一半（向上取整），对攻击者施加该伤害两倍的混乱。	Start Tempo 3;Hurt Umbrella 2 Target=Foe Condition=Powered Limit=1
-BlackSwan_Family	2	从展开起获得 5 守护。以后每回合获得的守护比上一幕少 1，直至用完。	Apply Nettle 5;Start Nettle 5
+BlackSwan_Family	2	从展开起获得 5 守护。以后每回合获得的守护比上回合少 1，直至用完。	Apply Nettle 5;Start Nettle 5
 # 艺术层
 UniverseZogak_Echo	1	展开时对所有敌人施加 9 混乱并清掉友方混乱。此后每回合打出的第一张攻击再对所有敌人施加 3 混乱。	Apply Stagger 9 Target=Foes;Apply RecoverStagger 999 Target=Team;Attack Stagger 3 Target=Foes Limit=1
-UniverseZogak_Tentacle	1	每段单体突刺打穿格挡时，取目标当前生命减去已有混乱，再乘以 8%，施加等量混乱（至少 1 层）。	Hit StaggerPercent 8 Target=Foe Condition=SinglePierce
+UniverseZogak_Tentacle	1	单体基础攻击牌或单体突刺打伤敌人时，按目标当前生命减去混乱后的 8% 施加混乱，至少 1 层。	Hit StaggerPercent 8 Target=Foe Condition=SinglePierce
 UniverseZogak_Sing	1	攻击无攻击意图的敌人时，每回合前两次命中使它下回合获得 1 虚弱和 2 破绽。	Hit Weak 1 Target=Foe Condition=EnemyIdle Limit=2 Delay=1;Hit Brittle 2 Target=Foe Condition=EnemyIdle Limit=2 Delay=1
-ChildofGalaxy_Token	1	每回合给手中最多三张牌标记卵石。打出带卵石的牌回复 3 生命，其余牌使你失去 1 生命。	Start Pebbles 3;Play PebbleReward 3
-ChildofGalaxy_Tear	0	每段攻击伤害 +3。你倒下时，所有其他角色失去一半当前生命，最多 60 点。	DamageMod Delta 3;Death Tear 50 Target=Others
-ChildofGalaxy_Friend	2	立即并在接下来两回合开始时，所有司书各回复 8% 最大生命，最多 12。	Apply HealPercent 8 Target=Team;Start HealPercent 8 Target=Team Limit=-2
-Porccubus_Thorn	1	单体突刺命中会累积 1 快感。三层后引爆，造成 8 点伤害及 12 混乱。	Hit Pleasure 1 Target=Foe Condition=SinglePierce
-Porccubus_Boom	0	攻击每段伤害 +4，但被敌人打穿格挡时额外承受 5 混乱。	DamageMod Delta 4;Hurt Stagger 5 Condition=Powered
-Porccubus_Happy	1	你被敌人打穿格挡或其他友方失去生命时，清除自身 9 混乱并获得 3 格挡。两种条件各可每回合触发两次。	Hurt Steady 3 Condition=Powered Limit=2;AllyHurt Steady 3 Limit=2
+ChildofGalaxy_Token	1	每回合开始时，随机给至多三张手牌标记卵石。打出带卵石的牌回复 3 生命，其余牌使你失去 1 生命。	Start Pebbles 3;Play PebbleReward 3
+ChildofGalaxy_Tear	0	每段攻击伤害 +3。你倒下时，所有其他玩家与所有敌人各失去一半当前生命，最多 60 点。	DamageMod Delta 3;Death Tear 50 Target=Others
+ChildofGalaxy_Friend	2	立即并在接下来两回合开始时，所有玩家各回复 8% 最大生命，最多 12。	Apply HealPercent 8 Target=Team;Start HealPercent 8 Target=Team Limit=-2
+Porccubus_Thorn	1	单体基础攻击牌或单体突刺每段打伤敌人时施加 1 快感。达到 3 层时清空，造成 8 点无视格挡伤害和 12 混乱。	Hit Pleasure 1 Target=Foe Condition=SinglePierce
+Porccubus_Boom	0	攻击每段伤害 +4。被敌人打伤时自身获得 5 混乱。非司书每回合首次被打伤还会获得 1 易伤。	DamageMod Delta 4;Hurt Stagger 5 Condition=Powered;Hurt Vulnerable 1 Condition=NativeHurt Limit=1
+Porccubus_Happy	1	你被敌人打穿格挡或其他友方被攻击打伤时，清除自身 9 混乱并获得 3 格挡。两种条件每回合各触发至多两次。	Hurt Steady 3 Condition=Powered Limit=2;AllyHurt Steady 3 Limit=2
 Alriune_flower	1	每累计实际失去 10 生命，回复 7 生命并对所有敌人施加 9 混乱。	Hurt Petal 7 Threshold=10
 Alriune_Bush	1	被攻击打穿格挡时，对攻击者施加 3 余香。余香在其回合开始化成混乱，然后减半。	Hurt Aroma 3 Target=Foe Condition=Powered
-Alriune_Doll	2	每回合标记一名随机敌人，命中它四段时对群体施加 11 混乱并在下一回合获得 11 闪避。	Start FocusRoll 1 Target=RandomFoe;Hit Spring 11 Target=Foe Condition=Focus Every=4 Limit=1
-SilentOrchestra_Music	1	记住当前生命，将「返始咏叹调」加入手牌。此后每两回合补发一张。	Apply Reprise 1100006;Start Create 1100006 Every=2
-SilentOrchestra_Affect	2	接下来两个敌方回合开始时，各作废一名随机敌人的行动，并向另一名随机敌人造成 12 点无视格挡伤害。	EnemyStart Betray 12 Target=RandomFoe Limit=-2
-SilentOrchestra_Finale	2	每当你使敌人眩晕，对全体敌人施加 3 封印。	Staggered Seal 3 Target=Foes
+Alriune_Doll	2	每回合随机标记一名敌人。本回合对它累计打出 3 段生命伤害后，对全体敌人施加 11 混乱，下回合获得 11 闪避。每回合一次。	Start FocusRoll 1 Target=RandomFoe;Hit Spring 11 Target=Foe Condition=Focus Every=3 Limit=1
+SilentOrchestra_Music	1	记录当前生命，立即及此后每两回合获得「返始咏叹调」。打出后结束回合，下回合恢复至记录生命，清空混乱并补满能量。	Apply Reprise 1100006;Start Create 1100006 Every=2
+SilentOrchestra_Affect	2	接下来两个敌方回合开始时，随机作废一名敌人的行动，对另一名随机敌人造成 12 点无视格挡伤害。只有一名敌人时两者都对它生效。	EnemyStart Betray 12 Target=RandomFoe Limit=-2
+SilentOrchestra_Finale	2	每当你使敌人眩晕，对所有敌人施加 3 封印。此外每累计打出 3 张普通攻击牌，对所有敌人施加 1 封印，每层抵消一段攻击伤害。	Staggered Seal 3 Target=Foes;Attack Seal 1 Target=Foes Condition=Ordinary Every=3
 # 自然科学层
-QueenOfHatred_Laser	1	每回合前两段打穿格挡的攻击，各为生命比例最低的司书回复 3 点生命。每段招架或闪避实际获得格挡时，另为生命比例最低的司书给予 4 格挡。	Hit Heal 3 Target=WeakAlly Limit=2;Guarded Block 4 Target=WeakAlly
-QueenOfHatred_Gun	1	本回合对你造成最高伤害的敌人成为坏蛋。你攻击坏蛋的每段伤害 +4。	Hurt Threat 1 Target=Foe Condition=Powered;DamageMod Delta 4 Condition=Focus
-QueenOfHatred_Snake	1	每回合前两段被敌人格挡完全挡住的攻击，使你失去 3 生命并在下一回合获得 2 临时力量。本回合第三次发生时，手中最贵的非 X 费牌本回合降 9 费，最低 0。虚无融合后免去掉血。	Miss Pain 3 Condition=Unfused Limit=2;Miss Strength 2 Limit=2 Delay=1;Miss DiscountHigh 9 Every=3 Limit=1
+QueenOfHatred_Laser	1	每回合前两次打伤敌人时，为生命比例最低的玩家回复 3 生命。普通牌、招架或闪避骰每次提供格挡时，另给生命比例最低的玩家 4 格挡。	Hit Heal 3 Target=WeakAlly Limit=2;Guarded Block 4 Target=WeakAlly
+QueenOfHatred_Gun	1	标记上个敌方回合累计打伤你最多的敌人为坏蛋。对坏蛋的攻击每段伤害 +4。下个敌方回合重新计数。	Hurt Threat 1 Target=Foe Condition=Powered;DamageMod Delta 4 Condition=Focus
+QueenOfHatred_Snake	1	攻击被完全挡住或被敌人打伤时，前两次各失去 3 生命，下回合各获得 2 临时力量。第 3 次使下回合最贵非 X 费手牌降 9 费。每回合重计，融合后免去掉血。	Setback Pain 3 Condition=Unfused Limit=2;Setback Strength 2 Limit=2 Delay=1;Setback DiscountHigh 9 Every=3 Limit=1 Delay=1
 KnightOfDespair_Gaho	1	每回合第一次被打穿格挡后，下回合开始获得 3 守护。	Hurt Guard 3 Condition=Powered Limit=1 Delay=1
-KnightOfDespair_Despair	1	有其他司书倒下时，全队下回合获得 3 临时力量、2 迅捷。自身首次跌至四分之一血时也会触发，并让全体敌人获得 2 易损。	AllyDeath Strength 3 Target=Team Delay=1;AllyDeath Tempo 2 Target=Team Delay=1;Hurt Despair 3 Condition=LowHp Threshold=25 Limit=-1
-KnightOfDespair_Sword	1	每回合首次单体突刺命中时，额外造成目标最大生命 10% 的伤害，至多 16。	Hit MaxDamage 10 Target=Foe Condition=SinglePierce Limit=1
+KnightOfDespair_Despair	1	有其他玩家倒下时，全队下回合获得 3 临时力量、2 迅捷。自身首次跌至四分之一血时也会触发，并让全体敌人获得 2 易损。	AllyDeath Strength 3 Target=Team Delay=1;AllyDeath Tempo 2 Target=Team Delay=1;Hurt Despair 3 Condition=LowHp Threshold=25 Limit=-1
+KnightOfDespair_Sword	1	每回合首次用单体基础攻击牌或单体突刺打伤敌人，额外造成其最大生命 10% 的无视格挡伤害，至多 16。	Hit MaxDamage 10 Target=Foe Condition=SinglePierce Limit=1
 Greed_Break	1	每回合第一段打穿敌人格挡的攻击，有 50% 概率作废该敌人的行动。	Hit Stun 1 Target=Foe Limit=1 Chance=50
 Greed_Protect	1	每回合前 3 段打穿敌人格挡的攻击，各使你下一回合获得 1 临时敏捷。	Hit Dexterity 1 Delay=1 Limit=3
 Greed_Eat	1	单段攻击实际造成至少 4 点生命伤害时，追加 7 点无视格挡伤害并回复 4 生命。若整段被敌人格挡完全挡住，且其格挡吸收了至少 4 点，则你失去 4 生命。虚无融合后免去掉血。	Hit Greedy 7 Target=Foe Condition=OutcomeAtLeast Threshold=4;Miss GreedyRisk 4 Target=Foe Condition=OutcomeAtLeast Threshold=4
-Angry_Angry	2	每回合获得 1 能量、2 临时力量并额外抽 1 张。虚无融合前，第一张攻击会随机选一个敌人并使你失去 4 生命。	Start Energy 1;Start Strength 2;Start Draw 1;BeforeAttack Wrath 4 Condition=Unfused Limit=1
-Angry_Friend	1	首个命中的敌人被视为朋友。击杀它令全体司书回复 7 生命并获得 2 能量，此后可重新标记。	Hit Focus 1 Target=Foe;Kill Heal 7 Target=Team Condition=Focus;Kill Energy 2 Target=Team Condition=Focus
+Angry_Angry	2	每回合获得 1 能量、2 临时力量并抽 1 张。融合前每回合首张攻击使你失去 4 生命，普通牌另对随机敌人造成 4 点无视格挡伤害，单体战斗书页则随机改目标。	Start Energy 1;Start Strength 2;Start Draw 1;BeforeAttack Wrath 4 Condition=Unfused Limit=1
+Angry_Friend	1	首个被你打伤的敌人成为朋友。击杀朋友时全队回复 7 生命并获得 2 能量，随后重新标记。一击击杀也算。	Hit Focus 1 Target=Foe;Kill Heal 7 Target=Team Condition=Focus;Kill Energy 2 Target=Team Condition=Focus
 Angry_Poison	2	对全体敌人施加 4 腐蚀。每回合开始时，仍有腐蚀的敌人额外获得等量束缚。	Apply Corrosion 4 Target=Foes;Start CorrosionBind 1 Target=Foes
-NihilClown_Card	2	累计四段攻击被敌人格挡完全挡住后觉醒。之后每回合开始时清除自身减益并获得 5 守护。每回合前两次失去生命且有攻击者时，对其施加 2 腐蚀。	Miss Awaken 1 Every=4 Limit=-1;Start Clean 1 Condition=Awakened;Start Guard 5 Condition=Awakened;Hurt Corrosion 2 Target=Foe Condition=Awakened Limit=2
+NihilClown_Card	2	攻击被完全挡住或被敌人打伤，累计 4 次后觉醒。之后每回合开始清除自身减益并获得 5 守护。每回合前两次被敌人打伤时，另对攻击者施加 2 腐蚀。	Setback Awaken 1 Every=4 Limit=-1;Start Clean 1 Condition=Awakened;Start Guard 5 Condition=Awakened;Hurt Corrosion 2 Target=Foe Condition=AwakenedHit Limit=2
 NihilClown_Nihil	2	立即获得「万物归虚」。每用它消耗一张手牌，后续回合都会额外获得 1 临时力量与敏捷。	Apply Create 1100011
 NihilClown_fusion	2	每回合令全体敌人获得 1 腐蚀。集齐贪婪、憎恶、绝望与愤怒后融合，免去相关代价，并让全体敌人每回合各受 5 虚弱、破绽、束缚。	Start Corrosion 1 Target=Foes;Start Nihil 5 Target=Foes Condition=NihilComplete
 # 语言层
 Redhood_Hunt	1	标记你最先命中的敌人为猎物。此后对猎物的每段攻击额外造成 4 伤害，目标死亡后可重新标记。	Hit Focus 1 Target=Foe;DamageMod Delta 4 Condition=Focus
 Redhood_Revenge	1	每累计失去 5 生命，下回合获得 1 临时力量。每回合最多四次。	Hurt WoundRally 1 Threshold=5 Limit=4 Delay=1
 Redhood_RedScar	1	每回合开始时，生命不高于一半获得 2 临时力量；不高于四分之一时再获得 3。	Start Strength 2 Condition=LowHp Threshold=50;Start Strength 3 Condition=LowHp Threshold=25
-BigBadWolf_Eat	1	正常攻击的最后一骰获得 3 威力。若该骰命中，回复 4 生命。	Offense Die 3 Condition=LastDie;Hit Heal 4 Condition=LastDie
-BigBadWolf_Claw	1	每累计承受 18 点生命伤害，下一回合获得 12 闪避和 3 临时力量。本回合每段斩击打穿格挡时，目标下回合获得 2 流血。每回合最多触发一次狼爪。	Hurt WolfClaw 12 Threshold=18 Limit=1
-BigBadWolf_Change	1	此后蓄存的每颗反击骰威力 +4。防御反击触发、或进攻反击打穿格挡时，使攻击者下回合获得 2 层易损。每回合最多三次。	CounterPower Die 4;CounterConnected Fragile 2 Target=Foe Delay=1 Limit=3
-Mountain_Eat	2	击杀回复 15% 生命，至多 15 点。每次击杀还使你以后的回合获得额外 1 临时力量，至多 4 层。	Kill Corpse 15;Start CorpseStrength 4
-Mountain_Shout	1	半血以下每回合前两次被打穿格挡，对所有敌人施加 6 混乱和 2 易损。	Hurt Stagger 6 Target=Foes Condition=LowHp Threshold=50 Limit=2;Hurt Fragile 2 Target=Foes Condition=LowHp Threshold=50 Limit=2 Delay=1
-Mountain_Vomit	2	吞食手中至多三张其余牌。每消耗一张获得 1 力量，以后每回合按吞食数量获得守护；吞满三张时每回合能量再 +1。	Apply Devour 3;Start DevourGuard 1;Start DevourEnergy 3
+BigBadWolf_Eat	1	每张普通攻击牌对每名敌人的第一段多造成 3 点伤害，战斗书页则提高最后一颗进攻骰 3 点威力。该段打伤敌人时回复 4 生命。	Offense Die 3 Condition=LastDie;Hit Heal 4 Condition=LastDie
+BigBadWolf_Claw	1	每累计失去 18 生命，下回合获得 12 闪避、3 临时力量。该回合普通攻击或斩击骰每段打伤敌人时施加 2 流血。每回合最多触发一次。	Hurt WolfClaw 12 Threshold=18 Limit=1
+BigBadWolf_Change	1	完全格挡敌人攻击时，反弹 4 点无视格挡伤害，并使其下回合获得 2 易损，每回合最多三次。反击骰威力 +4，防御反击或进攻反击命中也施加同样的易损，每回合最多三次。	Blocked Damage 4 Target=Foe Limit=3;Blocked Fragile 2 Target=Foe Delay=1 Limit=3;CounterPower Die 4;CounterConnected Fragile 2 Target=Foe Delay=1 Limit=3
+Mountain_Eat	2	击杀回复最大生命的 15%，至多 15 点。每次击杀还使你以后的回合获得额外 1 临时力量，至多 4 层。	Kill Corpse 15;Start CorpseStrength 4
+Mountain_Shout	1	生命不高于一半时，每回合前两次失去生命，对所有敌人施加 6 混乱和 2 易损。	Hurt Stagger 6 Target=Foes Condition=LowHp Threshold=50 Limit=2;Hurt Fragile 2 Target=Foes Condition=LowHp Threshold=50 Limit=2 Delay=1
+Mountain_Vomit	2	消耗最左边至多 3 张手牌，空手时改在下回合抽牌后结算。每消耗 1 张获得 1 力量，此后每回合获得等量守护。吞满 3 张每回合额外获得 1 能量。	Apply Devour 3;Start Devour 3 Condition=NeedsMeal;Start DevourGuard 1;Start DevourEnergy 3
 Nosferatu_BloodHope	1	每段单体攻击命中施加 2 延后流血。每回合首次命中还回复 3 生命。	Hit Bleed 2 Target=Foe Condition=Single Delay=1;Hit Heal 3 Condition=Single Limit=1
-Nosferatu_Wine	1	击杀仍有流血的敌人时，全体司书各回复 8 生命，你下回合还获得 2 能量。	Kill Heal 8 Target=Team Condition=Bleeding;Kill Energy 2 Condition=Bleeding Delay=1
-Nosferatu_Vampire	1	单体攻击命中流血敌人时每段伤害 +3，并回复 2 生命。	DamageMod Delta 3 Condition=SingleBleeding;Hit Heal 2 Condition=SingleBleeding
-NothingThere_Goodbye	2	每回合第一张进攻书页的最后一骰威力翻倍。普通单段攻击也可触发。	DamageScale Scale 200 Condition=FirstLast
+Nosferatu_Wine	1	用攻击牌击杀敌人，或击杀带有流血、虚弱、易伤或中毒的敌人时，全队各回复 8 生命，你下回合获得 2 能量。每次击杀只结算一次。	Kill Heal 8 Target=Team Condition=Bleeding;Kill Energy 2 Condition=Bleeding Delay=1
+Nosferatu_Vampire	1	单体攻击对半血及以下，或带流血、虚弱、易伤、中毒的敌人每段伤害 +3。打伤后满足上述条件时回复 2 生命。	DamageMod Delta 3 Condition=SingleBleeding;Hit Heal 2 Condition=SingleBleeding
+NothingThere_Goodbye	2	每回合的第一张攻击牌，若为普通牌，对每名敌人的第一段伤害翻倍。战斗书页则是最后一颗进攻骰伤害翻倍。	DamageScale Scale 200 Condition=FirstLast
 NothingThere_Hello	2	每回合第一段打穿格挡的攻击，回复实际伤害 75% 的生命，向下取整。	Hit LifeSteal 75 Limit=1
-NothingThere_Skin	2	每次受到敌方攻击伤害降低 3。回合开始时清除混乱并获得 6 格挡。	HurtMod Delta -4 Condition=Powered;Start RecoverStagger 999;Start Block 6
+NothingThere_Skin	2	受到敌方攻击时每段伤害减少 3。回合开始清除混乱并获得 6 格挡。	HurtMod Delta -3 Condition=Powered;Start RecoverStagger 999;Start Block 6
 # 社会科学层
-ScareCrow_Wisdom	0	每回合前两次打出其他牌时，随机弃置一张手牌并获得 1 能量。手牌空时跳过。	Play Wisdom 1 Limit=2
-Scarecrow_Harvest	1	单体攻击命中混乱抗性高于你的目标时，施加 6 混乱，自身清除 10 混乱。	Hit Harvest 6 Target=Foe Condition=Single
-Scarecrow_Rake	1	使敌人眩晕时，按其意图加入两张免费的「模仿学习」。	Staggered CopyIntent 2 Target=Foe
+ScareCrow_Wisdom	0	每回合前两次出牌后，若手中还有牌，随机弃 1 张并获得 1 能量。空手不计次数。	Play Wisdom 1 Condition=OpenHand Limit=2
+Scarecrow_Harvest	1	单体攻击打伤敌人后，若目标的生命减混乱比你的高，或你有格挡且使用普通牌，施加 6 混乱并清除自身 10 混乱。	Hit Harvest 6 Target=Foe Condition=Single
+Scarecrow_Rake	1	使敌人眩晕时获得两张免费的「模仿学习」。每回合首次用普通牌打伤有虚弱、易伤、中毒、眩晕或混乱达到当前生命一半的敌人时也获得一张。每回合首次打伤敌人施加 1 易伤。	Staggered CopyIntent 2 Target=Foe;Hit CopyIntent 1 Condition=OrdinaryPressure Limit=1;Hit Vulnerable 1 Target=Foe Limit=1
 LumberJack_Cut	1	每回合抽完起手牌时，若至少有 3 能量，获得 2 临时力量和 5 格挡。	Start Strength 2 Condition=Energy Threshold=3;Start Block 5 Condition=Energy Threshold=3
 LumberJack_Heart	1	一回合累计造成 15 生命伤害时，两张最高费手牌降 1 费。击杀敌人时则把两张最高费手牌变为免费。	Hit TimberHeart 1 Threshold=15 Limit=1;Kill DiscountPair 9
 LumberJack_Tree	1	若敌人的单段意图伤害超过你当前能量的三倍，对其每段攻击伤害 +4。	DamageMod Delta 4 Condition=RicherFoe
-House_LionAtk	1	回合开始时按存活队友数获得临时力量与守护，每名队友提供 2。独行时获得 1 临时力量和 1 虚弱。	Start Courage 2
-House_BigHouse	1	每回合把敌人排成一列。按顺序逐个打穿格挡便可获得每段 +4 伤害，打到末尾后重新从第一名开始。	Start Route 1;DamageMod Delta 4 Condition=Route;Hit FollowRoute 1 Target=Foe
-House_Home	1	每回合你或友方第一次完全格挡一次攻击时，持有者获得 3 临时力量及一张牌。	BlockParty Strength 3 Limit=1;BlockParty Draw 1 Limit=1
-Ozma_Boom	2	攻击每段伤害 +7，普通技能额外提供 4 格挡。你的攻击与技能费用提高 1。	DamageMod Delta 7;BlockMod Delta 4;Cost Delta 1 Condition=AttackOrSkill
-Ozma_forgotten	1	立即及此后每两回合获得「遗忘」。打出它会结束你的回合并推迟到下一回合恢复。	Apply Create 1100014;Start Create 1100014 Every=2
-Ozma_Immortal	2	使每名存活司书各获得一次致死保护，触发时回复 20% 最大生命。	Apply Immortal 20 Target=Team
-Oz_Emerald	1	立即及此后每两回合获得「翡翠」，可打断行动并让攻击该目标的前两次命中回能。	Apply Create 1100015;Start Create 1100015 Every=2
+House_LionAtk	1	每回合开始时，每名存活的其他玩家使你获得 2 临时力量和 2 守护。独行时获得 1 临时力量和 1 守护。	Start Courage 2
+House_BigHouse	1	每回合按当前生命从低到高排列敌人。攻击指定目标时每段伤害 +4，打伤它后移到下一名。跳过已倒下的敌人，末尾回到开头。	Start Route 1;DamageMod Delta 4 Condition=Route;Hit FollowRoute 1 Target=Foe
+House_Home	1	每回合你或队友第一次完全格挡敌方攻击时，令你下回合获得 3 临时力量并额外抽 1 张牌。	BlockParty Strength 3 Limit=1 Delay=1;BlockParty Draw 1 Limit=1 Delay=1
+Ozma_Boom	2	攻击每段多造成 7 点伤害，技能牌额外提供 4 格挡。攻击牌和技能牌费用提高 1。	DamageMod Delta 7;BlockMod Delta 4 Condition=SkillBlock;Cost Delta 1 Condition=AttackOrSkill
+Ozma_forgotten	1	立即及此后每两回合获得「遗忘」。打出后获得至多 25 守护并结束回合。下回合回复最大生命的 40%，至多 48。	Apply Create 1100014;Start Create 1100014 Every=2
+Ozma_Immortal	2	使每名存活玩家各获得一次致死保护，触发时回复 20% 最大生命。	Apply Immortal 20 Target=Team
+Oz_Emerald	1	立即及此后每两回合获得「翡翠」。打出时作废目标行动，本回合前两次打伤它时，攻击者各获得 1 能量。	Apply Create 1100015;Start Create 1100015 Every=2
 Oz_Gift	2	把五件虚假礼物各一张加入手牌，手满时放到抽牌堆顶。	Apply Gifts 1
 Oz_Control	2	立即及此后每三回合获得「巫术」，其余手牌本回合免费。	Apply Create 1100016;Start Create 1100016 Every=3
 # 哲学层
 Bigbird_Eye	1	立即把能量补到上限。之后每回合获得 2 能量，并使一名随机其他队友丢失 1 能量；独行时免去扣除。	Apply MaxEnergy 1;Start Watching 2
 Bigbird_Lamp	1	每回合第一次打穿敌人格挡时，对它施加 3 集火，并让你获得 3 守护。	Hit Lantern 3 Target=Foe Limit=1
-Bigbird_Save	1	群攻交锋时，若你的速度低于该敌人，每段对它拼点 +3。打穿生命不高于 25% 的敌人的格挡时，作废其行动。	ClashScore Die 3 Condition=Slower;Hit Stun 1 Target=Foe Condition=EnemyLow Threshold=25
-SmallBird_Punishment	1	每回合第一次被打穿格挡后，下一回合的每段攻击额外造成 3 伤害。	Hurt AttackEdge 3 Limit=1 Delay=1
-SmallBird_Beak	1	每过一个没失去生命的回合，攻击每段永久多 2 伤害，最多 +10。受伤后重置。	End UnhurtGain 2 Condition=NoHurt;Hurt UnhurtReset 1;DamageMod Streak 10
-Smallbird_Fly	1	每段闪避额外提供 3 格挡。每段闪避实际获得格挡后，本回合每段攻击额外造成 2 伤害，可叠加。	Defense Die 3 Condition=Evade;Guarded AttackEdge 2 Condition=Evade
-LongBird_Sin	1	每回合前两段被敌人格挡完全挡住的攻击，各使你失去 3 生命，下一回合各获得 2 临时力量和 2 临时敏捷。	Miss Pain 3 Limit=2;Miss Strength 2 Limit=2 Delay=1;Miss Dexterity 2 Limit=2 Delay=1
-LongBird_Scale	1	单体攻击命中生命最高的敌人时，为生命最低的司书回复 4。每回合最多三次。	Hit Heal 4 Target=WeakAlly Condition=SingleHighest Limit=3
-ApocalypseBird_LongArm	1	免疫烧伤、流血、腐蚀和罪孽造成的伤害。	Apply StatusImmunity 1
-ApocalypseBird_BigEye	1	回合开始给所有敌人 1 集火。你的群攻交锋每段拼点 +2，每段打穿格挡后回复 2 点生命。敌人的每段攻击对你额外造成 2 伤害。	Start Mark 1 Target=Foes;ClashScore Die 2;Hit Heal 2;HurtMod Delta 2 Condition=Powered
-ApocalypseBird_SmallPeak	1	获得「小喙」，之后每回合开始时再获得一张。打出「小喙」需失去 5 生命，并获得 1 能量。	Apply Create 1100017;Start Create 1100017
+Bigbird_Save	1	普通攻击对有攻击意图的敌人每段多造成 3 点伤害。群攻时若速度低于目标，拼点提高 3。打伤后目标生命不高于 25% 时作废其行动。	DamageMod Delta 3 Condition=OrdinaryIncoming;ClashScore Die 3 Condition=Slower;Hit Stun 1 Target=Foe Condition=EnemyLow Threshold=25
+SmallBird_Punishment	1	每回合首次被敌人打伤后，下一回合每段攻击伤害 +3。	Hurt AttackEdge 3 Condition=Powered Limit=1 Delay=1
+SmallBird_Beak	1	每个没有失去生命的回合结束后，攻击每段多 2 伤害，最多 +10。受伤后重置。	End UnhurtGain 2 Condition=NoHurt;Hurt UnhurtReset 1;DamageMod Streak 10
+Smallbird_Fly	1	普通牌和闪避骰额外提供 3 格挡。每次通过它们获得格挡后，本回合每段攻击伤害 +2，可叠加。	Defense Die 3 Condition=Evasive;Guarded AttackEdge 2 Condition=Evasive
+LongBird_Sin	1	攻击被完全挡住或被敌人打伤时，失去 3 生命，下回合获得 2 临时力量和 2 临时敏捷。每回合最多两次。自身掉血不会重复触发。	Setback Pain 3 Limit=2;Setback Strength 2 Limit=2 Delay=1;Setback Dexterity 2 Limit=2 Delay=1
+LongBird_Scale	1	单体攻击打伤敌人后，若其生命仍为敌方最高，为生命比例最低的玩家回复 4。每回合最多 3 次。	Hit Heal 4 Target=WeakAlly Condition=SingleHighest Limit=3
+ApocalypseBird_LongArm	1	清除并免疫易伤、虚弱、脆弱、中毒、灾厄、紧缠、混乱（乱费）、恶咒、不可格挡、不可抽牌、无法获得能量和缠结。免疫烧伤、流血、腐蚀和罪孽的伤害。	Apply StatusImmunity 1
+ApocalypseBird_BigEye	1	每回合开始对全体敌人施加 1 集火。普通群攻每段多造成 2 点伤害，群攻拼点提高 2。每段打伤敌人回复 2 生命。敌人对你的攻击每段多造成 2 点伤害。	Start Mark 1 Target=Foes;DamageMod Delta 2 Condition=OrdinaryAoe;ClashScore Die 2;Hit Heal 2;HurtMod Delta 2 Condition=Powered
+ApocalypseBird_SmallPeak	1	立即并在每回合开始获得「小喙」。打出时失去当前生命的 5%（至少 1），获得 1 能量。	Apply Create 1100017;Start Create 1100017
 ApocalypseBird_Apocalypse	2	回合结束时对所有敌人造成 8 伤害。集齐巨目、小喙、长臂后，额外造成 15 并储存 3 点下回合能量。	End Damage 8 Target=Foes;End Damage 15 Target=Foes Condition=BirdComplete;End Energy 3 Condition=BirdComplete Delay=1
-ApocalypseBird_Gate	2	全队每回合获得 2 迅捷。如果每名司书都有异想体效果，额外获得 2 临时力量和敏捷。	Start Tempo 2 Target=Team;Start Strength 2 Target=Team Condition=TeamBooks;Start Dexterity 2 Target=Team Condition=TeamBooks
+ApocalypseBird_Gate	2	每回合全队获得 2 迅捷。若所有存活玩家都展开过异想体书页，全队额外获得 2 临时力量和敏捷。独行时也生效。	Start Tempo 2 Target=Team;Start Strength 2 Target=Team Condition=TeamBooks;Start Dexterity 2 Target=Team Condition=TeamBooks
 ApocalypseBird_Atk	1	每回合首个被你命中的敌人成为入侵者，获得 2 虚弱。之后本回合对它的每段伤害 +3。	Hit Intruder 2 Target=Foe Limit=1;DamageMod Delta 3 Condition=Focus
 # 宗教层
-Bloodytree_Wing	1	每段招架或闪避实际获得格挡后，对书页指定目标造成等于实际格挡一半的无视格挡伤害，至少 1 点。未指定时选择第一个可攻击的敌人。	Guarded GuardRetort 50 Target=Foe
-Bloodytree_Gaze	1	招架额外提供 3 格挡。无攻击意图的敌人受到的每段攻击伤害 +4，其他敌人受到的每段伤害 −2。	Defense Die 3 Condition=Guard;DamageMod Delta 4 Condition=EnemyIdle;DamageMod Delta -2 Condition=EnemyAttacks
+Bloodytree_Wing	1	普通牌、招架或闪避骰每次提供格挡时，对指定目标造成实际格挡一半的无视格挡伤害，向下取整，至少 1 点。未指定则攻击首个敌人。	Guarded GuardRetort 50 Target=Foe
+Bloodytree_Gaze	1	基础费用非零的普通牌与招架骰额外提供 3 格挡。对无攻击意图的敌人每段伤害 +4，其他敌人每段伤害 −2。	Defense Die 3 Condition=Guard;DamageMod Delta 4 Condition=EnemyIdle;DamageMod Delta -2 Condition=EnemyAttacks
 Bloodytree_Forcus	0	完全格挡敌人攻击时，反弹此次格挡掉的伤害。被打穿格挡时，你额外承受 4 无视格挡伤害。	Blocked Reflection 100 Target=Foe;Hurt Pain 4 Condition=Powered
 Clock_Time	1	全队在回合开始时获得 2 临时力量与 2 临时敏捷。你每打出第 7 张牌便立即开始结束回合。	Start Strength 2 Target=Team;Start Dexterity 2 Target=Team;Play EndTurn 1 Every=7
 Clock_Thirteen	1	每打出第 13 张牌，对所有敌人造成其最大生命 13% 的伤害，最多 35 点。	Play MaxDamage 13 Target=Foes Every=13
-Clock_Kill	1	立即及此后每两回合获得「沉默」和「加速」，用生命换取敌方迟缓或自身迅捷。	Apply Create 1100012;Apply Create 1100013;Start Create 1100012 Every=2;Start Create 1100013 Every=2
-BlueStar_martyrdom	1	立即及此后每两回合获得「殉教」。	Start Create 1100018 Every=2;Apply Create 1100018
-BlueStar_Atonement	1	若敌方有处于混乱或眩晕的敌人，回合开始时对它们分别造成 7 伤害，全体司书获得 2 临时力量。	Start Atonement 7
+Clock_Kill	1	立即及此后每两回合获得「沉默」和「加速」。前者用当前生命的 15% 换取全体敌人 5 束缚，后者用 10% 换取自身 5 迅捷。	Apply Create 1100012;Apply Create 1100013;Start Create 1100012 Every=2;Start Create 1100013 Every=2
+BlueStar_martyrdom	1	立即及此后每两回合获得「殉教」。打出后失去当前生命的 5%，本回合每段攻击打伤敌人时施加 6 混乱。	Start Create 1100018 Every=2;Apply Create 1100018
+BlueStar_Atonement	1	每回合开始时，对有虚弱、易伤、中毒、眩晕或混乱达到当前生命一半的敌人各造成 7 点无视格挡伤害。存在目标时全队获得 2 临时力量。每回合首次打伤敌人时施加 2 虚弱。	Start Atonement 7;Hit Weak 2 Target=Foe Limit=1
 BlueStar_Melody	1	立即和之后每三回合，这回合全队的攻击命中额外施加 4 混乱。	Apply StaggerEdge 4 Target=Team;Start StaggerEdge 4 Target=Team Every=3
-WhiteNight_Confess	2	展开时清除全队减益。之后每回合开始，为每位友方清除 12 混乱并提供 4 格挡。	Apply Clean 1 Target=Team;Start Steady 4 Target=Team
-WhiteNight_Bless	1	获得「洗礼」，此后每回合补发一张。持有「降临」后改为「圣洗」。	Apply Baptism 1;Start Baptism 1
-WhiteNight_Red	1	每回合多获得 1 能量。若已经应用「洗礼」，立即补发一张「圣洗」。	Start Energy 1;Apply Baptism 1 Condition=HasBaptism
+WhiteNight_Confess	2	展开时清除全队减益。之后每回合开始，为每位玩家清除 12 混乱并提供 4 格挡。	Apply Clean 1 Target=Team;Start Steady 4 Target=Team
+WhiteNight_Bless	1	立即并在每回合开始获得「洗礼」，为生命比例最低的玩家回复 6 生命并给予 2 临时敏捷。有「降临」后改为「圣洗」，回复 12 并给予 3 临时敏捷。	Apply Baptism 1;Start Baptism 1
+WhiteNight_Red	1	每回合开始额外获得 1 能量。若已展开「洗礼」，立即获得一张「圣洗」。此后「洗礼」改为「圣洗」。	Start Energy 1;Apply Baptism 1 Condition=HasBaptism
 WhiteNight_Guard	2	每回合获得 6 闪避。取得战斗胜利时，若仍存活，获得 10 金币。	Start Evade 6;Victory Gold 10
-WhiteNight_White	2	每回合全体司书获得 3 守护。你与白夜同化时，额外为全队提供 5 闪避。	Start Guard 3 Target=Team;Start Evade 5 Target=Team Condition=WhiteNight
-WhiteNight_Apostle	2	每回合给全队每段攻击 +2 伤害。累计打出 12 张「洗礼」或「圣洗」后，全队此后每回合再获得 3 临时力量。	Start AttackEdge 2 Target=Team;Play Awaken 1 Condition=BaptismCard Every=12 Limit=-1;Start Strength 3 Target=Team Condition=Awakened
+WhiteNight_White	2	每回合开始时，全队获得 3 守护。若你与白夜同化或生命不高于一半，全队额外获得 5 闪避。	Start Guard 3 Target=Team;Start Evade 5 Target=Team Condition=WhiteNight
+WhiteNight_Apostle	2	每回合开始，全队每段攻击伤害 +2。累计打出 6 张普通技能牌、「洗礼」或「圣洗」后，此后每回合开始全队再获得 3 临时力量。	Start AttackEdge 2 Target=Team;Play Awaken 1 Condition=BaptismCard Every=6 Limit=-1;Start Strength 3 Target=Team Condition=Awakened
 # 来宾
 Enemy_Fight	1	每回合开始获得 2 临时力量。	Start Strength 2
 Enemy_Gloom	0	每回合开始获得 4 临时敏捷并给自身 1 虚弱。	Start Dexterity 4;Start Weak 1

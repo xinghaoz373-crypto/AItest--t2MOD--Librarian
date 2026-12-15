@@ -39,7 +39,7 @@ public sealed class JudgementBook : AbnormalityBook
     }
 
     public override List<(string, string)> Localization => new CardLoc(
-        "审判", "#本场战斗中，你的攻击牌每段打穿敌人的格挡时，对其施加 {Sin} 层罪孽。");
+        "审判", "#本场战斗中，你的攻击牌每段打穿敌人的格挡时，对其施加 {Sin} 层罪孽。目标回合开始时若有至少 5 层，清空并造成其最大生命 20% 的无视格挡伤害，至少 12 点。");
 
     public override string CustomPortraitPath => PortraitAsset;
 
@@ -61,7 +61,7 @@ public sealed class BloodObsessionBook : AbnormalityBook
     }
 
     public override List<(string, string)> Localization => new CardLoc(
-        "血之渴望", "#本场战斗中，你的攻击牌每段打穿敌人的格挡时，对其施加 {Bleed} 层流血。你对敌人施加的流血和你受到的流血都翻倍。");
+        "血之渴望", "#本场战斗中，你的攻击牌每段打穿敌人的格挡时，对其施加 {Bleed} 层流血。你对敌人施加的流血和你受到的流血都翻倍，包含本页施加的流血。");
 
     public override string CustomPortraitPath => PortraitAsset;
 
