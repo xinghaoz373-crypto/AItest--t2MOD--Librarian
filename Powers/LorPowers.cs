@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
+using T2Mod.Cards;
 
 namespace T2Mod.Powers;
 
@@ -177,7 +178,7 @@ public sealed class SmokePower : T2Power
     );
 
     protected override string T2IconPath => "res://mod/eff_smoke.ctex";
-    private int SmokeRate => Owner.GetPower<KeyPageStatusPower>()?.SmokeRate ?? 0;
+    private int SmokeRate => PageRuntime.SmokeRate(Owner);
     internal override string LiveDetails => (SmokeRate > 0
         ? $"烟气缭绕 · 当前攻击伤害提高 {Math.Min(Amount * SmokeRate, 25)}%。"
         : $"当前受到的伤害提高 {Math.Min(Amount, MaxStacks) * 10}%。") +
@@ -276,7 +277,7 @@ public sealed class ChargePower : T2Power
     );
 
     protected override string T2IconPath => "res://mod/eff_charge.ctex";
-    private int Capacity => Owner.GetPower<KeyPageStatusPower>()?.ChargeCapacity ?? MaxStacks;
+    private int Capacity => PageRuntime.ChargeCapacity(Owner) ?? MaxStacks;
     internal override string LiveDetails => $"当前 {Amount}/{Capacity} 充能。";
 
     public override async Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power,

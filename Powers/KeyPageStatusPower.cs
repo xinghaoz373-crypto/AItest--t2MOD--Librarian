@@ -337,7 +337,8 @@ public sealed class KeyPageStatusPower : PageStatusPower
         }
         else if (power is PageEmotionPower && amount > 0)
         {
-            int levels = power.Amount / 4 - Math.Max(0, power.Amount - (int)amount) / 4;
+            int levels = PageRuntime.LevelAt(power.Amount) -
+                PageRuntime.LevelAt(Math.Max(0, power.Amount - (int)amount));
             for (int i = 0; i < levels; i++) await Dispatch(ctx, KeyTrigger.Emotion);
         }
         else if (power is StaggerPower)

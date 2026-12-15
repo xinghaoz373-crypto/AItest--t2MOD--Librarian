@@ -111,7 +111,7 @@ internal static class PageCombat
     }
 
     internal static int EmotionLevel(Creature creature) =>
-        Math.Min(5, creature.GetPowerAmount<PageEmotionPower>() / 4);
+        PageRuntime.LevelAt(creature.GetPowerAmount<PageEmotionPower>());
 
     internal static bool IsStaggered(Creature creature)
         => LibraryPageTools.IsStunned(creature) ||
@@ -119,7 +119,7 @@ internal static class PageCombat
 
     internal static int Speed(Creature creature) =>
         3 + creature.GetPowerAmount<PageTempoPower>() - creature.GetPowerAmount<IndexBindPower>() +
-        (creature.GetPower<KeyPageStatusPower>()?.BonusSpeed ?? 0);
+        PageRuntime.BonusSpeed(creature);
 
     internal static int KindBonus(Creature creature, PageDieKind kind) => kind switch
     {
@@ -134,6 +134,8 @@ internal static class PageCombat
     internal static async Task GainEmotion(PlayerChoiceContext choice, CardModel card, int amount = 1)
     {
         var owner = card.Owner.Creature;
+        // 装有情感等级时以实际攻防结果为准，不叠加司书本体原有的出牌奖励。
+        if (owner.Powers.OfType<IEmotionLevel>().Any()) return;
         int added = Math.Min(amount, 20 - owner.GetPowerAmount<PageEmotionPower>());
         if (added > 0 && owner.IsAlive && !CombatManager.Instance.IsOverOrEnding)
             await PowerCmd.Apply<PageEmotionPower>(choice, owner, added, owner, card, silent: true);
@@ -551,7 +553,10 @@ internal static class PageCombat
                 await CreatureCmd.GainBlock(recipient, amount, ValueProp.Unpowered, null, fast: true);
                 break;
             case PageAction.Emotion:
-                await GainEmotion(state, amount);
+                // 牌面明写的收集效果独立于出牌奖励。
+                if (state.Self.Powers.OfType<IEmotionLevel>().FirstOrDefault() is { } floor)
+                    await floor.GainBonus(state.Choice, state.Card, amount);
+                else await GainEmotion(state, amount);
                 break;
             case PageAction.Heal:
                 await CreatureCmd.Heal(recipient, amount);
@@ -637,7 +642,7 @@ internal static class PageCombat
             case PageAction.LiberateBlade:
                 if (!recipient.HasPower<BladeLiberationPower>())
                 {
-                    await PowerCmd.Remove<IndexLockedPower>(recipient);
+                    await PageRuntime.UnlockBlade(recipient);
                     await Apply<BladeLiberationPower>(state, recipient, 1);
                 }
                 break;
@@ -708,7 +713,7 @@ internal static class PageCombat
 
     private static async Task Create(PagePlay state, int id, bool free)
     {
-        var model = LorPageRegistry.Find(id);
+        var model = PageRuntime.FindCombatPage(id);
         int copyLimit = model.Has(PageSetting.Fabric) ? 3 : id == 512006 ? 1 : int.MaxValue;
         if (state.Player.PlayerCombatState?.AllCards.Count(c => c.Id == model.Id) >= copyLimit)
             return;

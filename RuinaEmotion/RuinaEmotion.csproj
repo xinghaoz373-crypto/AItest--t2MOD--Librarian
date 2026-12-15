@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Game.props" />
+  <ItemGroup>
+    <ProjectReference Include="../Shared/RuinaPages.csproj" />
+    <Compile Include="../Reception/*.cs;../Cards/Generated/ReceptionCatalog.Generated.cs" />
+  </ItemGroup>
+</Project>

@@ -5,7 +5,7 @@
 `LICENSE` 里的 MIT 协议**只覆盖本仓库的 C# 源代码**（`*.cs`、`.csproj`、`tools/` 下的
 Python 脚本，以及各类文档）。
 
-**它不覆盖 `assets/` 与 `T2Mod.pck` 中的美术素材** —— 那些素材的版权属于各自的原始
+**它不覆盖 `assets/`、`T2Mod.pck` 与 `RuinaEmotion.pck` 中的美术素材** —— 那些素材的版权属于各自的原始
 权利人，本项目只是以粉丝作品的形式引用，无权转授。详见下节。
 
 ## 美术素材来源
@@ -40,5 +40,4 @@ Project Moon 的商标，相关素材版权归各自权利人所有。
 
 ## 构建产物
 
-`T2Mod.pck` 是构建产物，**不进版本库**，仅在 GitHub Releases 中提供下载。它由
-`tools/build_ctex_pck.py` 从上述素材打包而成。
+`T2Mod.pck` 与 `RuinaEmotion.pck` 是本地构建产物，不进版本库。后者使用前者中与楼层书页相关的纹理。两者所含素材的权利归属相同。

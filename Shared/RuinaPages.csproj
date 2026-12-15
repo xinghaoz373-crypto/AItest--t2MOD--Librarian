@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Game.props" />
+  <PropertyGroup>
+    <PageRoot>../</PageRoot>
+  </PropertyGroup>
+  <Import Project="Pages.props" />
+  <ItemGroup>
+    <Compile Include="@(PageSources)" />
+    <InternalsVisibleTo Include="T2Mod" />
+    <InternalsVisibleTo Include="RuinaEmotion" />
+  </ItemGroup>
+</Project>

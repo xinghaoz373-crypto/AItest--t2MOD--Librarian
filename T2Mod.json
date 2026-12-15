@@ -2,11 +2,19 @@
   "id": "T2Mod",
   "name": "废墟图书馆 · 司书",
   "author": "xinghaoz373-crypto",
-  "description": "司书的流血、食指与自定义流派。战斗中选择十个接待楼层，随情感借阅异想体书页与 E.G.O。自定义可选 172 张核心书页，自由组合 174 项可转移被动。",
-  "version": "v1.4.0",
+  "description": "司书的流血、食指与自定义流派。自定义可选 172 张核心书页，自由组合 174 项可转移被动。全角色情感选页可另行启用「情感等级」模组。",
+  "version": "v1.5.0",
   "min_game_version": "0.115.0",
   "has_pck": true,
   "has_dll": true,
-  "dependencies": [{ "id": "BaseLib", "min_version": "3.3.5" }],
-  "affects_gameplay": true
+  "dependencies": [
+    {
+      "id": "BaseLib",
+      "min_version": "3.3.5"
+    }
+  ],
+  "affects_gameplay": true,
+  "extra_dlls": [
+    "RuinaPages.dll"
+  ]
 }

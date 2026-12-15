@@ -17,3 +17,4 @@ assets/ruina_library/
 # .pck 是构建产物（由 assets/ + 上述卡面打包而成），同样不入库。
 # ⚠️ 文件本身仍留在磁盘上，deploy 照常工作；要让 git 重新跟踪用 `git add -f T2Mod.pck`。
 T2Mod.pck
+RuinaEmotion.pck

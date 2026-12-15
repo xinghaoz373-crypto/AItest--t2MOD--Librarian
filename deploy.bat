@@ -25,6 +25,7 @@ if %errorlevel% neq 0 (
 )
 
 if not exist "%MODDIR%" mkdir "%MODDIR%"
+copy /Y "bin\Debug\net9.0\RuinaPages.dll" "%MODDIR%\" >nul
 copy /Y "bin\Debug\net9.0\T2Mod.dll"  "%MODDIR%\" >nul
 copy /Y "bin\Debug\net9.0\T2Mod.json" "%MODDIR%\" >nul
 copy /Y "T2Mod.pck"                   "%MODDIR%\" >nul

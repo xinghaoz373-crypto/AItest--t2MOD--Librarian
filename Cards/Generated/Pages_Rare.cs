@@ -1119,18 +1119,6 @@ public sealed class Page607007 : LorPage
         [new(PageTiming.End, PageAction.Followup, 2, Recipient: PageRecipient.Enemy)]) { }
 }
 
-public sealed class Page607008 : LorPage
-{
-    public Page607008() : base(607008, 2, CardType.Power, CardRarity.Rare, TargetType.Self,
-        "E.G.O展现", "res://mod/page_607008_card.ctex", "殷红迷雾", ["光芒", "混乱"],
-        PageStyle.Normal, PageSetting.NeutralFrame | PageSetting.Exhaust,
-        [
-            new(PageDieKind.Guard, 8, 3, false, 8, 15, []),
-            new(PageDieKind.Evade, 6, 2, false, 8, 15, []),
-        ],
-        [new(PageTiming.Use, PageAction.Energy, 1), new(PageTiming.Use, PageAction.RedMist, 4)]) { }
-}
-
 public sealed class Page607201 : LorPage
 {
     public Page607201() : base(607201, 3, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy,

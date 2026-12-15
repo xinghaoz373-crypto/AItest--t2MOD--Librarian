@@ -24,13 +24,13 @@ public sealed class Abnormality_Bigbird_EyeStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Bigbird_Lamp : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合第一次打穿敌人格挡时，对它施加 4 集火，并让你获得 4 守护。";
+    internal const string EffectText = "每回合第一次打穿敌人格挡时，对它施加 3 集火，并让你获得 3 守护。";
 
     public Abnormality_Bigbird_Lamp() : base("Bigbird_Lamp", "永燃灯", 1,
         "library_abno_bigbird_lamp", "哲学层", "觉醒", 1,
         EffectText, typeof(Abnormality_Bigbird_LampStatus),
         [
-            new(BookMoment.Hit, BookEffect.Lantern, 4, Target: BookTarget.Foe, Limit: 1),
+            new(BookMoment.Hit, BookEffect.Lantern, 3, Target: BookTarget.Foe, Limit: 1),
         ]) { }
 }
 
@@ -42,13 +42,13 @@ public sealed class Abnormality_Bigbird_LampStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Bigbird_Save : LibraryAbnormalityBook
 {
-    internal const string EffectText = "群攻交锋时，若你的速度低于该敌人，每段对它拼点 +4。打穿生命不高于 25% 的敌人的格挡时，作废其行动。";
+    internal const string EffectText = "群攻交锋时，若你的速度低于该敌人，每段对它拼点 +3。打穿生命不高于 25% 的敌人的格挡时，作废其行动。";
 
     public Abnormality_Bigbird_Save() : base("Bigbird_Save", "救赎", 1,
         "library_abno_bigbird_save", "哲学层", "觉醒", 2,
         EffectText, typeof(Abnormality_Bigbird_SaveStatus),
         [
-            new(BookMoment.ClashScore, BookEffect.Die, 4, Condition: BookCondition.Slower),
+            new(BookMoment.ClashScore, BookEffect.Die, 3, Condition: BookCondition.Slower),
             new(BookMoment.Hit, BookEffect.Stun, 1, Target: BookTarget.Foe, Condition: BookCondition.EnemyLow, Threshold: 25),
         ]) { }
 }
@@ -61,13 +61,13 @@ public sealed class Abnormality_Bigbird_SaveStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_SmallBird_Punishment : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合第一次被打穿格挡后，下一回合的每段攻击额外造成 4 伤害。";
+    internal const string EffectText = "每回合第一次被打穿格挡后，下一回合的每段攻击额外造成 3 伤害。";
 
     public Abnormality_SmallBird_Punishment() : base("SmallBird_Punishment", "惩戒", 1,
         "library_abno_smallbird_punishment", "哲学层", "崩坏", 2,
         EffectText, typeof(Abnormality_SmallBird_PunishmentStatus),
         [
-            new(BookMoment.Hurt, BookEffect.AttackEdge, 4, Limit: 1, Delay: 1),
+            new(BookMoment.Hurt, BookEffect.AttackEdge, 3, Limit: 1, Delay: 1),
         ]) { }
 }
 
@@ -99,13 +99,13 @@ public sealed class Abnormality_SmallBird_BeakStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Smallbird_Fly : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每段闪避额外提供 4 格挡。每段闪避实际获得格挡后，本回合每段攻击额外造成 2 伤害，可叠加。";
+    internal const string EffectText = "每段闪避额外提供 3 格挡。每段闪避实际获得格挡后，本回合每段攻击额外造成 2 伤害，可叠加。";
 
     public Abnormality_Smallbird_Fly() : base("Smallbird_Fly", "小翅儿扑扑", 1,
         "library_abno_smallbird_fly", "哲学层", "觉醒", 1,
         EffectText, typeof(Abnormality_Smallbird_FlyStatus),
         [
-            new(BookMoment.Defense, BookEffect.Die, 4, Condition: BookCondition.Evade),
+            new(BookMoment.Defense, BookEffect.Die, 3, Condition: BookCondition.Evade),
             new(BookMoment.Guarded, BookEffect.AttackEdge, 2, Condition: BookCondition.Evade),
         ]) { }
 }
@@ -138,13 +138,13 @@ public sealed class Abnormality_LongBird_SinStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_LongBird_Scale : LibraryAbnormalityBook
 {
-    internal const string EffectText = "单体攻击命中生命最高的敌人时，为生命最低的司书回复 6。每回合最多三次。";
+    internal const string EffectText = "单体攻击命中生命最高的敌人时，为生命最低的司书回复 4。每回合最多三次。";
 
     public Abnormality_LongBird_Scale() : base("LongBird_Scale", "歪斜的天秤", 1,
         "library_abno_longbird_scale", "哲学层", "觉醒", 2,
         EffectText, typeof(Abnormality_LongBird_ScaleStatus),
         [
-            new(BookMoment.Hit, BookEffect.Heal, 6, Target: BookTarget.WeakAlly, Condition: BookCondition.SingleHighest, Limit: 3),
+            new(BookMoment.Hit, BookEffect.Heal, 4, Target: BookTarget.WeakAlly, Condition: BookCondition.SingleHighest, Limit: 3),
         ]) { }
 }
 
@@ -174,15 +174,15 @@ public sealed class Abnormality_ApocalypseBird_LongArmStatus : LibraryBookBadgeP
 
 public sealed class Abnormality_ApocalypseBird_BigEye : LibraryAbnormalityBook
 {
-    internal const string EffectText = "回合开始给所有敌人 1 集火。你的群攻交锋每段拼点 +3，每段打穿格挡后回复 3 点生命。敌人的每段攻击对你额外造成 2 伤害。";
+    internal const string EffectText = "回合开始给所有敌人 1 集火。你的群攻交锋每段拼点 +2，每段打穿格挡后回复 2 点生命。敌人的每段攻击对你额外造成 2 伤害。";
 
     public Abnormality_ApocalypseBird_BigEye() : base("ApocalypseBird_BigEye", "巨目", 1,
         "library_abno_apocalypsebird_bigeye", "哲学层", "崩坏", 1,
         EffectText, typeof(Abnormality_ApocalypseBird_BigEyeStatus),
         [
             new(BookMoment.Start, BookEffect.Mark, 1, Target: BookTarget.Foes),
-            new(BookMoment.ClashScore, BookEffect.Die, 3),
-            new(BookMoment.Hit, BookEffect.Heal, 3),
+            new(BookMoment.ClashScore, BookEffect.Die, 2),
+            new(BookMoment.Hit, BookEffect.Heal, 2),
             new(BookMoment.HurtMod, BookEffect.Delta, 2, Condition: BookCondition.Powered),
         ]) { }
 }
@@ -254,14 +254,14 @@ public sealed class Abnormality_ApocalypseBird_GateStatus : LibraryBookBadgePowe
 
 public sealed class Abnormality_ApocalypseBird_Atk : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合首个被你命中的敌人成为入侵者，获得 2 虚弱。之后本回合对它的每段伤害 +4。";
+    internal const string EffectText = "每回合首个被你命中的敌人成为入侵者，获得 2 虚弱。之后本回合对它的每段伤害 +3。";
 
     public Abnormality_ApocalypseBird_Atk() : base("ApocalypseBird_Atk", "和平", 1,
         "library_abno_apocalypsebird_atk", "哲学层", "觉醒", 3,
         EffectText, typeof(Abnormality_ApocalypseBird_AtkStatus),
         [
             new(BookMoment.Hit, BookEffect.Intruder, 2, Target: BookTarget.Foe, Limit: 1),
-            new(BookMoment.DamageMod, BookEffect.Delta, 4, Condition: BookCondition.Focus),
+            new(BookMoment.DamageMod, BookEffect.Delta, 3, Condition: BookCondition.Focus),
         ]) { }
 }
 
@@ -327,14 +327,14 @@ public sealed class Abnormality_Scarecrow_RakeStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_LumberJack_Cut : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合抽完起手牌时，若至少有 3 能量，获得 3 临时力量和 6 格挡。";
+    internal const string EffectText = "每回合抽完起手牌时，若至少有 3 能量，获得 2 临时力量和 5 格挡。";
 
     public Abnormality_LumberJack_Cut() : base("LumberJack_Cut", "温暖的心", 1,
         "library_abno_lumberjack_cut", "社会科学层", "崩坏", 2,
         EffectText, typeof(Abnormality_LumberJack_CutStatus),
         [
-            new(BookMoment.Start, BookEffect.Strength, 3, Condition: BookCondition.Energy, Threshold: 3),
-            new(BookMoment.Start, BookEffect.Block, 6, Condition: BookCondition.Energy, Threshold: 3),
+            new(BookMoment.Start, BookEffect.Strength, 2, Condition: BookCondition.Energy, Threshold: 3),
+            new(BookMoment.Start, BookEffect.Block, 5, Condition: BookCondition.Energy, Threshold: 3),
         ]) { }
 }
 
@@ -365,13 +365,13 @@ public sealed class Abnormality_LumberJack_HeartStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_LumberJack_Tree : LibraryAbnormalityBook
 {
-    internal const string EffectText = "若敌人的单段意图伤害超过你当前能量的三倍，对其每段攻击伤害 +5。";
+    internal const string EffectText = "若敌人的单段意图伤害超过你当前能量的三倍，对其每段攻击伤害 +4。";
 
     public Abnormality_LumberJack_Tree() : base("LumberJack_Tree", "伐木", 1,
         "library_abno_lumberjack_tree", "社会科学层", "崩坏", 1,
         EffectText, typeof(Abnormality_LumberJack_TreeStatus),
         [
-            new(BookMoment.DamageMod, BookEffect.Delta, 5, Condition: BookCondition.RicherFoe),
+            new(BookMoment.DamageMod, BookEffect.Delta, 4, Condition: BookCondition.RicherFoe),
         ]) { }
 }
 
@@ -401,14 +401,14 @@ public sealed class Abnormality_House_LionAtkStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_House_BigHouse : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合把敌人排成一列。按顺序逐个打穿格挡便可获得每段 +5 伤害，打到末尾后重新从第一名开始。";
+    internal const string EffectText = "每回合把敌人排成一列。按顺序逐个打穿格挡便可获得每段 +4 伤害，打到末尾后重新从第一名开始。";
 
     public Abnormality_House_BigHouse() : base("House_BigHouse", "家", 1,
         "library_abno_house_bighouse", "社会科学层", "觉醒", 2,
         EffectText, typeof(Abnormality_House_BigHouseStatus),
         [
             new(BookMoment.Start, BookEffect.Route, 1),
-            new(BookMoment.DamageMod, BookEffect.Delta, 5, Condition: BookCondition.Route),
+            new(BookMoment.DamageMod, BookEffect.Delta, 4, Condition: BookCondition.Route),
             new(BookMoment.Hit, BookEffect.FollowRoute, 1, Target: BookTarget.Foe),
         ]) { }
 }
@@ -421,13 +421,13 @@ public sealed class Abnormality_House_BigHouseStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_House_Home : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合你或友方第一次完全格挡一次攻击时，持有者获得 4 临时力量及一张牌。";
+    internal const string EffectText = "每回合你或友方第一次完全格挡一次攻击时，持有者获得 3 临时力量及一张牌。";
 
     public Abnormality_House_Home() : base("House_Home", "同行之路", 1,
         "library_abno_house_home", "社会科学层", "觉醒", 2,
         EffectText, typeof(Abnormality_House_HomeStatus),
         [
-            new(BookMoment.BlockParty, BookEffect.Strength, 4, Limit: 1),
+            new(BookMoment.BlockParty, BookEffect.Strength, 3, Limit: 1),
             new(BookMoment.BlockParty, BookEffect.Draw, 1, Limit: 1),
         ]) { }
 }
@@ -440,14 +440,14 @@ public sealed class Abnormality_House_HomeStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Ozma_Boom : LibraryAbnormalityBook
 {
-    internal const string EffectText = "攻击每段伤害 +9，普通技能额外提供 5 格挡。你的攻击与技能费用提高 1。";
+    internal const string EffectText = "攻击每段伤害 +7，普通技能额外提供 4 格挡。你的攻击与技能费用提高 1。";
 
     public Abnormality_Ozma_Boom() : base("Ozma_Boom", "旧日之力", 2,
         "library_abno_ozma_boom", "社会科学层", "崩坏", 2,
         EffectText, typeof(Abnormality_Ozma_BoomStatus),
         [
-            new(BookMoment.DamageMod, BookEffect.Delta, 9),
-            new(BookMoment.BlockMod, BookEffect.Delta, 5),
+            new(BookMoment.DamageMod, BookEffect.Delta, 7),
+            new(BookMoment.BlockMod, BookEffect.Delta, 4),
             new(BookMoment.Cost, BookEffect.Delta, 1, Condition: BookCondition.AttackOrSkill),
         ]) { }
 }
@@ -663,14 +663,14 @@ public sealed class Abnormality_Enemy_Liu1addFireStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Redhood_Hunt : LibraryAbnormalityBook
 {
-    internal const string EffectText = "标记你最先命中的敌人为猎物。此后对猎物的每段攻击额外造成 6 伤害，目标死亡后可重新标记。";
+    internal const string EffectText = "标记你最先命中的敌人为猎物。此后对猎物的每段攻击额外造成 4 伤害，目标死亡后可重新标记。";
 
     public Abnormality_Redhood_Hunt() : base("Redhood_Hunt", "猎物", 1,
         "library_abno_redhood_hunt", "语言层", "觉醒", 1,
         EffectText, typeof(Abnormality_Redhood_HuntStatus),
         [
             new(BookMoment.Hit, BookEffect.Focus, 1, Target: BookTarget.Foe),
-            new(BookMoment.DamageMod, BookEffect.Delta, 6, Condition: BookCondition.Focus),
+            new(BookMoment.DamageMod, BookEffect.Delta, 4, Condition: BookCondition.Focus),
         ]) { }
 }
 
@@ -719,14 +719,14 @@ public sealed class Abnormality_Redhood_RedScarStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_BigBadWolf_Eat : LibraryAbnormalityBook
 {
-    internal const string EffectText = "正常攻击的最后一骰获得 4 威力。若该骰命中，回复 6 生命。";
+    internal const string EffectText = "正常攻击的最后一骰获得 3 威力。若该骰命中，回复 4 生命。";
 
     public Abnormality_BigBadWolf_Eat() : base("BigBadWolf_Eat", "掠食本能", 1,
         "library_abno_bigbadwolf_eat", "语言层", "觉醒", 2,
         EffectText, typeof(Abnormality_BigBadWolf_EatStatus),
         [
-            new(BookMoment.Offense, BookEffect.Die, 4, Condition: BookCondition.LastDie),
-            new(BookMoment.Hit, BookEffect.Heal, 6, Condition: BookCondition.LastDie),
+            new(BookMoment.Offense, BookEffect.Die, 3, Condition: BookCondition.LastDie),
+            new(BookMoment.Hit, BookEffect.Heal, 4, Condition: BookCondition.LastDie),
         ]) { }
 }
 
@@ -756,13 +756,13 @@ public sealed class Abnormality_BigBadWolf_ClawStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_BigBadWolf_Change : LibraryAbnormalityBook
 {
-    internal const string EffectText = "此后蓄存的每颗反击骰威力 +5。防御反击触发、或进攻反击打穿格挡时，使攻击者下回合获得 2 层易损。每回合最多三次。";
+    internal const string EffectText = "此后蓄存的每颗反击骰威力 +4。防御反击触发、或进攻反击打穿格挡时，使攻击者下回合获得 2 层易损。每回合最多三次。";
 
     public Abnormality_BigBadWolf_Change() : base("BigBadWolf_Change", "狼的角色", 1,
         "library_abno_bigbadwolf_change", "语言层", "觉醒", 1,
         EffectText, typeof(Abnormality_BigBadWolf_ChangeStatus),
         [
-            new(BookMoment.CounterPower, BookEffect.Die, 5),
+            new(BookMoment.CounterPower, BookEffect.Die, 4),
             new(BookMoment.CounterConnected, BookEffect.Fragile, 2, Target: BookTarget.Foe, Delay: 1, Limit: 3),
         ]) { }
 }
@@ -775,13 +775,13 @@ public sealed class Abnormality_BigBadWolf_ChangeStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Mountain_Eat : LibraryAbnormalityBook
 {
-    internal const string EffectText = "击杀回复 20% 生命，至多 20 点。每次击杀还使你以后的回合获得额外 1 临时力量，至多 4 层。";
+    internal const string EffectText = "击杀回复 15% 生命，至多 15 点。每次击杀还使你以后的回合获得额外 1 临时力量，至多 4 层。";
 
     public Abnormality_Mountain_Eat() : base("Mountain_Eat", "死尸吸收", 2,
         "library_abno_mountain_eat", "语言层", "觉醒", 2,
         EffectText, typeof(Abnormality_Mountain_EatStatus),
         [
-            new(BookMoment.Kill, BookEffect.Corpse, 20),
+            new(BookMoment.Kill, BookEffect.Corpse, 15),
             new(BookMoment.Start, BookEffect.CorpseStrength, 4),
         ]) { }
 }
@@ -794,13 +794,13 @@ public sealed class Abnormality_Mountain_EatStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Mountain_Shout : LibraryAbnormalityBook
 {
-    internal const string EffectText = "半血以下每回合前两次被打穿格挡，对所有敌人施加 8 混乱和 2 易损。";
+    internal const string EffectText = "半血以下每回合前两次被打穿格挡，对所有敌人施加 6 混乱和 2 易损。";
 
     public Abnormality_Mountain_Shout() : base("Mountain_Shout", "尸体在笑", 1,
         "library_abno_mountain_shout", "语言层", "崩坏", 2,
         EffectText, typeof(Abnormality_Mountain_ShoutStatus),
         [
-            new(BookMoment.Hurt, BookEffect.Stagger, 8, Target: BookTarget.Foes, Condition: BookCondition.LowHp, Threshold: 50, Limit: 2),
+            new(BookMoment.Hurt, BookEffect.Stagger, 6, Target: BookTarget.Foes, Condition: BookCondition.LowHp, Threshold: 50, Limit: 2),
             new(BookMoment.Hurt, BookEffect.Fragile, 2, Target: BookTarget.Foes, Condition: BookCondition.LowHp, Threshold: 50, Limit: 2, Delay: 1),
         ]) { }
 }
@@ -852,14 +852,14 @@ public sealed class Abnormality_Nosferatu_BloodHopeStatus : LibraryBookBadgePowe
 
 public sealed class Abnormality_Nosferatu_Wine : LibraryAbnormalityBook
 {
-    internal const string EffectText = "击杀仍有流血的敌人时，全体司书各回复 10 生命，你下回合还获得 3 能量。";
+    internal const string EffectText = "击杀仍有流血的敌人时，全体司书各回复 8 生命，你下回合还获得 2 能量。";
 
     public Abnormality_Nosferatu_Wine() : base("Nosferatu_Wine", "红酒", 1,
         "library_abno_nosferatu_wine", "语言层", "觉醒", 2,
         EffectText, typeof(Abnormality_Nosferatu_WineStatus),
         [
-            new(BookMoment.Kill, BookEffect.Heal, 10, Target: BookTarget.Team, Condition: BookCondition.Bleeding),
-            new(BookMoment.Kill, BookEffect.Energy, 3, Condition: BookCondition.Bleeding, Delay: 1),
+            new(BookMoment.Kill, BookEffect.Heal, 8, Target: BookTarget.Team, Condition: BookCondition.Bleeding),
+            new(BookMoment.Kill, BookEffect.Energy, 2, Condition: BookCondition.Bleeding, Delay: 1),
         ]) { }
 }
 
@@ -871,14 +871,14 @@ public sealed class Abnormality_Nosferatu_WineStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Nosferatu_Vampire : LibraryAbnormalityBook
 {
-    internal const string EffectText = "单体攻击命中流血敌人时每段伤害 +4，并回复 3 生命。";
+    internal const string EffectText = "单体攻击命中流血敌人时每段伤害 +3，并回复 2 生命。";
 
     public Abnormality_Nosferatu_Vampire() : base("Nosferatu_Vampire", "吸血", 1,
         "library_abno_nosferatu_vampire", "语言层", "觉醒", 1,
         EffectText, typeof(Abnormality_Nosferatu_VampireStatus),
         [
-            new(BookMoment.DamageMod, BookEffect.Delta, 4, Condition: BookCondition.SingleBleeding),
-            new(BookMoment.Hit, BookEffect.Heal, 3, Condition: BookCondition.SingleBleeding),
+            new(BookMoment.DamageMod, BookEffect.Delta, 3, Condition: BookCondition.SingleBleeding),
+            new(BookMoment.Hit, BookEffect.Heal, 2, Condition: BookCondition.SingleBleeding),
         ]) { }
 }
 
@@ -908,13 +908,13 @@ public sealed class Abnormality_NothingThere_GoodbyeStatus : LibraryBookBadgePow
 
 public sealed class Abnormality_NothingThere_Hello : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合第一段打穿格挡的攻击，回复等同于实际伤害的生命。";
+    internal const string EffectText = "每回合第一段打穿格挡的攻击，回复实际伤害 75% 的生命，向下取整。";
 
     public Abnormality_NothingThere_Hello() : base("NothingThere_Hello", "哈啰？", 2,
         "library_abno_nothingthere_hello", "语言层", "觉醒", 3,
         EffectText, typeof(Abnormality_NothingThere_HelloStatus),
         [
-            new(BookMoment.Hit, BookEffect.LifeSteal, 100, Limit: 1),
+            new(BookMoment.Hit, BookEffect.LifeSteal, 75, Limit: 1),
         ]) { }
 }
 
@@ -926,7 +926,7 @@ public sealed class Abnormality_NothingThere_HelloStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_NothingThere_Skin : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每次受到敌方攻击伤害降低 4。回合开始时清除混乱并获得 8 格挡。";
+    internal const string EffectText = "每次受到敌方攻击伤害降低 3。回合开始时清除混乱并获得 6 格挡。";
 
     public Abnormality_NothingThere_Skin() : base("NothingThere_Skin", "躯壳", 2,
         "library_abno_nothingthere_skin", "语言层", "觉醒", 3,
@@ -934,7 +934,7 @@ public sealed class Abnormality_NothingThere_Skin : LibraryAbnormalityBook
         [
             new(BookMoment.HurtMod, BookEffect.Delta, -4, Condition: BookCondition.Powered),
             new(BookMoment.Start, BookEffect.RecoverStagger, 999),
-            new(BookMoment.Start, BookEffect.Block, 8),
+            new(BookMoment.Start, BookEffect.Block, 6),
         ]) { }
 }
 
@@ -966,14 +966,14 @@ public sealed class Abnormality_ShyLookToday_FaceStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_ShyLookToday_Shy : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每段招架额外提供 3 格挡。每段招架实际获得格挡时，对书页指定的敌人造成 4 点无视格挡伤害。未指定时选择第一个可攻击的敌人。";
+    internal const string EffectText = "每段招架额外提供 2 格挡。每段招架实际获得格挡时，对书页指定的敌人造成 3 点无视格挡伤害。未指定时选择第一个可攻击的敌人。";
 
     public Abnormality_ShyLookToday_Shy() : base("ShyLookToday_Shy", "害羞", 1,
         "library_abno_shylooktoday_shy", "文学层", "觉醒", 1,
         EffectText, typeof(Abnormality_ShyLookToday_ShyStatus),
         [
-            new(BookMoment.Defense, BookEffect.Die, 3, Condition: BookCondition.Guard),
-            new(BookMoment.Guarded, BookEffect.Damage, 4, Target: BookTarget.Foe, Condition: BookCondition.Guard),
+            new(BookMoment.Defense, BookEffect.Die, 2, Condition: BookCondition.Guard),
+            new(BookMoment.Guarded, BookEffect.Damage, 3, Target: BookTarget.Foe, Condition: BookCondition.Guard),
         ]) { }
 }
 
@@ -1003,14 +1003,14 @@ public sealed class Abnormality_ShyLookToday_NormalfaceStatus : LibraryBookBadge
 
 public sealed class Abnormality_RedShoes_Kirakira : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合随机魅惑一名敌人，使其受到 2 集火。对它的攻击每段 +5，但它命中你时也额外造成 3 伤害。";
+    internal const string EffectText = "每回合随机魅惑一名敌人，使其受到 2 集火。对它的攻击每段 +4，但它命中你时也额外造成 3 伤害。";
 
     public Abnormality_RedShoes_Kirakira() : base("RedShoes_Kirakira", "闪亮", 1,
         "library_abno_redshoes_kirakira", "文学层", "崩坏", 1,
         EffectText, typeof(Abnormality_RedShoes_KirakiraStatus),
         [
             new(BookMoment.Start, BookEffect.Charm, 2, Target: BookTarget.RandomFoe),
-            new(BookMoment.DamageMod, BookEffect.Delta, 5, Condition: BookCondition.Focus),
+            new(BookMoment.DamageMod, BookEffect.Delta, 4, Condition: BookCondition.Focus),
             new(BookMoment.HurtMod, BookEffect.Delta, 3, Condition: BookCondition.Focus),
         ]) { }
 }
@@ -1023,13 +1023,13 @@ public sealed class Abnormality_RedShoes_KirakiraStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_RedShoes_Cut : LibraryAbnormalityBook
 {
-    internal const string EffectText = "斩击每段伤害 +5。单体斩击若没有打穿格挡，自己承受 3 混乱。";
+    internal const string EffectText = "斩击每段伤害 +4。单体斩击若没有打穿格挡，自己承受 3 混乱。";
 
     public Abnormality_RedShoes_Cut() : base("RedShoes_Cut", "利斧", 1,
         "library_abno_redshoes_cut", "文学层", "崩坏", 1,
         EffectText, typeof(Abnormality_RedShoes_CutStatus),
         [
-            new(BookMoment.DamageMod, BookEffect.Delta, 5, Condition: BookCondition.Slash),
+            new(BookMoment.DamageMod, BookEffect.Delta, 4, Condition: BookCondition.Slash),
             new(BookMoment.Miss, BookEffect.Stagger, 3, Condition: BookCondition.SingleSlash),
         ]) { }
 }
@@ -1060,13 +1060,13 @@ public sealed class Abnormality_SpiderBud_CocoonStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_SpiderBud_BabyAtk : LibraryAbnormalityBook
 {
-    internal const string EffectText = "单体攻击命中混乱或眩晕的敌人时，全体司书回复 4 生命。每回合最多两次。";
+    internal const string EffectText = "单体攻击命中混乱或眩晕的敌人时，全体司书回复 3 生命。每回合最多两次。";
 
     public Abnormality_SpiderBud_BabyAtk() : base("SpiderBud_BabyAtk", "进食", 1,
         "library_abno_spiderbud_babyatk", "文学层", "觉醒", 2,
         EffectText, typeof(Abnormality_SpiderBud_BabyAtkStatus),
         [
-            new(BookMoment.Hit, BookEffect.Heal, 4, Target: BookTarget.Team, Condition: BookCondition.SingleStaggered, Limit: 2),
+            new(BookMoment.Hit, BookEffect.Heal, 3, Target: BookTarget.Team, Condition: BookCondition.SingleStaggered, Limit: 2),
         ]) { }
 }
 
@@ -1191,14 +1191,14 @@ public sealed class Abnormality_BlackSwan_UmbrellaStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_BlackSwan_Family : LibraryAbnormalityBook
 {
-    internal const string EffectText = "从打出起获得 7 守护。以后每回合获得的守护比上一幕少 1，直至用完。";
+    internal const string EffectText = "从展开起获得 5 守护。以后每回合获得的守护比上一幕少 1，直至用完。";
 
     public Abnormality_BlackSwan_Family() : base("BlackSwan_Family", "亲爱的家人", 2,
         "library_abno_blackswan_family", "文学层", "觉醒", 3,
         EffectText, typeof(Abnormality_BlackSwan_FamilyStatus),
         [
-            new(BookMoment.Apply, BookEffect.Nettle, 7),
-            new(BookMoment.Start, BookEffect.Nettle, 7),
+            new(BookMoment.Apply, BookEffect.Nettle, 5),
+            new(BookMoment.Start, BookEffect.Nettle, 5),
         ]) { }
 }
 
@@ -1228,14 +1228,14 @@ public sealed class Abnormality_Bloodytree_WingStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Bloodytree_Gaze : LibraryAbnormalityBook
 {
-    internal const string EffectText = "招架额外提供 4 格挡。无攻击意图的敌人受到的每段攻击伤害 +6，其他敌人受到的每段伤害 −2。";
+    internal const string EffectText = "招架额外提供 3 格挡。无攻击意图的敌人受到的每段攻击伤害 +4，其他敌人受到的每段伤害 −2。";
 
     public Abnormality_Bloodytree_Gaze() : base("Bloodytree_Gaze", "他人的视线", 1,
         "library_abno_bloodytree_gaze", "宗教层", "崩坏", 1,
         EffectText, typeof(Abnormality_Bloodytree_GazeStatus),
         [
-            new(BookMoment.Defense, BookEffect.Die, 4, Condition: BookCondition.Guard),
-            new(BookMoment.DamageMod, BookEffect.Delta, 6, Condition: BookCondition.EnemyIdle),
+            new(BookMoment.Defense, BookEffect.Die, 3, Condition: BookCondition.Guard),
+            new(BookMoment.DamageMod, BookEffect.Delta, 4, Condition: BookCondition.EnemyIdle),
             new(BookMoment.DamageMod, BookEffect.Delta, -2, Condition: BookCondition.EnemyAttacks),
         ]) { }
 }
@@ -1267,13 +1267,13 @@ public sealed class Abnormality_Bloodytree_ForcusStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Clock_Time : LibraryAbnormalityBook
 {
-    internal const string EffectText = "全队在回合开始时获得 3 临时力量与 2 临时敏捷。你每打出第 7 张牌便立即开始结束回合。";
+    internal const string EffectText = "全队在回合开始时获得 2 临时力量与 2 临时敏捷。你每打出第 7 张牌便立即开始结束回合。";
 
     public Abnormality_Clock_Time() : base("Clock_Time", "时间", 1,
         "library_abno_clock_time", "宗教层", "崩坏", 1,
         EffectText, typeof(Abnormality_Clock_TimeStatus),
         [
-            new(BookMoment.Start, BookEffect.Strength, 3, Target: BookTarget.Team),
+            new(BookMoment.Start, BookEffect.Strength, 2, Target: BookTarget.Team),
             new(BookMoment.Start, BookEffect.Dexterity, 2, Target: BookTarget.Team),
             new(BookMoment.Play, BookEffect.EndTurn, 1, Every: 7),
         ]) { }
@@ -1363,14 +1363,14 @@ public sealed class Abnormality_BlueStar_AtonementStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_BlueStar_Melody : LibraryAbnormalityBook
 {
-    internal const string EffectText = "立即和之后每三回合，这回合全队的攻击命中额外施加 6 混乱。";
+    internal const string EffectText = "立即和之后每三回合，这回合全队的攻击命中额外施加 4 混乱。";
 
     public Abnormality_BlueStar_Melody() : base("BlueStar_Melody", "思念之声", 1,
         "library_abno_bluestar_melody", "宗教层", "觉醒", 2,
         EffectText, typeof(Abnormality_BlueStar_MelodyStatus),
         [
-            new(BookMoment.Apply, BookEffect.StaggerEdge, 6, Target: BookTarget.Team),
-            new(BookMoment.Start, BookEffect.StaggerEdge, 6, Target: BookTarget.Team, Every: 3),
+            new(BookMoment.Apply, BookEffect.StaggerEdge, 4, Target: BookTarget.Team),
+            new(BookMoment.Start, BookEffect.StaggerEdge, 4, Target: BookTarget.Team, Every: 3),
         ]) { }
 }
 
@@ -1382,7 +1382,7 @@ public sealed class Abnormality_BlueStar_MelodyStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_WhiteNight_Confess : LibraryAbnormalityBook
 {
-    internal const string EffectText = "打出时清除全队减益。之后每回合开始，为每位友方清除 12 混乱并提供 4 格挡。";
+    internal const string EffectText = "展开时清除全队减益。之后每回合开始，为每位友方清除 12 混乱并提供 4 格挡。";
 
     public Abnormality_WhiteNight_Confess() : base("WhiteNight_Confess", "告解", 2,
         "library_abno_whitenight_confess", "宗教层", "觉醒", 2,
@@ -1439,13 +1439,13 @@ public sealed class Abnormality_WhiteNight_RedStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_WhiteNight_Guard : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合获得 8 闪避。取得战斗胜利时，若仍存活，获得 10 金币。";
+    internal const string EffectText = "每回合获得 6 闪避。取得战斗胜利时，若仍存活，获得 10 金币。";
 
     public Abnormality_WhiteNight_Guard() : base("WhiteNight_Guard", "护卫", 2,
         "library_abno_whitenight_guard", "宗教层", "觉醒", 3,
         EffectText, typeof(Abnormality_WhiteNight_GuardStatus),
         [
-            new(BookMoment.Start, BookEffect.Evade, 8),
+            new(BookMoment.Start, BookEffect.Evade, 6),
             new(BookMoment.Victory, BookEffect.Gold, 10),
         ]) { }
 }
@@ -1458,14 +1458,14 @@ public sealed class Abnormality_WhiteNight_GuardStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_WhiteNight_White : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合全体司书获得 4 守护。你与白夜同化时，额外为全队提供 6 闪避。";
+    internal const string EffectText = "每回合全体司书获得 3 守护。你与白夜同化时，额外为全队提供 5 闪避。";
 
     public Abnormality_WhiteNight_White() : base("WhiteNight_White", "权能", 2,
         "library_abno_whitenight_white", "宗教层", "觉醒", 3,
         EffectText, typeof(Abnormality_WhiteNight_WhiteStatus),
         [
-            new(BookMoment.Start, BookEffect.Guard, 4, Target: BookTarget.Team),
-            new(BookMoment.Start, BookEffect.Evade, 6, Target: BookTarget.Team, Condition: BookCondition.WhiteNight),
+            new(BookMoment.Start, BookEffect.Guard, 3, Target: BookTarget.Team),
+            new(BookMoment.Start, BookEffect.Evade, 5, Target: BookTarget.Team, Condition: BookCondition.WhiteNight),
         ]) { }
 }
 
@@ -1477,15 +1477,15 @@ public sealed class Abnormality_WhiteNight_WhiteStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_WhiteNight_Apostle : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合给全队每段攻击 +3 伤害。累计打出 12 张「洗礼」或「圣洗」后，全队此后每回合再获得 4 临时力量。";
+    internal const string EffectText = "每回合给全队每段攻击 +2 伤害。累计打出 12 张「洗礼」或「圣洗」后，全队此后每回合再获得 3 临时力量。";
 
     public Abnormality_WhiteNight_Apostle() : base("WhiteNight_Apostle", "使徒", 2,
         "library_abno_whitenight_apostle", "宗教层", "觉醒", 3,
         EffectText, typeof(Abnormality_WhiteNight_ApostleStatus),
         [
-            new(BookMoment.Start, BookEffect.AttackEdge, 3, Target: BookTarget.Team),
+            new(BookMoment.Start, BookEffect.AttackEdge, 2, Target: BookTarget.Team),
             new(BookMoment.Play, BookEffect.Awaken, 1, Condition: BookCondition.BaptismCard, Every: 12, Limit: -1),
-            new(BookMoment.Start, BookEffect.Strength, 4, Target: BookTarget.Team, Condition: BookCondition.Awakened),
+            new(BookMoment.Start, BookEffect.Strength, 3, Target: BookTarget.Team, Condition: BookCondition.Awakened),
         ]) { }
 }
 
@@ -1497,13 +1497,13 @@ public sealed class Abnormality_WhiteNight_ApostleStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Bloodbath_Blood : LibraryAbnormalityBook
 {
-    internal const string EffectText = "招架与闪避额外提供 4 格挡。每回合第一次被打穿格挡时，自身获得 5 混乱。";
+    internal const string EffectText = "招架与闪避额外提供 3 格挡。每回合第一次被打穿格挡时，自身获得 5 混乱。";
 
     public Abnormality_Bloodbath_Blood() : base("Bloodbath_Blood", "鲜血", 1,
         "library_abno_bloodbath_blood", "综合层", "崩坏", 2,
         EffectText, typeof(Abnormality_Bloodbath_BloodStatus),
         [
-            new(BookMoment.Defense, BookEffect.Die, 4),
+            new(BookMoment.Defense, BookEffect.Die, 3),
             new(BookMoment.Hurt, BookEffect.Stagger, 5, Limit: 1),
         ]) { }
 }
@@ -1516,14 +1516,14 @@ public sealed class Abnormality_Bloodbath_BloodStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Bloodbath_Scar : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合开始时获得 3 守护和 4 闪避。";
+    internal const string EffectText = "每回合开始时获得 2 守护和 3 闪避。";
 
     public Abnormality_Bloodbath_Scar() : base("Bloodbath_Scar", "疤痕", 1,
         "library_abno_bloodbath_scar", "综合层", "觉醒", 1,
         EffectText, typeof(Abnormality_Bloodbath_ScarStatus),
         [
-            new(BookMoment.Start, BookEffect.Guard, 3),
-            new(BookMoment.Start, BookEffect.Evade, 4),
+            new(BookMoment.Start, BookEffect.Guard, 2),
+            new(BookMoment.Start, BookEffect.Evade, 3),
         ]) { }
 }
 
@@ -1535,13 +1535,13 @@ public sealed class Abnormality_Bloodbath_ScarStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Bloodbath_Hands : LibraryAbnormalityBook
 {
-    internal const string EffectText = "单体攻击每连续三段命中同一敌人，额外施加 12 混乱。换目标重计。";
+    internal const string EffectText = "单体攻击每连续三段命中同一敌人，额外施加 9 混乱。换目标重计。";
 
     public Abnormality_Bloodbath_Hands() : base("Bloodbath_Hands", "瘆白之手", 1,
         "library_abno_bloodbath_hands", "综合层", "觉醒", 1,
         EffectText, typeof(Abnormality_Bloodbath_HandsStatus),
         [
-            new(BookMoment.Hit, BookEffect.Stagger, 12, Target: BookTarget.Foe, Condition: BookCondition.SameTarget, Every: 3),
+            new(BookMoment.Hit, BookEffect.Stagger, 9, Target: BookTarget.Foe, Condition: BookCondition.SameTarget, Every: 3),
         ]) { }
 }
 
@@ -1572,13 +1572,13 @@ public sealed class Abnormality_HeartofAspiration_HeartStatus : LibraryBookBadge
 
 public sealed class Abnormality_HeartofAspiration_Doki : LibraryAbnormalityBook
 {
-    internal const string EffectText = "本场战斗生命上限提高 15%，回复等量生命。每回合开始时获得 2 迅捷。";
+    internal const string EffectText = "本场战斗生命上限提高 12%，回复等量生命。每回合开始时获得 2 迅捷。";
 
     public Abnormality_HeartofAspiration_Doki() : base("HeartofAspiration_Doki", "渴望", 1,
         "library_abno_heartofaspiration_doki", "综合层", "觉醒", 1,
         EffectText, typeof(Abnormality_HeartofAspiration_DokiStatus),
         [
-            new(BookMoment.Apply, BookEffect.BattleMaxHp, 15),
+            new(BookMoment.Apply, BookEffect.BattleMaxHp, 12),
             new(BookMoment.Start, BookEffect.Tempo, 2),
         ]) { }
 }
@@ -1591,17 +1591,17 @@ public sealed class Abnormality_HeartofAspiration_DokiStatus : LibraryBookBadgeP
 
 public sealed class Abnormality_HeartofAspiration_Atk : LibraryAbnormalityBook
 {
-    internal const string EffectText = "立即获得 5 力量和敏捷，之后每回合获得 4 守护与迅捷。第三次结束回合时失去全部生命。";
+    internal const string EffectText = "立即获得 4 力量和敏捷，立即和之后每回合获得 3 守护与迅捷。第三次结束回合时失去全部生命。";
 
     public Abnormality_HeartofAspiration_Atk() : base("HeartofAspiration_Atk", "剧烈搏动", 0,
         "library_abno_heartofaspiration_atk", "综合层", "崩坏", 2,
         EffectText, typeof(Abnormality_HeartofAspiration_AtkStatus),
         [
-            new(BookMoment.Apply, BookEffect.Permanent, 5),
-            new(BookMoment.Apply, BookEffect.Guard, 4),
-            new(BookMoment.Apply, BookEffect.Tempo, 4),
-            new(BookMoment.Start, BookEffect.Guard, 4),
-            new(BookMoment.Start, BookEffect.Tempo, 4),
+            new(BookMoment.Apply, BookEffect.Permanent, 4),
+            new(BookMoment.Apply, BookEffect.Guard, 3),
+            new(BookMoment.Apply, BookEffect.Tempo, 3),
+            new(BookMoment.Start, BookEffect.Guard, 3),
+            new(BookMoment.Start, BookEffect.Tempo, 3),
             new(BookMoment.End, BookEffect.Fatal, 1, Every: 3),
         ]) { }
 }
@@ -1651,13 +1651,13 @@ public sealed class Abnormality_Pinocchio_LieStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Pinocchio_Curious : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合起手牌抽完后，把手牌洗回抽牌堆，再抽 6 张。";
+    internal const string EffectText = "每回合起手牌抽完后，把手牌洗回抽牌堆，再抽 5 张。";
 
     public Abnormality_Pinocchio_Curious() : base("Pinocchio_Curious", "好奇", 1,
         "library_abno_pinocchio_curious", "综合层", "崩坏", 1,
         EffectText, typeof(Abnormality_Pinocchio_CuriousStatus),
         [
-            new(BookMoment.Start, BookEffect.ReshuffleHand, 6),
+            new(BookMoment.Start, BookEffect.ReshuffleHand, 5),
         ]) { }
 }
 
@@ -1669,14 +1669,14 @@ public sealed class Abnormality_Pinocchio_CuriousStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_TheSnowQueen_Sord : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每段攻击打穿格挡时，有 50% 概率让目标下回合获得 3 层束缚。打穿已经束缚的敌人的格挡时，额外施加 5 混乱。";
+    internal const string EffectText = "每段攻击打穿格挡时，有 50% 概率让目标下回合获得 2 层束缚。打穿已经束缚的敌人的格挡时，额外施加 4 混乱。";
 
     public Abnormality_TheSnowQueen_Sord() : base("TheSnowQueen_Sord", "凌剑", 1,
         "library_abno_thesnowqueen_sord", "综合层", "觉醒", 2,
         EffectText, typeof(Abnormality_TheSnowQueen_SordStatus),
         [
-            new(BookMoment.Hit, BookEffect.Bind, 3, Target: BookTarget.Foe, Chance: 50, Delay: 1),
-            new(BookMoment.Hit, BookEffect.Stagger, 5, Target: BookTarget.Foe, Condition: BookCondition.Bound),
+            new(BookMoment.Hit, BookEffect.Bind, 2, Target: BookTarget.Foe, Chance: 50, Delay: 1),
+            new(BookMoment.Hit, BookEffect.Stagger, 4, Target: BookTarget.Foe, Condition: BookCondition.Bound),
         ]) { }
 }
 
@@ -1706,14 +1706,14 @@ public sealed class Abnormality_TheSnowQueen_ChuStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_TheSnowQueen_Snow : LibraryAbnormalityBook
 {
-    internal const string EffectText = "打出时作废所有敌人的行动，并让它们下回合获得 6 层束缚。此后每回合首次打穿格挡时，对目标施加 1 霜凌。";
+    internal const string EffectText = "展开时作废所有敌人的行动，并让它们下回合获得 4 层束缚。此后每回合首次打穿格挡时，对目标施加 1 霜凌。";
 
     public Abnormality_TheSnowQueen_Snow() : base("TheSnowQueen_Snow", "雪暴", 2,
         "library_abno_thesnowqueen_snow", "综合层", "崩坏", 3,
         EffectText, typeof(Abnormality_TheSnowQueen_SnowStatus),
         [
             new(BookMoment.Apply, BookEffect.Stun, 1, Target: BookTarget.Foes),
-            new(BookMoment.Apply, BookEffect.Bind, 6, Target: BookTarget.Foes, Delay: 1),
+            new(BookMoment.Apply, BookEffect.Bind, 4, Target: BookTarget.Foes, Delay: 1),
             new(BookMoment.Hit, BookEffect.Frost, 1, Target: BookTarget.Foe, Limit: 1),
         ]) { }
 }
@@ -1726,14 +1726,14 @@ public sealed class Abnormality_TheSnowQueen_SnowStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_QuietKid_Hammer : LibraryAbnormalityBook
 {
-    internal const string EffectText = "突刺命中会钉下 1 根钉子。打击命中会拔掉所有钉子，每根造成 6 点无视格挡的伤害。";
+    internal const string EffectText = "突刺命中会钉下 1 根钉子。打击命中会拔掉所有钉子，每根造成 5 点无视格挡的伤害。";
 
     public Abnormality_QuietKid_Hammer() : base("QuietKid_Hammer", "钉与锤", 1,
         "library_abno_quietkid_hammer", "综合层", "觉醒", 2,
         EffectText, typeof(Abnormality_QuietKid_HammerStatus),
         [
             new(BookMoment.Hit, BookEffect.Nail, 1, Target: BookTarget.Foe, Condition: BookCondition.Pierce),
-            new(BookMoment.Hit, BookEffect.Hammer, 6, Target: BookTarget.Foe, Condition: BookCondition.Blunt),
+            new(BookMoment.Hit, BookEffect.Hammer, 5, Target: BookTarget.Foe, Condition: BookCondition.Blunt),
         ]) { }
 }
 
@@ -1745,13 +1745,13 @@ public sealed class Abnormality_QuietKid_HammerStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_QuietKid_Eyeshine : LibraryAbnormalityBook
 {
-    internal const string EffectText = "你的攻击伤害翻倍，你受到的攻击伤害也翻倍。";
+    internal const string EffectText = "你的攻击伤害提高 75%，受到的敌方攻击伤害翻倍。";
 
     public Abnormality_QuietKid_Eyeshine() : base("QuietKid_Eyeshine", "目光", 2,
         "library_abno_quietkid_eyeshine", "综合层", "崩坏", 3,
         EffectText, typeof(Abnormality_QuietKid_EyeshineStatus),
         [
-            new(BookMoment.DamageScale, BookEffect.Scale, 200),
+            new(BookMoment.DamageScale, BookEffect.Scale, 175),
             new(BookMoment.HurtScale, BookEffect.Scale, 200, Condition: BookCondition.Powered),
         ]) { }
 }
@@ -1783,13 +1783,13 @@ public sealed class Abnormality_QuietKid_GuiltyStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_ScorchedGirl_Atk : LibraryAbnormalityBook
 {
-    internal const string EffectText = "被敌方打穿格挡时施加 3 烧伤。每回合首次反烧成功后，你下回合的攻击命中还会施加 1 烧伤。";
+    internal const string EffectText = "被敌方打穿格挡时施加 2 烧伤。每回合首次反烧成功后，你下回合的攻击命中还会施加 1 烧伤。";
 
     public Abnormality_ScorchedGirl_Atk() : base("ScorchedGirl_Atk", "余烬", 1,
         "library_abno_scorchedgirl_atk", "历史层", "觉醒", 1,
         EffectText, typeof(Abnormality_ScorchedGirl_AtkStatus),
         [
-            new(BookMoment.Hurt, BookEffect.Burn, 3, Target: BookTarget.Foe, Condition: BookCondition.Powered),
+            new(BookMoment.Hurt, BookEffect.Burn, 2, Target: BookTarget.Foe, Condition: BookCondition.Powered),
             new(BookMoment.Hurt, BookEffect.BurnEdge, 1, Condition: BookCondition.Powered, Limit: 1, Delay: 1),
         ]) { }
 }
@@ -1802,13 +1802,13 @@ public sealed class Abnormality_ScorchedGirl_AtkStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_ScorchedGirl_Walk : LibraryAbnormalityBook
 {
-    internal const string EffectText = "生命不高于 20% 时，你的下一次攻击打穿格挡会立刻追加 32 点无视格挡伤害和 6 烧伤，并让你失去 10 生命。整场一次。";
+    internal const string EffectText = "生命不高于 20% 时，你的下一次攻击打穿格挡会立刻追加 26 点无视格挡伤害和 6 烧伤，并让你失去 10 生命。整场一次。";
 
     public Abnormality_ScorchedGirl_Walk() : base("ScorchedGirl_Walk", "脚步", 0,
         "library_abno_scorchedgirl_walk", "历史层", "崩坏", 2,
         EffectText, typeof(Abnormality_ScorchedGirl_WalkStatus),
         [
-            new(BookMoment.Hit, BookEffect.LastFlame, 32, Target: BookTarget.Foe, Condition: BookCondition.LowHp, Threshold: 20, Limit: -1),
+            new(BookMoment.Hit, BookEffect.LastFlame, 26, Target: BookTarget.Foe, Condition: BookCondition.LowHp, Threshold: 20, Limit: -1),
         ]) { }
 }
 
@@ -1857,7 +1857,7 @@ public sealed class Abnormality_HappyTeddyBear_HugStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_HappyTeddyBear_Memory : LibraryAbnormalityBook
 {
-    internal const string EffectText = "标记打出时手中费用最高的牌。每使用这张牌，所有同名牌本场费用再降 1。";
+    internal const string EffectText = "标记展开时手中费用最高的牌。每使用这张牌，所有同名牌本场费用再降 1。";
 
     public Abnormality_HappyTeddyBear_Memory() : base("HappyTeddyBear_Memory", "幸福的记忆", 1,
         "library_abno_happyteddybear_memory", "历史层", "觉醒", 1,
@@ -1876,13 +1876,13 @@ public sealed class Abnormality_HappyTeddyBear_MemoryStatus : LibraryBookBadgePo
 
 public sealed class Abnormality_HappyTeddyBear_Lonely : LibraryAbnormalityBook
 {
-    internal const string EffectText = "对有攻击意图的敌人，攻击每段伤害 +4。对其余敌人每段伤害 −2。";
+    internal const string EffectText = "对有攻击意图的敌人，攻击每段伤害 +3。对其余敌人每段伤害 −2。";
 
     public Abnormality_HappyTeddyBear_Lonely() : base("HappyTeddyBear_Lonely", "表达爱意", 0,
         "library_abno_happyteddybear_lonely", "历史层", "崩坏", 1,
         EffectText, typeof(Abnormality_HappyTeddyBear_LonelyStatus),
         [
-            new(BookMoment.DamageMod, BookEffect.Delta, 4, Condition: BookCondition.EnemyAttacks),
+            new(BookMoment.DamageMod, BookEffect.Delta, 3, Condition: BookCondition.EnemyAttacks),
             new(BookMoment.DamageMod, BookEffect.Delta, -2, Condition: BookCondition.EnemyIdle),
         ]) { }
 }
@@ -1895,13 +1895,13 @@ public sealed class Abnormality_HappyTeddyBear_LonelyStatus : LibraryBookBadgePo
 
 public sealed class Abnormality_FairyCarnival_Care : LibraryAbnormalityBook
 {
-    internal const string EffectText = "从打出起，接下来三次结束回合时各回复 12 生命。如果期间第三次被打穿格挡，你失去 18 生命并结束呵护。";
+    internal const string EffectText = "从展开起，接下来三次结束回合时各回复 9 生命。如果期间第三次被打穿格挡，你失去 18 生命并结束呵护。";
 
     public Abnormality_FairyCarnival_Care() : base("FairyCarnival_Care", "精灵的呵护", 1,
         "library_abno_fairycarnival_care", "历史层", "崩坏", 1,
         EffectText, typeof(Abnormality_FairyCarnival_CareStatus),
         [
-            new(BookMoment.End, BookEffect.FairyCare, 12, Limit: -3),
+            new(BookMoment.End, BookEffect.FairyCare, 9, Limit: -3),
             new(BookMoment.Hurt, BookEffect.FairyBite, 18, Every: 3, Limit: -1),
         ]) { }
 }
@@ -1914,14 +1914,14 @@ public sealed class Abnormality_FairyCarnival_CareStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_FairyCarnival_Gluttony : LibraryAbnormalityBook
 {
-    internal const string EffectText = "命中生命低于上限的敌人时伤害 +3。每回合前两次这样的命中还回复 4 生命。";
+    internal const string EffectText = "命中生命低于上限的敌人时伤害 +2。每回合前两次这样的命中还回复 3 生命。";
 
     public Abnormality_FairyCarnival_Gluttony() : base("FairyCarnival_Gluttony", "贪食", 1,
         "library_abno_fairycarnival_gluttony", "历史层", "觉醒", 2,
         EffectText, typeof(Abnormality_FairyCarnival_GluttonyStatus),
         [
-            new(BookMoment.DamageMod, BookEffect.Delta, 3, Condition: BookCondition.EnemyInjured),
-            new(BookMoment.Hit, BookEffect.Heal, 4, Condition: BookCondition.EnemyInjured, Limit: 2),
+            new(BookMoment.DamageMod, BookEffect.Delta, 2, Condition: BookCondition.EnemyInjured),
+            new(BookMoment.Hit, BookEffect.Heal, 3, Condition: BookCondition.EnemyInjured, Limit: 2),
         ]) { }
 }
 
@@ -1933,15 +1933,15 @@ public sealed class Abnormality_FairyCarnival_GluttonyStatus : LibraryBookBadgeP
 
 public sealed class Abnormality_FairyCarnival_QueenAtk : LibraryAbnormalityBook
 {
-    internal const string EffectText = "打出时对其他友方各造成 8 点伤害。有队友时回复等量生命，独行时回复 8。此后每回合开始时获得 3 临时力量和迅捷。";
+    internal const string EffectText = "展开时对其他友方各造成 8 点伤害。有队友时回复等量生命，独行时回复 8。此后每回合开始时获得 2 临时力量和迅捷。";
 
     public Abnormality_FairyCarnival_QueenAtk() : base("FairyCarnival_QueenAtk", "猎食", 1,
         "library_abno_fairycarnival_queenatk", "历史层", "崩坏", 2,
         EffectText, typeof(Abnormality_FairyCarnival_QueenAtkStatus),
         [
             new(BookMoment.Apply, BookEffect.HuntAllies, 8),
-            new(BookMoment.Start, BookEffect.Strength, 3),
-            new(BookMoment.Start, BookEffect.Tempo, 3),
+            new(BookMoment.Start, BookEffect.Strength, 2),
+            new(BookMoment.Start, BookEffect.Tempo, 2),
         ]) { }
 }
 
@@ -1953,14 +1953,14 @@ public sealed class Abnormality_FairyCarnival_QueenAtkStatus : LibraryBookBadgeP
 
 public sealed class Abnormality_QueenBee_Funga : LibraryAbnormalityBook
 {
-    internal const string EffectText = "被敌方打穿格挡时，对攻击者施加 3 烧伤和 3 延后流血。";
+    internal const string EffectText = "被敌方打穿格挡时，对攻击者施加 2 烧伤和 2 延后流血。";
 
     public Abnormality_QueenBee_Funga() : base("QueenBee_Funga", "孢子", 1,
         "library_abno_queenbee_funga", "历史层", "觉醒", 2,
         EffectText, typeof(Abnormality_QueenBee_FungaStatus),
         [
-            new(BookMoment.Hurt, BookEffect.Burn, 3, Target: BookTarget.Foe, Condition: BookCondition.Powered),
-            new(BookMoment.Hurt, BookEffect.Bleed, 3, Target: BookTarget.Foe, Condition: BookCondition.Powered, Delay: 1),
+            new(BookMoment.Hurt, BookEffect.Burn, 2, Target: BookTarget.Foe, Condition: BookCondition.Powered),
+            new(BookMoment.Hurt, BookEffect.Bleed, 2, Target: BookTarget.Foe, Condition: BookCondition.Powered, Delay: 1),
         ]) { }
 }
 
@@ -1972,14 +1972,14 @@ public sealed class Abnormality_QueenBee_FungaStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_QueenBee_Bee : LibraryAbnormalityBook
 {
-    internal const string EffectText = "标记这一幕对你累计造成最多生命伤害的敌人。攻击标记目标时，每段多造成 5 点伤害。";
+    internal const string EffectText = "标记这一幕对你累计造成最多生命伤害的敌人。攻击标记目标时，每段多造成 4 点伤害。";
 
     public Abnormality_QueenBee_Bee() : base("QueenBee_Bee", "工蜂", 1,
         "library_abno_queenbee_bee", "历史层", "崩坏", 2,
         EffectText, typeof(Abnormality_QueenBee_BeeStatus),
         [
             new(BookMoment.Hurt, BookEffect.Threat, 1, Target: BookTarget.Foe, Condition: BookCondition.Powered),
-            new(BookMoment.DamageMod, BookEffect.Delta, 5, Condition: BookCondition.Focus),
+            new(BookMoment.DamageMod, BookEffect.Delta, 4, Condition: BookCondition.Focus),
         ]) { }
 }
 
@@ -2009,14 +2009,14 @@ public sealed class Abnormality_QueenBee_LoyaltyStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_SnowWhite_Vine : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合束缚一名随机敌人 6 层。突刺那个敌人的每段伤害 +5。";
+    internal const string EffectText = "每回合束缚一名随机敌人 5 层。突刺那个敌人的每段伤害 +3。";
 
     public Abnormality_SnowWhite_Vine() : base("SnowWhite_Vine", "绞杀藤", 1,
         "library_abno_snowwhite_vine", "历史层", "觉醒", 2,
         EffectText, typeof(Abnormality_SnowWhite_VineStatus),
         [
-            new(BookMoment.Start, BookEffect.Plant, 6, Target: BookTarget.RandomFoe),
-            new(BookMoment.DamageMod, BookEffect.Delta, 5, Condition: BookCondition.FocusedPierce),
+            new(BookMoment.Start, BookEffect.Plant, 5, Target: BookTarget.RandomFoe),
+            new(BookMoment.DamageMod, BookEffect.Delta, 3, Condition: BookCondition.FocusedPierce),
         ]) { }
 }
 
@@ -2028,14 +2028,14 @@ public sealed class Abnormality_SnowWhite_VineStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_SnowWhite_Thorn : LibraryAbnormalityBook
 {
-    internal const string EffectText = "被敌方打穿格挡时，反弹 5 点伤害并施加 3 束缚。每回合前两次触发还回复 5 生命。";
+    internal const string EffectText = "被敌方打穿格挡时，反弹 4 点伤害并施加 3 束缚。每回合前两次触发还回复 4 生命。";
 
     public Abnormality_SnowWhite_Thorn() : base("SnowWhite_Thorn", "毒刺屏障", 2,
         "library_abno_snowwhite_thorn", "历史层", "觉醒", 3,
         EffectText, typeof(Abnormality_SnowWhite_ThornStatus),
         [
-            new(BookMoment.Hurt, BookEffect.CounterThorn, 5, Target: BookTarget.Foe, Condition: BookCondition.Powered),
-            new(BookMoment.Hurt, BookEffect.Heal, 5, Condition: BookCondition.Powered, Limit: 2),
+            new(BookMoment.Hurt, BookEffect.CounterThorn, 4, Target: BookTarget.Foe, Condition: BookCondition.Powered),
+            new(BookMoment.Hurt, BookEffect.Heal, 4, Condition: BookCondition.Powered, Limit: 2),
         ]) { }
 }
 
@@ -2047,7 +2047,7 @@ public sealed class Abnormality_SnowWhite_ThornStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_SnowWhite_malice : LibraryAbnormalityBook
 {
-    internal const string EffectText = "打出时对所有敌人造成无视格挡伤害，等于自身已损失生命比例乘 30，至少 5 点。首次受伤后生命不高于一半时再触发一次。";
+    internal const string EffectText = "展开时对所有敌人造成无视格挡伤害，等于自身已损失生命比例乘 30，至少 5 点。首次受伤后生命不高于一半时再触发一次。";
 
     public Abnormality_SnowWhite_malice() : base("SnowWhite_malice", "恶意", 2,
         "library_abno_snowwhite_malice", "历史层", "觉醒", 3,
@@ -2066,13 +2066,13 @@ public sealed class Abnormality_SnowWhite_maliceStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_UniverseZogak_Echo : LibraryAbnormalityBook
 {
-    internal const string EffectText = "打出时对所有敌人施加 11 混乱并清掉友方混乱。此后每回合打出的第一张攻击再对所有敌人施加 3 混乱。";
+    internal const string EffectText = "展开时对所有敌人施加 9 混乱并清掉友方混乱。此后每回合打出的第一张攻击再对所有敌人施加 3 混乱。";
 
     public Abnormality_UniverseZogak_Echo() : base("UniverseZogak_Echo", "异界的回响", 1,
         "library_abno_universezogak_echo", "艺术层", "觉醒", 1,
         EffectText, typeof(Abnormality_UniverseZogak_EchoStatus),
         [
-            new(BookMoment.Apply, BookEffect.Stagger, 11, Target: BookTarget.Foes),
+            new(BookMoment.Apply, BookEffect.Stagger, 9, Target: BookTarget.Foes),
             new(BookMoment.Apply, BookEffect.RecoverStagger, 999, Target: BookTarget.Team),
             new(BookMoment.Attack, BookEffect.Stagger, 3, Target: BookTarget.Foes, Limit: 1),
         ]) { }
@@ -2123,14 +2123,14 @@ public sealed class Abnormality_UniverseZogak_SingStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_ChildofGalaxy_Token : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合给手中最多三张牌标记卵石。打出带卵石的牌回复 4 生命，其余牌使你失去 1 生命。";
+    internal const string EffectText = "每回合给手中最多三张牌标记卵石。打出带卵石的牌回复 3 生命，其余牌使你失去 1 生命。";
 
     public Abnormality_ChildofGalaxy_Token() : base("ChildofGalaxy_Token", "卵石", 1,
         "library_abno_childofgalaxy_token", "艺术层", "崩坏", 1,
         EffectText, typeof(Abnormality_ChildofGalaxy_TokenStatus),
         [
             new(BookMoment.Start, BookEffect.Pebbles, 3),
-            new(BookMoment.Play, BookEffect.PebbleReward, 4),
+            new(BookMoment.Play, BookEffect.PebbleReward, 3),
         ]) { }
 }
 
@@ -2142,13 +2142,13 @@ public sealed class Abnormality_ChildofGalaxy_TokenStatus : LibraryBookBadgePowe
 
 public sealed class Abnormality_ChildofGalaxy_Tear : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每段攻击伤害 +4。你倒下时，所有其他角色失去一半当前生命，最多 60 点。";
+    internal const string EffectText = "每段攻击伤害 +3。你倒下时，所有其他角色失去一半当前生命，最多 60 点。";
 
     public Abnormality_ChildofGalaxy_Tear() : base("ChildofGalaxy_Tear", "泪水", 0,
         "library_abno_childofgalaxy_tear", "艺术层", "崩坏", 2,
         EffectText, typeof(Abnormality_ChildofGalaxy_TearStatus),
         [
-            new(BookMoment.DamageMod, BookEffect.Delta, 4),
+            new(BookMoment.DamageMod, BookEffect.Delta, 3),
             new(BookMoment.Death, BookEffect.Tear, 50, Target: BookTarget.Others),
         ]) { }
 }
@@ -2161,14 +2161,14 @@ public sealed class Abnormality_ChildofGalaxy_TearStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_ChildofGalaxy_Friend : LibraryAbnormalityBook
 {
-    internal const string EffectText = "立即并在接下来两回合开始时，所有司书各回复 10% 最大生命，最多 12。";
+    internal const string EffectText = "立即并在接下来两回合开始时，所有司书各回复 8% 最大生命，最多 12。";
 
     public Abnormality_ChildofGalaxy_Friend() : base("ChildofGalaxy_Friend", "友谊之证", 2,
         "library_abno_childofgalaxy_friend", "艺术层", "觉醒", 2,
         EffectText, typeof(Abnormality_ChildofGalaxy_FriendStatus),
         [
-            new(BookMoment.Apply, BookEffect.HealPercent, 10, Target: BookTarget.Team),
-            new(BookMoment.Start, BookEffect.HealPercent, 10, Target: BookTarget.Team, Limit: -2),
+            new(BookMoment.Apply, BookEffect.HealPercent, 8, Target: BookTarget.Team),
+            new(BookMoment.Start, BookEffect.HealPercent, 8, Target: BookTarget.Team, Limit: -2),
         ]) { }
 }
 
@@ -2198,13 +2198,13 @@ public sealed class Abnormality_Porccubus_ThornStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Porccubus_Boom : LibraryAbnormalityBook
 {
-    internal const string EffectText = "攻击每段伤害 +5，但被敌人打穿格挡时额外承受 5 混乱。";
+    internal const string EffectText = "攻击每段伤害 +4，但被敌人打穿格挡时额外承受 5 混乱。";
 
     public Abnormality_Porccubus_Boom() : base("Porccubus_Boom", "嗨爆", 0,
         "library_abno_porccubus_boom", "艺术层", "崩坏", 1,
         EffectText, typeof(Abnormality_Porccubus_BoomStatus),
         [
-            new(BookMoment.DamageMod, BookEffect.Delta, 5),
+            new(BookMoment.DamageMod, BookEffect.Delta, 4),
             new(BookMoment.Hurt, BookEffect.Stagger, 5, Condition: BookCondition.Powered),
         ]) { }
 }
@@ -2272,14 +2272,14 @@ public sealed class Abnormality_Alriune_BushStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Alriune_Doll : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合标记一名随机敌人，命中它四段时对群体施加 14 混乱并在下一回合获得 14 闪避。";
+    internal const string EffectText = "每回合标记一名随机敌人，命中它四段时对群体施加 11 混乱并在下一回合获得 11 闪避。";
 
     public Abnormality_Alriune_Doll() : base("Alriune_Doll", "春日的起源", 2,
         "library_abno_alriune_doll", "艺术层", "觉醒", 3,
         EffectText, typeof(Abnormality_Alriune_DollStatus),
         [
             new(BookMoment.Start, BookEffect.FocusRoll, 1, Target: BookTarget.RandomFoe),
-            new(BookMoment.Hit, BookEffect.Spring, 14, Target: BookTarget.Foe, Condition: BookCondition.Focus, Every: 4, Limit: 1),
+            new(BookMoment.Hit, BookEffect.Spring, 11, Target: BookTarget.Foe, Condition: BookCondition.Focus, Every: 4, Limit: 1),
         ]) { }
 }
 
@@ -2346,14 +2346,14 @@ public sealed class Abnormality_SilentOrchestra_FinaleStatus : LibraryBookBadgeP
 
 public sealed class Abnormality_QueenOfHatred_Laser : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合前两段打穿格挡的攻击，各为生命比例最低的司书回复 4 点生命。每段招架或闪避实际获得格挡时，另为生命比例最低的司书给予 5 格挡。";
+    internal const string EffectText = "每回合前两段打穿格挡的攻击，各为生命比例最低的司书回复 3 点生命。每段招架或闪避实际获得格挡时，另为生命比例最低的司书给予 4 格挡。";
 
     public Abnormality_QueenOfHatred_Laser() : base("QueenOfHatred_Laser", "博爱", 1,
         "library_abno_queenofhatred_laser", "自然科学层", "觉醒", 1,
         EffectText, typeof(Abnormality_QueenOfHatred_LaserStatus),
         [
-            new(BookMoment.Hit, BookEffect.Heal, 4, Target: BookTarget.WeakAlly, Limit: 2),
-            new(BookMoment.Guarded, BookEffect.Block, 5, Target: BookTarget.WeakAlly),
+            new(BookMoment.Hit, BookEffect.Heal, 3, Target: BookTarget.WeakAlly, Limit: 2),
+            new(BookMoment.Guarded, BookEffect.Block, 4, Target: BookTarget.WeakAlly),
         ]) { }
 }
 
@@ -2365,14 +2365,14 @@ public sealed class Abnormality_QueenOfHatred_LaserStatus : LibraryBookBadgePowe
 
 public sealed class Abnormality_QueenOfHatred_Gun : LibraryAbnormalityBook
 {
-    internal const string EffectText = "本回合对你造成最高伤害的敌人成为坏蛋。你攻击坏蛋的每段伤害 +6。";
+    internal const string EffectText = "本回合对你造成最高伤害的敌人成为坏蛋。你攻击坏蛋的每段伤害 +4。";
 
     public Abnormality_QueenOfHatred_Gun() : base("QueenOfHatred_Gun", "正义", 1,
         "library_abno_queenofhatred_gun", "自然科学层", "觉醒", 1,
         EffectText, typeof(Abnormality_QueenOfHatred_GunStatus),
         [
             new(BookMoment.Hurt, BookEffect.Threat, 1, Target: BookTarget.Foe, Condition: BookCondition.Powered),
-            new(BookMoment.DamageMod, BookEffect.Delta, 6, Condition: BookCondition.Focus),
+            new(BookMoment.DamageMod, BookEffect.Delta, 4, Condition: BookCondition.Focus),
         ]) { }
 }
 
@@ -2404,13 +2404,13 @@ public sealed class Abnormality_QueenOfHatred_SnakeStatus : LibraryBookBadgePowe
 
 public sealed class Abnormality_KnightOfDespair_Gaho : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合第一次被打穿格挡后，下回合开始获得 4 守护。";
+    internal const string EffectText = "每回合第一次被打穿格挡后，下回合开始获得 3 守护。";
 
     public Abnormality_KnightOfDespair_Gaho() : base("KnightOfDespair_Gaho", "加护", 1,
         "library_abno_knightofdespair_gaho", "自然科学层", "崩坏", 1,
         EffectText, typeof(Abnormality_KnightOfDespair_GahoStatus),
         [
-            new(BookMoment.Hurt, BookEffect.Guard, 4, Condition: BookCondition.Powered, Limit: 1, Delay: 1),
+            new(BookMoment.Hurt, BookEffect.Guard, 3, Condition: BookCondition.Powered, Limit: 1, Delay: 1),
         ]) { }
 }
 
@@ -2536,15 +2536,15 @@ public sealed class Abnormality_Angry_AngryStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Angry_Friend : LibraryAbnormalityBook
 {
-    internal const string EffectText = "首个命中的敌人被视为朋友。击杀它令全体司书回复 10 生命并获得 3 能量，此后可重新标记。";
+    internal const string EffectText = "首个命中的敌人被视为朋友。击杀它令全体司书回复 7 生命并获得 2 能量，此后可重新标记。";
 
     public Abnormality_Angry_Friend() : base("Angry_Friend", "朋友", 1,
         "library_abno_angry_friend", "自然科学层", "觉醒", 2,
         EffectText, typeof(Abnormality_Angry_FriendStatus),
         [
             new(BookMoment.Hit, BookEffect.Focus, 1, Target: BookTarget.Foe),
-            new(BookMoment.Kill, BookEffect.Heal, 10, Target: BookTarget.Team, Condition: BookCondition.Focus),
-            new(BookMoment.Kill, BookEffect.Energy, 3, Target: BookTarget.Team, Condition: BookCondition.Focus),
+            new(BookMoment.Kill, BookEffect.Heal, 7, Target: BookTarget.Team, Condition: BookCondition.Focus),
+            new(BookMoment.Kill, BookEffect.Energy, 2, Target: BookTarget.Team, Condition: BookCondition.Focus),
         ]) { }
 }
 
@@ -2556,13 +2556,13 @@ public sealed class Abnormality_Angry_FriendStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Angry_Poison : LibraryAbnormalityBook
 {
-    internal const string EffectText = "对全体敌人施加 5 腐蚀。每回合开始时，仍有腐蚀的敌人额外获得等量束缚。";
+    internal const string EffectText = "对全体敌人施加 4 腐蚀。每回合开始时，仍有腐蚀的敌人额外获得等量束缚。";
 
     public Abnormality_Angry_Poison() : base("Angry_Poison", "毒液", 2,
         "library_abno_angry_poison", "自然科学层", "觉醒", 3,
         EffectText, typeof(Abnormality_Angry_PoisonStatus),
         [
-            new(BookMoment.Apply, BookEffect.Corrosion, 5, Target: BookTarget.Foes),
+            new(BookMoment.Apply, BookEffect.Corrosion, 4, Target: BookTarget.Foes),
             new(BookMoment.Start, BookEffect.CorrosionBind, 1, Target: BookTarget.Foes),
         ]) { }
 }
@@ -2575,7 +2575,7 @@ public sealed class Abnormality_Angry_PoisonStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_NihilClown_Card : LibraryAbnormalityBook
 {
-    internal const string EffectText = "累计四段攻击被敌人格挡完全挡住后觉醒。之后每回合开始时清除自身减益并获得 7 守护。每回合前两次失去生命且有攻击者时，对其施加 2 腐蚀。";
+    internal const string EffectText = "累计四段攻击被敌人格挡完全挡住后觉醒。之后每回合开始时清除自身减益并获得 5 守护。每回合前两次失去生命且有攻击者时，对其施加 2 腐蚀。";
 
     public Abnormality_NihilClown_Card() : base("NihilClown_Card", "魔法少女", 2,
         "library_abno_nihilclown_card", "自然科学层", "崩坏", 2,
@@ -2583,7 +2583,7 @@ public sealed class Abnormality_NihilClown_Card : LibraryAbnormalityBook
         [
             new(BookMoment.Miss, BookEffect.Awaken, 1, Every: 4, Limit: -1),
             new(BookMoment.Start, BookEffect.Clean, 1, Condition: BookCondition.Awakened),
-            new(BookMoment.Start, BookEffect.Guard, 7, Condition: BookCondition.Awakened),
+            new(BookMoment.Start, BookEffect.Guard, 5, Condition: BookCondition.Awakened),
             new(BookMoment.Hurt, BookEffect.Corrosion, 2, Target: BookTarget.Foe, Condition: BookCondition.Awakened, Limit: 2),
         ]) { }
 }
@@ -2652,13 +2652,13 @@ public sealed class Abnormality_ForsakenMurderer_MetalStatus : LibraryBookBadgeP
 
 public sealed class Abnormality_ForsakenMurderer_Tie : LibraryAbnormalityBook
 {
-    internal const string EffectText = "打击每段伤害 +5。每回合开始时自身获得 2 束缚。";
+    internal const string EffectText = "打击每段伤害 +4。每回合开始时自身获得 2 束缚。";
 
     public Abnormality_ForsakenMurderer_Tie() : base("ForsakenMurderer_Tie", "受缚的愤怒", 1,
         "library_abno_forsakenmurderer_tie", "科技层", "崩坏", 2,
         EffectText, typeof(Abnormality_ForsakenMurderer_TieStatus),
         [
-            new(BookMoment.DamageMod, BookEffect.Delta, 5, Condition: BookCondition.Blunt),
+            new(BookMoment.DamageMod, BookEffect.Delta, 4, Condition: BookCondition.Blunt),
             new(BookMoment.Start, BookEffect.Bind, 2),
         ]) { }
 }
@@ -2690,14 +2690,14 @@ public sealed class Abnormality_ForsakenMurderer_ViolenceStatus : LibraryBookBad
 
 public sealed class Abnormality_LittleHelper_Rest : LibraryAbnormalityBook
 {
-    internal const string EffectText = "抽完起手牌若能量已满，获得 2 迅捷，本回合每段攻击伤害 +3。";
+    internal const string EffectText = "抽完起手牌若能量已满，获得 2 迅捷，本回合每段攻击伤害 +2。";
 
     public Abnormality_LittleHelper_Rest() : base("LittleHelper_Rest", "充电", 1,
         "library_abno_littlehelper_rest", "科技层", "觉醒", 2,
         EffectText, typeof(Abnormality_LittleHelper_RestStatus),
         [
             new(BookMoment.Start, BookEffect.Tempo, 2, Condition: BookCondition.FullEnergy),
-            new(BookMoment.Start, BookEffect.AttackEdge, 3, Condition: BookCondition.FullEnergy),
+            new(BookMoment.Start, BookEffect.AttackEdge, 2, Condition: BookCondition.FullEnergy),
         ]) { }
 }
 
@@ -2728,13 +2728,13 @@ public sealed class Abnormality_LittleHelper_PatternStatus : LibraryBookBadgePow
 
 public sealed class Abnormality_LittleHelper_Clean : LibraryAbnormalityBook
 {
-    internal const string EffectText = "你比目标每快一点，攻击每段伤害 +1，上限 +5。";
+    internal const string EffectText = "你比目标每快一点，攻击每段伤害 +1，上限 +4。";
 
     public Abnormality_LittleHelper_Clean() : base("LittleHelper_Clean", "清洁", 1,
         "library_abno_littlehelper_clean", "科技层", "觉醒", 2,
         EffectText, typeof(Abnormality_LittleHelper_CleanStatus),
         [
-            new(BookMoment.DamageMod, BookEffect.SpeedDelta, 5),
+            new(BookMoment.DamageMod, BookEffect.SpeedDelta, 4),
         ]) { }
 }
 
@@ -2746,15 +2746,15 @@ public sealed class Abnormality_LittleHelper_CleanStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_SingingMachine_Music : LibraryAbnormalityBook
 {
-    internal const string EffectText = "你与敌人的每段攻击都额外造成 6 伤害。你击杀敌人时回复 15 生命。";
+    internal const string EffectText = "你与敌人的每段攻击都额外造成 5 伤害。你击杀敌人时回复 10 生命。";
 
     public Abnormality_SingingMachine_Music() : base("SingingMachine_Music", "音乐", 2,
         "library_abno_singingmachine_music", "科技层", "崩坏", 3,
         EffectText, typeof(Abnormality_SingingMachine_MusicStatus),
         [
-            new(BookMoment.DamageMod, BookEffect.Delta, 6),
-            new(BookMoment.HurtMod, BookEffect.Delta, 6, Condition: BookCondition.Powered),
-            new(BookMoment.Kill, BookEffect.Heal, 15),
+            new(BookMoment.DamageMod, BookEffect.Delta, 5),
+            new(BookMoment.HurtMod, BookEffect.Delta, 5, Condition: BookCondition.Powered),
+            new(BookMoment.Kill, BookEffect.Heal, 10),
         ]) { }
 }
 
@@ -2785,13 +2785,13 @@ public sealed class Abnormality_SingingMachine_RhythmStatus : LibraryBookBadgePo
 
 public sealed class Abnormality_SingingMachine_Atk : LibraryAbnormalityBook
 {
-    internal const string EffectText = "所有攻击每段伤害 +5，你从招架、闪避以外的卡牌得到的格挡减半。";
+    internal const string EffectText = "所有攻击每段伤害 +4，你从招架、闪避以外的卡牌得到的格挡减半。";
 
     public Abnormality_SingingMachine_Atk() : base("SingingMachine_Atk", "成瘾", 1,
         "library_abno_singingmachine_atk", "科技层", "崩坏", 2,
         EffectText, typeof(Abnormality_SingingMachine_AtkStatus),
         [
-            new(BookMoment.DamageMod, BookEffect.Delta, 5),
+            new(BookMoment.DamageMod, BookEffect.Delta, 4),
             new(BookMoment.BlockScale, BookEffect.Scale, 50, Condition: BookCondition.PlainBlock),
         ]) { }
 }
@@ -2804,14 +2804,14 @@ public sealed class Abnormality_SingingMachine_AtkStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Butterfly_White : LibraryAbnormalityBook
 {
-    internal const string EffectText = "攻击当前生命最低的敌人时，每段伤害 +4，命中再施加 5 混乱。";
+    internal const string EffectText = "攻击当前生命最低的敌人时，每段伤害 +3，命中再施加 4 混乱。";
 
     public Abnormality_Butterfly_White() : base("Butterfly_White", "安息", 1,
         "library_abno_butterfly_white", "科技层", "觉醒", 2,
         EffectText, typeof(Abnormality_Butterfly_WhiteStatus),
         [
-            new(BookMoment.DamageMod, BookEffect.Delta, 4, Condition: BookCondition.Lowest),
-            new(BookMoment.Hit, BookEffect.Stagger, 5, Target: BookTarget.Foe, Condition: BookCondition.Lowest),
+            new(BookMoment.DamageMod, BookEffect.Delta, 3, Condition: BookCondition.Lowest),
+            new(BookMoment.Hit, BookEffect.Stagger, 4, Target: BookTarget.Foe, Condition: BookCondition.Lowest),
         ]) { }
 }
 
@@ -2823,13 +2823,13 @@ public sealed class Abnormality_Butterfly_WhiteStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Butterfly_Fly : LibraryAbnormalityBook
 {
-    internal const string EffectText = "攻击带减益的敌人时每段伤害 +4。若你起手时也有减益，获得 2 临时力量。";
+    internal const string EffectText = "攻击带减益的敌人时每段伤害 +3。若你起手时也有减益，获得 2 临时力量。";
 
     public Abnormality_Butterfly_Fly() : base("Butterfly_Fly", "哀悼", 1,
         "library_abno_butterfly_fly", "科技层", "崩坏", 1,
         EffectText, typeof(Abnormality_Butterfly_FlyStatus),
         [
-            new(BookMoment.DamageMod, BookEffect.Delta, 4, Condition: BookCondition.EnemyDebuffed),
+            new(BookMoment.DamageMod, BookEffect.Delta, 3, Condition: BookCondition.EnemyDebuffed),
             new(BookMoment.Start, BookEffect.Strength, 2, Condition: BookCondition.HasDebuff),
         ]) { }
 }
@@ -2860,14 +2860,14 @@ public sealed class Abnormality_Butterfly_CasketStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Matan_Request : LibraryAbnormalityBook
 {
-    internal const string EffectText = "标记你最先命中的敌人，对它的攻击每段伤害 +5。击杀此目标后获得 8 金币并可重新标记。";
+    internal const string EffectText = "标记你最先命中的敌人，对它的攻击每段伤害 +4。击杀此目标后获得 8 金币并可重新标记。";
 
     public Abnormality_Matan_Request() : base("Matan_Request", "委托", 1,
         "library_abno_matan_request", "科技层", "觉醒", 1,
         EffectText, typeof(Abnormality_Matan_RequestStatus),
         [
             new(BookMoment.Hit, BookEffect.Focus, 1, Target: BookTarget.Foe),
-            new(BookMoment.DamageMod, BookEffect.Delta, 5, Condition: BookCondition.Focus),
+            new(BookMoment.DamageMod, BookEffect.Delta, 4, Condition: BookCondition.Focus),
             new(BookMoment.Kill, BookEffect.Gold, 8, Condition: BookCondition.Focus),
         ]) { }
 }
@@ -2880,13 +2880,13 @@ public sealed class Abnormality_Matan_RequestStatus : LibraryBookBadgePower
 
 public sealed class Abnormality_Matan_Flame : LibraryAbnormalityBook
 {
-    internal const string EffectText = "每回合获得 4 临时力量和 3 迅捷。你打出的攻击及你受到的敌方攻击，伤害各提高 25%。";
+    internal const string EffectText = "每回合获得 3 临时力量和 3 迅捷。你打出的攻击及你受到的敌方攻击，伤害各提高 25%。";
 
     public Abnormality_Matan_Flame() : base("Matan_Flame", "黑焰", 2,
         "library_abno_matan_flame", "科技层", "崩坏", 3,
         EffectText, typeof(Abnormality_Matan_FlameStatus),
         [
-            new(BookMoment.Start, BookEffect.Strength, 4),
+            new(BookMoment.Start, BookEffect.Strength, 3),
             new(BookMoment.Start, BookEffect.Tempo, 3),
             new(BookMoment.DamageScale, BookEffect.Scale, 125),
             new(BookMoment.HurtScale, BookEffect.Scale, 125, Condition: BookCondition.Powered),

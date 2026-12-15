@@ -15,7 +15,17 @@ public abstract class AbnormalityBook : ConstructedCardModel
     {
     }
 
+    // 独立运行时仅给战斗内生成的模型提供牌框归属，绝不向公共池或角色池注入书页。
+    public override CardPoolModel Pool => PageRuntime.HasLibrarian ? base.Pool : ModelDb.CardPool<TokenCardPool>();
     public override CardPoolModel VisualCardPool => ModelDb.CardPool<ColorlessCardPool>();
+
+    // 司书牌组中的能力牌仍按正常出牌结算。情感选页仅展开能力，不伪造出牌、消耗能量或再赚硬币。
+    internal abstract Task Activate(PlayerChoiceContext ctx);
+    protected sealed override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
+    {
+        await Activate(ctx);
+        await PageCombat.GainEmotion(ctx, this);
+    }
 }
 
 public sealed class JudgementBook : AbnormalityBook
@@ -33,11 +43,10 @@ public sealed class JudgementBook : AbnormalityBook
 
     public override string CustomPortraitPath => PortraitAsset;
 
-    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
+    internal override async Task Activate(PlayerChoiceContext ctx)
     {
         await PowerCmd.Apply<JudgementBookPower>(ctx, Owner.Creature, DynamicVars["Sin"].IntValue,
             Owner.Creature, this);
-        await PageCombat.GainEmotion(ctx, this);
     }
 }
 
@@ -56,11 +65,10 @@ public sealed class BloodObsessionBook : AbnormalityBook
 
     public override string CustomPortraitPath => PortraitAsset;
 
-    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
+    internal override async Task Activate(PlayerChoiceContext ctx)
     {
         await PowerCmd.Apply<BloodObsessionBookPower>(ctx, Owner.Creature, DynamicVars["Bleed"].IntValue,
             Owner.Creature, this);
-        await PageCombat.GainEmotion(ctx, this);
     }
 }
 
@@ -70,7 +78,7 @@ public sealed class SeventhBulletBook : AbnormalityBook
 
     public SeventhBulletBook()
     {
-        WithVar("Shot", 28, 8);
+        WithVar("Shot", 22, 6);
     }
 
     public override List<(string, string)> Localization => new CardLoc(
@@ -80,10 +88,9 @@ public sealed class SeventhBulletBook : AbnormalityBook
 
     public override string CustomPortraitPath => PortraitAsset;
 
-    protected override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
+    internal override async Task Activate(PlayerChoiceContext ctx)
     {
         await PowerCmd.Apply<SeventhBulletBookPower>(ctx, Owner.Creature, DynamicVars["Shot"].IntValue,
             Owner.Creature, this);
-        await PageCombat.GainEmotion(ctx, this);
     }
 }

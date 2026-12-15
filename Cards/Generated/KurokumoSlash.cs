@@ -12,8 +12,7 @@ public static class KurokumoSlash
     public static bool HasSlash(CardModel? card) => card?.Type == CardType.Attack && card switch
     {
         LorPage page => page.HasSlash,
-        ContinuousSlashCard or CloneCopyCard or StrikeLibrarian or IndexStrike1 or IndexStrike2 or
-            IndexStrike3 or IndexStrike4 or Page910001 or Page607022 => true,
-        _ => false,
+        Page910001 or Page607022 => true,
+        _ => PageRuntime.OtherSlash(card),
     };
 }

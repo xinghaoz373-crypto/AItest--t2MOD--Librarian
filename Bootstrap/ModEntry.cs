@@ -8,6 +8,8 @@ using T2Mod.Cards;
 using T2Mod.Characters;
 using T2Mod.Patching;
 using T2Mod.Relics;
+using T2Mod.Powers;
+using MegaCrit.Sts2.Core.Commands;
 
 
 namespace T2Mod.Bootstrap;
@@ -26,6 +28,19 @@ public static class ModEntry
         try
         {
             EnsureHarmonyNativeDependencies();
+            PageRuntime.Install();
+            PageRuntime.LibrarianAssembly = typeof(ModEntry).Assembly;
+            PageRuntime.IsLibrarian = player => player.Character is LibrarianFactionBase or LibrarianCharacter;
+            PageRuntime.BonusSpeed = owner => owner.GetPower<KeyPageStatusPower>()?.BonusSpeed ?? 0;
+            PageRuntime.SmokeRate = owner => owner.GetPower<KeyPageStatusPower>()?.SmokeRate ?? 0;
+            PageRuntime.ChargeCapacity = owner => owner.GetPower<KeyPageStatusPower>()?.ChargeCapacity;
+            PageRuntime.MassBoost = KeyPageStatusPower.MassBoost;
+            PageRuntime.UnlockBlade = owner => PowerCmd.Remove<IndexLockedPower>(owner);
+            PageRuntime.FindCombatPage = LorPageRegistry.Find;
+            PageRuntime.TemporaryOrigin = () => ModelDb.Relic<IndexDirectiveRelic>();
+            PageRuntime.OtherSlash = card => card is ContinuousSlashCard or CloneCopyCard or StrikeLibrarian
+                or IndexStrike1 or IndexStrike2 or IndexStrike3 or IndexStrike4;
+            PageRuntime.SlashTipPrefix = () => ModelDb.Relic<SayoKeyPage>().Id.Entry + ".slash.";
 
             // 动画补丁失败时，仍需注册卡牌与选人条目，否则模型预加载会中断。
             try

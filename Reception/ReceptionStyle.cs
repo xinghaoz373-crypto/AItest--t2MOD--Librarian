@@ -89,33 +89,4 @@ internal static class ReceptionStyle
         };
         Place(parent, image, x, y, w, h);
     }
-
-    internal static ScrollContainer Scroll(Control parent, float x, float y, float w, float h) =>
-        Place(parent, new ScrollContainer
-        {
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true
-        }, x, y, w, h);
-
-    internal static void Description(Control parent, string content, float x, float y, float w, float h)
-    {
-        var scroll = Scroll(parent, x, y, w, h);
-        var label = new Label
-        {
-            Text = content, AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore
-        };
-        label.AddThemeFontSizeOverride("font_size", w > 600 ? 22 : content.Length > 58 ? 18 : 20);
-        label.AddThemeConstantOverride("line_spacing", w > 600 ? 6 : 3);
-        label.AddThemeColorOverride("font_color", Paper);
-        scroll.AddChild(label);
-    }
-
-    internal static void Clear(Control parent)
-    {
-        foreach (var child in parent.GetChildren())
-        {
-            parent.RemoveChild(child);
-            child.QueueFree();
-        }
-    }
 }

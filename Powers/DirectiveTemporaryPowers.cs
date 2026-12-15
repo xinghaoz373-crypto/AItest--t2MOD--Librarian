@@ -1,7 +1,7 @@
 using BaseLib.Abstracts;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
-using T2Mod.Relics;
+using T2Mod.Cards;
 
 namespace T2Mod.Powers;
 
@@ -25,7 +25,7 @@ namespace T2Mod.Powers;
 public sealed class DirectiveStrengthPower : TemporaryStrengthPower, ICustomPower
 {
     /// <summary>来源 = 食指专属遗物。<c>TemporaryStrengthPower.Title</c> 支持 RelicModel，不会抛。</summary>
-    public override AbstractModel OriginModel => ModelDb.Relic<IndexDirectiveRelic>();
+    public override AbstractModel OriginModel => PageRuntime.TemporaryOrigin();
 
     public string? CustomPackedIconPath => "res://mod/eff_strength.ctex";
     public string? CustomBigIconPath => "res://mod/eff_strength.ctex";
@@ -35,7 +35,7 @@ public sealed class DirectiveStrengthPower : TemporaryStrengthPower, ICustomPowe
 /// <summary>「指令目标」奖励的**临时**敏捷 —— 只持续 1 回合。见 <see cref="DirectiveStrengthPower"/>。</summary>
 public sealed class DirectiveDexterityPower : TemporaryDexterityPower, ICustomPower
 {
-    public override AbstractModel OriginModel => ModelDb.Relic<IndexDirectiveRelic>();
+    public override AbstractModel OriginModel => PageRuntime.TemporaryOrigin();
 
     public string? CustomPackedIconPath => "res://mod/eff_endurance.ctex";
     public string? CustomBigIconPath => "res://mod/eff_endurance.ctex";

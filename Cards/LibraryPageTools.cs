@@ -22,7 +22,7 @@ internal static class LibraryPageTools
         var pcs = player.PlayerCombatState;
         if (pcs == null || !player.Creature.IsAlive || player.Creature.CombatState == null ||
             CombatManager.Instance.IsOverOrEnding ||
-            !LibrarianExclusiveCards.AvailableTo(player, [canonical]).Any())
+            !PageRuntime.CanGenerate(player))
             return;
 
         var card = player.Creature.CombatState.CreateCard(canonical, player);
@@ -149,7 +149,7 @@ internal static class LibraryPageTools
                     .OrderByDescending(card => card.EnergyCost.Canonical).FirstOrDefault();
                 if (selected != null)
                 {
-                    var candidates = LibrarianExclusiveCards.AvailableTo(player, player.Character.CardPool.AllCards)
+                    var candidates = player.Character.CardPool.AllCards
                         .Where(c => c.Rarity == CardRarity.Rare && c.Type == selected.Type && c.Id != selected.Id).ToArray();
                     if (candidates.Length == 0) break;
                     await CardCmd.Exhaust(ctx, selected);

@@ -113,6 +113,8 @@ public abstract partial class LorPage : ConstructedCardModel
 
     public bool HasTag(string tag) => SourceFaction == tag || Mechanics.Contains(tag);
     public override string CustomPortraitPath => _art;
+    // 独立运行时仅给战斗内生成的模型提供牌框归属，绝不向公共池或角色池注入书页。
+    public override CardPoolModel Pool => PageRuntime.HasLibrarian ? base.Pool : ModelDb.CardPool<TokenCardPool>();
     public override CardPoolModel VisualCardPool => Has(PageSetting.NeutralFrame)
         ? ModelDb.CardPool<ColorlessCardPool>()
         : base.VisualCardPool;

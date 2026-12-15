@@ -76,9 +76,5 @@ public abstract class LibraryAbnormalityBook : AbnormalityBook
     public override string CustomPortraitPath => _art;
     public override List<(string, string)> Localization => new CardLoc(_title, _description);
 
-    protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)
-    {
-        await LibraryBookPower.Open(choiceContext, this);
-        await PageCombat.GainEmotion(choiceContext, this);
-    }
+    internal override Task Activate(PlayerChoiceContext ctx) => LibraryBookPower.Open(ctx, this);
 }

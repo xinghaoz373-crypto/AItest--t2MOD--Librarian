@@ -2,7 +2,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
-using T2Mod.Relics;
+using T2Mod.Powers;
 
 namespace T2Mod.Cards;
 
@@ -13,13 +13,13 @@ internal static class SlashHoverTip
         if (card.IsMutable && card.Pile?.Type == PileType.Hand &&
             MassClash.Preview(card, card.Owner.Creature) is { } preview)
         {
-            string key = ModelDb.Relic<SayoKeyPage>().Id.Entry + ".mass.title";
-            yield return new HoverTip(new LocString("relics", key), preview);
+            string key = ModelDb.Power<PageEmotionPower>().Id.Entry + ".mass.title";
+            yield return new HoverTip(new LocString("powers", key), preview);
         }
-        if (!KurokumoSlash.HasSlash(card))
+        if (PageRuntime.SlashTipPrefix == null || !KurokumoSlash.HasSlash(card))
             yield break;
 
-        string prefix = ModelDb.Relic<SayoKeyPage>().Id.Entry + ".slash.";
+        string prefix = PageRuntime.SlashTipPrefix();
         yield return new HoverTip(new LocString("relics", prefix + "title"),
                                   new LocString("relics", prefix + "description"));
     }

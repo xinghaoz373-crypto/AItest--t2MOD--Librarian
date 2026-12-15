@@ -16,13 +16,29 @@ namespace T2Mod.Powers;
 internal readonly record struct BookSignal(Creature? Foe = null, CardModel? Card = null, int Value = 0,
     ValueProp Props = default, PageDieKind? Kind = null, bool Last = false)
 {
+    internal static bool IsOrdinary(CardModel? card) =>
+        PageRuntime.EmotionRules != null && card != null &&
+        card.GetType().Assembly != typeof(LorPage).Assembly && card.GetType().Assembly != PageRuntime.LibrarianAssembly;
+
+    // 读取基础费用，临时减费和悬停预览都不改变判定。
+    private static PageDieKind OrdinaryKind(CardModel card, bool defense)
+    {
+        int cost = card.EnergyCost.CostsX ? 2 : card.EnergyCost.Canonical;
+        if (defense) return cost == 0 ? PageDieKind.Evade : PageDieKind.Guard;
+        return cost switch { 0 => PageDieKind.Pierce, 1 => PageDieKind.Slash, _ => PageDieKind.Blunt };
+    }
+
+    internal static BookSignal ForBlock(CardModel card, int value = 0) =>
+        new(null, card, value, ValueProp.Move, OrdinaryKind(card, true));
+
     internal static BookSignal ForCard(CardModel? card, Creature? foe, ValueProp props = default,
         int value = 0)
     {
         var page = card as LorPage;
         var kind = page?.ResolvingDie;
         if (kind == null && card?.Type == CardType.Attack)
-            kind = KurokumoSlash.HasSlash(card) ? PageDieKind.Slash : PageDieKind.Blunt;
+            kind = IsOrdinary(card) ? OrdinaryKind(card, false) :
+                KurokumoSlash.HasSlash(card) ? PageDieKind.Slash : PageDieKind.Blunt;
         return new BookSignal(foe, card, value, props, kind, page?.LastOffensiveDie ?? true);
     }
 }
@@ -262,7 +278,12 @@ public sealed class LibraryBookPower : PageStatusPower
     {
         int bonus = 0;
         if (dealer == Owner && props.IsPoweredAttack())
-            bonus += Calculate(BookMoment.DamageMod, BookSignal.ForCard(source, target, props));
+        {
+            var signal = BookSignal.ForCard(source, target, props);
+            bonus += Calculate(BookMoment.DamageMod, signal);
+            if (BookSignal.IsOrdinary(source) && source!.Type == CardType.Attack)
+                bonus += Calculate(BookMoment.Offense, signal);
+        }
         if (target == Owner && dealer != Owner)
             bonus += Calculate(BookMoment.HurtMod, BookSignal.ForCard(source, dealer, props));
         return bonus;
@@ -281,8 +302,19 @@ public sealed class LibraryBookPower : PageStatusPower
 
     public override decimal ModifyBlockAdditive(Creature target, decimal amount, ValueProp props,
         CardModel? source, CardPlay? play)
-        => target == Owner && props.IsPoweredCardOrMonsterMoveBlock()
-            ? Calculate(BookMoment.BlockMod, BookSignal.ForCard(source ?? play?.Card, null, props)) : 0;
+    {
+        if (target != Owner || !props.IsPoweredCardOrMonsterMoveBlock()) return 0;
+        var card = source ?? play?.Card;
+        int bonus = Calculate(BookMoment.BlockMod, BookSignal.ForCard(card, null, props));
+        return BookSignal.IsOrdinary(card) ? bonus + Calculate(BookMoment.Defense, BookSignal.ForBlock(card!)) : bonus;
+    }
+
+    public override Task AfterBlockGained(Creature creature, decimal amount, ValueProp props, CardModel? cardSource)
+    {
+        if (creature != Owner || amount <= 0 || !props.IsPoweredCardOrMonsterMoveBlock() ||
+            !BookSignal.IsOrdinary(cardSource)) return Task.CompletedTask;
+        return Resolve(new ThrowingPlayerChoiceContext(), BookMoment.Guarded, BookSignal.ForBlock(cardSource!, (int)amount));
+    }
 
     public override decimal ModifyBlockMultiplicative(Creature target, decimal amount, ValueProp props,
         CardModel? source, CardPlay? play)
@@ -370,7 +402,7 @@ public sealed class LibraryBookPower : PageStatusPower
             BookCondition.NoHurt => !_hurtThisTurn,
             BookCondition.NihilComplete => HasNihil,
             BookCondition.Pierce => signal.Kind == PageDieKind.Pierce,
-            BookCondition.PlainBlock => signal.Card is not LorPage { ResolvingDie: PageDieKind.Guard or PageDieKind.Evade },
+            BookCondition.PlainBlock => !BookSignal.IsOrdinary(signal.Card) && signal.Card is not LorPage { ResolvingDie: PageDieKind.Guard or PageDieKind.Evade },
             BookCondition.Powered => signal.Props.IsPoweredAttack() && foe != null && foe.Side != Owner.Side,
             BookCondition.RicherFoe => foe?.Monster?.NextMove?.Intents.OfType<AttackIntent>()
                 .Any(i => (i.DamageCalc?.Invoke() ?? 0m) > (energy?.Energy ?? 0) * 3) == true,

@@ -24,6 +24,8 @@ public abstract class ColorlessEgoAttack : ConstructedCardModel
         WithTip(typeof(LibraryEgoRechargePower));
     }
 
+    // 独立运行时仅给战斗内生成的模型提供牌框归属，绝不向公共池或角色池注入书页。
+    public override CardPoolModel Pool => PageRuntime.HasLibrarian ? base.Pool : ModelDb.CardPool<TokenCardPool>();
     public override CardPoolModel VisualCardPool => ModelDb.CardPool<ColorlessCardPool>();
 
     protected sealed override async Task OnPlay(PlayerChoiceContext ctx, CardPlay play)
@@ -47,7 +49,7 @@ public abstract class ColorlessEgoAttack : ConstructedCardModel
 
     internal int ContestScore(Creature self, Creature enemy) =>
         DynamicVars.Damage.IntValue + self.GetPowerAmount<StrengthPower>() +
-        PageCombat.Speed(self) - 3 + KeyPageStatusPower.MassBoost(self, enemy, this);
+        PageCombat.Speed(self) - 3 + PageRuntime.MassBoost(self, enemy, this);
 
     protected async Task<AttackCommand> StrikeEnemy(PlayerChoiceContext ctx, CardPlay play, Creature enemy,
                                                    int hits = 1, bool animate = true)

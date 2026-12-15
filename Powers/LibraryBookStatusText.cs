@@ -54,7 +54,7 @@ internal static class LibraryBookStatusText
         AddSpecialProgress(entry, details);
         if (details.Count == 0)
             details.Add(rules.All(rule => rule.Moment == BookMoment.Apply)
-                ? "打出时的效果已结算，产生的持续效果会各自显示。"
+                ? "展开时的效果已结算，产生的持续效果会各自显示。"
                 : "本场战斗中有效。");
         return string.Join("\n", details.Distinct());
     }
@@ -65,7 +65,7 @@ internal static class LibraryBookStatusText
         {
             "ScorchedGirl_Ashes" => $"火苗 {entry.Count} 点，当前标记牌每段伤害 +{entry.Count}。",
             "HappyTeddyBear_Hug" => $"下次继续命中当前目标时，施加 10 混乱的概率为 {Math.Min(95, 25 + entry.Count * 10)}%。",
-            "BlackSwan_Family" => $"下幕开始获得 {Math.Max(0, 7 - entry.Count)} 守护。",
+            "BlackSwan_Family" => $"下幕开始获得 {Math.Max(0, entry.Source.Rules.First(r => r.Effect == BookEffect.Nettle).Amount - entry.Count)} 守护。",
             "SmallBird_Beak" => $"当前无伤加成：每段攻击伤害 +{Math.Min(10, entry.Count)}。",
             "Mountain_Eat" => $"已击杀 {entry.Count} 名敌人。每幕开始获得 {Math.Min(4, entry.Count)} 临时力量。",
             "Mountain_Vomit" => $"已吞食 {entry.Count} 张牌。每幕开始获得 {entry.Count} 守护与 {(entry.Count >= 3 ? 1 : 0)} 额外能量。",

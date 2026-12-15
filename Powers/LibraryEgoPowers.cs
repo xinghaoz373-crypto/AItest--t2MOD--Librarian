@@ -131,9 +131,11 @@ public sealed class LibraryEgoRechargePower : PageStatusPower
         if (power != null) power._spent[card] = NeededCoins;
     }
 
-    internal static async Task Earn(PlayerChoiceContext ctx, CardModel source, int count)
+    internal static Task Earn(PlayerChoiceContext ctx, CardModel source, int count) =>
+        Earn(ctx, source.Owner.Creature, source, count);
+
+    internal static async Task Earn(PlayerChoiceContext ctx, Creature owner, CardModel? source, int count)
     {
-        var owner = source.Owner.Creature;
         if (owner.GetPower<LibraryEgoRechargePower>() is not { } power)
             return;
         foreach (var (card, coins) in power._spent.ToArray())

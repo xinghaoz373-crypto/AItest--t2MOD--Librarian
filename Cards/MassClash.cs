@@ -42,7 +42,7 @@ public abstract partial class LorPage
 {
     private int SummationScore(Creature self, Creature enemy, int bonus)
     {
-        int score = KeyPageStatusPower.MassBoost(self, enemy, this);
+        int score = PageRuntime.MassBoost(self, enemy, this);
         int modifier = bonus + PageCombat.Speed(self) - 3;
         for (int i = 0; i < _dice.Length; i++)
             if (_dice[i].IsAttack && !_dice[i].Counter)
@@ -54,7 +54,7 @@ public abstract partial class LorPage
         int initialStrength = 0) =>
         value + pressure + PageCombat.Speed(self) - 3 +
         LibraryBookPower.Dice(self, BookMoment.ClashScore, signal) +
-        KeyPageStatusPower.MassBoost(self, enemy, this) +
+        PageRuntime.MassBoost(self, enemy, this) +
         (Has(PageSetting.Unmodified) ? 0 : self.GetPowerAmount<StrengthPower>() + initialStrength);
 
     // 当前群攻页中影响起始威力的条件仅有低生命与主目标。后续触发不提前执行。

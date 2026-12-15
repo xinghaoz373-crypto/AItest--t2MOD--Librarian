@@ -1,0 +1,9 @@
+<Project>
+  <!-- 共同的战斗书页解释器与楼层模型只编译一次。保持 T2Mod.* 命名空间，保留已有模型 ID。 -->
+  <ItemGroup>
+    <PageSources Include="$(PageRoot)Cards/AbnormalityBooks.cs;$(PageRoot)Cards/Library*.cs;$(PageRoot)Cards/ColorlessEgoPages.cs;$(PageRoot)Cards/MassClash.cs;$(PageRoot)Cards/Page*.cs;$(PageRoot)Cards/SlashHoverTip.cs;$(PageRoot)Cards/Index/IndexState.cs" />
+    <PageSources Include="$(PageRoot)Cards/Generated/Library*.cs;$(PageRoot)Cards/Generated/KurokumoSlash.cs;$(PageRoot)Cards/Generated/LorPage.cs" />
+    <PageSources Include="$(PageRoot)Powers/*.cs" Exclude="$(PageRoot)Powers/KeyPage*.cs;$(PageRoot)Powers/LibrarianCombatRulesPower.cs;$(PageRoot)Powers/IndexLockedPower.cs" />
+    <PageSources Include="$(PageRoot)Patching/PowerLiveTooltipPatch.cs" />
+  </ItemGroup>
+</Project>

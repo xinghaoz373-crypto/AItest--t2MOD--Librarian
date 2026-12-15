@@ -150,7 +150,7 @@ internal static class PageRuleText
             PageAction.DoubleStrength => "此骰额外受到一份力量加成",
             PageAction.Draw => $"抽 {n} 张牌",
             PageAction.EchoDamage => $"追加相当于未格挡伤害 {n}% 的伤害",
-            PageAction.Emotion => $"收集 {n} 枚情感硬币",
+            PageAction.Emotion => PageRuntime.EmotionRules == null ? $"收集 {n} 枚情感硬币" : $"收集 {n} 枚正面情感硬币",
             PageAction.EmotionBonus => $"每两级情感使本页威力提高 {n}",
             PageAction.EmotionBurn => "按自身情感等级施加烧伤",
             PageAction.EmptyCharge => "消耗全部充能",
